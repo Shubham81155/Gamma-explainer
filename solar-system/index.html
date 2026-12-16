@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar System Explainer</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive 3D solar system"></canvas>
+  <div id="labels"></div>
+
+  <div id="loading"><div>Loading solar system…</div><div id="bar"><i></i></div></div>
+
+  <header id="top">
+    <h1>The Solar System</h1>
+    <p id="scale-note"></p>
+  </header>
+
+  <nav id="bodies" aria-label="Choose a planet"></nav>
+
+  <aside id="info" hidden>
+    <button id="close" aria-label="Close">×</button>
+    <h2 id="i-name"></h2>
+    <div id="i-type"></div>
+    <p id="i-summary"></p>
+    <table id="i-table"></table>
+    <ul id="i-facts"></ul>
+  </aside>
+
+  <div id="orb-wrap">
+    <div id="orb-test" aria-label="Orb state test controls"></div>
+    <div id="orb-state">IDLE</div>
+    <div id="orb"></div>
+  </div>
+
+  <footer id="controls">
+    <button id="play">Pause</button>
+    <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
+    <span id="speed-val"></span>
+    <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
+    <label><input id="t-labels" type="checkbox" checked /> Labels</label>
+    <button id="tour">Tour</button>
+    <button id="reset">Reset view</button>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

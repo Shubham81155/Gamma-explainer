@@ -1,0 +1,22 @@
+# dependencies / build output
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+
+# large or regenerable assets
+voice-server/models/
+voice-server/downloads/
+voice-server/samples/
+solar-system/textures-original/
+*.mp4
+
+# logs and local files
+*.log
+*.err
+voice-server/pull.*
+voice-server/pip.*
+.env
+.env.*
+.claude/
