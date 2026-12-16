@@ -26,7 +26,7 @@ registerProcessor('down', Down);`;
 export function createVoice({ orb, getSelected, ui }) {
   let ws = null, retry = 0, sttAvailable = false, connected = false;
   let ctx = null, analyser = null, level = 0;
-  let micOn = false, micStream = null, micNode = null;
+  let micOn = false, micStream = null, micNode = null, micSrc = null, workletLoaded = false;
 
   // ----- orb helper: some transitions must pass through LISTENING (e.g. IDLE -> PROCESSING is not allowed)
   const restState = () => (micOn ? 'LISTENING' : 'IDLE');
@@ -106,10 +106,11 @@ export function createVoice({ orb, getSelected, ui }) {
       case 'ready':
         connected = true; sttAvailable = !!d.stt;
         if (orb.getState() === 'RECONNECTING') orb.setState('IDLE', 'reconnected');
-        ui.setStatus(sttAvailable ? `Voice ready (STT ${d.stt}, LLM ${d.llm})` : 'Voice ready. Speech recognition unavailable: type instead.', true);
+        ui.setStatus(sttAvailable ? `Voice ready (STT ${d.stt}, LLM ${d.llm})` : 'Voice server ready, but speech recognition is unavailable.', true);
         ui.setMic(true, sttAvailable); break;
       case 'state': if (d.state === 'PROCESSING') goto('PROCESSING'); else if (d.state === 'LISTENING') goto(restState()); break;
-      case 'transcript': ui.caption('You', d.text); break;
+      case 'transcript': ui.caption('You', d.text); ui.sources([]); break;
+      case 'sources': ui.sources(d.items || []); break;
       case 'action': runAction(d.name, d.args); break;
       case 'say': ui.caption('Aether', d.text, true); break;
       case 'audio.start': playRate = d.sampleRate; accepting = true; ended = false; nextTime = 0; goto('SPEAKING'); break;
@@ -120,15 +121,11 @@ export function createVoice({ orb, getSelected, ui }) {
   }
   const send = (o) => ws?.readyState === 1 && ws.send(JSON.stringify(o));
 
-  function sendText(text) {
-    text = text.trim(); if (!text || !connected) return;
-    ensureCtx(); stopPlayback(); ui.caption('You', text); send({ type: 'text', text, selected: getSelected() });
-  }
-
   // ----- microphone + energy VAD -----
   let floor = 0.004, inSpeech = false, loud = 0, quiet = 0, preroll = [], sent = 0;
   const FRAME_MS = 20;
   function onFrame({ pcm, rms }) {
+    if (!micOn) return;                                                   // ignore stray frames from a stopped session
     const speaking = orb.getState() === 'SPEAKING' || sources.size > 0;
     const thr = Math.max(0.015, floor * 3.5) * (speaking ? 2.5 : 1);   // harder to trigger while Aether talks (echo)
     const isLoud = rms > thr;
@@ -157,23 +154,38 @@ export function createVoice({ orb, getSelected, ui }) {
     if (micOn || !connected || !sttAvailable) return;
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    } catch (e) { ui.setStatus(`Microphone blocked: ${e.name}`, false); return; }
-    const c = ensureCtx();
-    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
-    await c.audioWorklet.addModule(url); URL.revokeObjectURL(url);
-    micNode = new AudioWorkletNode(c, 'down');
-    micNode.port.onmessage = (e) => onFrame(e.data);
-    c.createMediaStreamSource(micStream).connect(micNode);              // not connected to destination: no feedback
-    micOn = true; inSpeech = false; preroll = []; ui.setMic(true, true, true); goto('LISTENING');
+      const c = ensureCtx();
+      if (!workletLoaded) {                                               // register the processor only once per page
+        const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+        try { await c.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+        workletLoaded = true;
+      }
+      micNode = new AudioWorkletNode(c, 'down');
+      micNode.port.onmessage = (e) => onFrame(e.data);
+      micSrc = c.createMediaStreamSource(micStream);
+      micSrc.connect(micNode);                                            // not connected to destination: no feedback
+    } catch (e) {
+      releaseMic(); ui.setStatus(`Microphone failed: ${e.name || e.message}`, false); ui.setMic(connected, sttAvailable, false); return;
+    }
+    loud = 0; quiet = 0; preroll = []; inSpeech = false;
+    micOn = true; ui.setMic(true, true, true); goto('LISTENING');
+  }
+  function releaseMic() {
+    if (micNode) micNode.port.onmessage = null;                           // old node must never reach the VAD again
+    try { micSrc?.disconnect(); } catch {}
+    try { micNode?.disconnect(); } catch {}
+    micStream?.getTracks().forEach((t) => t.stop());
+    micSrc = micNode = micStream = null;
   }
   function stopMic() {
-    micOn = false; inSpeech = false;
-    micNode?.disconnect(); micNode = null;
-    micStream?.getTracks().forEach((t) => t.stop()); micStream = null;
+    const wasSpeaking = inSpeech;
+    micOn = false; inSpeech = false; loud = 0; quiet = 0; preroll = [];
+    releaseMic();
+    if (wasSpeaking) send({ type: 'audio.clear' });                       // drop a half-captured utterance on the server
     ui.setMic(connected, sttAvailable, false);
     if (orb.getState() === 'LISTENING') goto('IDLE');
   }
 
   connect();
-  return { startMic, stopMic, toggleMic: () => (micOn ? stopMic() : startMic()), sendText, isMicOn: () => micOn };
+  return { startMic, stopMic, toggleMic: () => (micOn ? stopMic() : startMic()), isMicOn: () => micOn };
 }

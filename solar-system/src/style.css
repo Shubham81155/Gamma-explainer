@@ -45,3 +45,6 @@ button.sel{background:#3b82f6;border-color:#3b82f6}
 #voice-row button:disabled,#voice-row input:disabled{opacity:.45;cursor:not-allowed}
 #voice-status{font-size:11px;color:#6ee7a0;max-width:300px;text-align:right}
 #voice-status.bad{color:#fbbf24}
+#sources{max-width:300px;font-size:11px;color:#93a4c7;margin-bottom:6px;text-align:right}
+#sources[hidden]{display:none}
+#sources a{color:#7fa2ff}

@@ -370,9 +370,9 @@ new URLSearchParams(location.search).get('orb')?.split(',').forEach((s) => orb.s
 
 // ---------- Voice (mic, server link, captions) ----------
 const talkBtn = document.getElementById('talk');
-const sayInput = document.getElementById('say');
 const statusEl = document.getElementById('voice-status');
 const captionEl = document.getElementById('caption');
+const sourcesEl = document.getElementById('sources');
 let captionTimer = null;
 const voice = createVoice({
   orb,
@@ -384,7 +384,19 @@ const voice = createVoice({
       talkBtn.textContent = on ? 'Mic on' : 'Talk';
       talkBtn.classList.toggle('sel', on);
       talkBtn.title = sttOk ? 'Toggle microphone. Headphones recommended.' : 'Speech recognition unavailable';
-      sayInput.disabled = !enabled;
+    },
+    sources: (items) => {
+      sourcesEl.replaceChildren();
+      const good = items.filter((i) => typeof i.url === 'string' && /^https:\/\/(en\.wikipedia\.org|science\.nasa\.gov|nssdc\.gsfc\.nasa\.gov)\//.test(i.url));
+      sourcesEl.hidden = good.length === 0;
+      if (!good.length) return;
+      sourcesEl.append('Sources: ');
+      good.forEach((i, n) => {
+        const a = document.createElement('a'); a.href = i.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = i.title;
+        const lic = i.url.includes('wikipedia.org') ? 'Wikipedia, CC BY-SA 4.0' : 'NASA';
+        sourcesEl.append(a, ` (${lic})`, n < good.length - 1 ? ' · ' : '');
+      });
     },
     caption: (who, text, append = false) => {
       clearTimeout(captionTimer);
@@ -401,5 +413,3 @@ const voice = createVoice({
   },
 });
 talkBtn.onclick = () => voice.toggleMic();
-document.getElementById('send').onclick = () => { voice.sendText(sayInput.value); sayInput.value = ''; };
-sayInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { voice.sendText(sayInput.value); sayInput.value = ''; } });

@@ -34,6 +34,7 @@ except Exception as _e:
 from websockets.asyncio.server import serve
 
 import lesson
+sys.path.insert(0, str(Path(__file__).resolve().parent / "knowledge"))
 
 HERE = Path(__file__).resolve().parent
 HOST, PORT = "127.0.0.1", int(os.environ.get("AETHER_PORT", "8765"))
@@ -70,13 +71,20 @@ if STT is None:
     log.error("Speech recognition UNAVAILABLE (typed input still works). faster-whisper import: %s", STT_IMPORT_ERROR)
 log.info("loading TTS voice %s ...", Path(VOICE_PATH).name)
 TTS = PiperVoice.load(VOICE_PATH)
+KB = None
+try:
+    import retrieve
+    KB = retrieve.KnowledgeBase()
+    log.info("knowledge base loaded: %d passages", len(KB.passages))
+except Exception as e:
+    log.warning("knowledge base unavailable (%s). Run knowledge/fetch_corpus.py and knowledge/build_index.py", e)
 STT_PROMPT = "Solar System. " + ", ".join(b["name"] for b in lesson.LESSON["bodies"]) + ". Moon, orbit, rotation."
 
 
 # ---------------------------------------------------------------- blocking helpers (run in POOL)
 def stt_blocking(pcm: bytes) -> str:
     if STT is None:
-        raise RuntimeError("Speech recognition is unavailable on this machine right now. Please type instead.")
+        raise RuntimeError("Speech recognition is unavailable on this machine right now.")
     if STT_ENGINE == "onnx":
         return STT.transcribe(pcm, prompt=STT_PROMPT)
     audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
@@ -106,37 +114,79 @@ INTENT_SYS = ("Convert the user request into JSON only. Allowed: "
               '{"action":"select","id":"<mercury|venus|earth|mars|jupiter|saturn|uranus|neptune|sun>"}; '
               '{"action":"speed","direction":"up|down"}; {"action":"pause"}; {"action":"play"}; {"action":"reset"}; '
               '{"action":"none"}. Use none if the request is a question or chat.')
-CHAT_SYS = ("You are Aether, a friendly teaching assistant for a Solar System lesson. Reply in at most two short "
-            "sentences. Use only the facts below. If the facts do not answer the question, say you are not sure "
-            "and suggest asking about a specific planet.\nFacts:\n")
+RAG_SYS = ("You are Aether, a friendly teaching assistant for a Solar System lesson. Answer the question using ONLY the "
+           "numbered passages. Reply in one to three short sentences that sound natural when spoken aloud. No lists, no "
+           "citation numbers. Do not add facts that are not in the passages. If the passages do not answer the "
+           "question, say you are not sure.")
+NOT_SURE = "I'm not sure about that. I can tell you about the Sun and the eight planets."
+KB_MIN, KB_CONFIDENT, KB_K, PASSAGE_WORDS = 0.40, 0.50, 3, 95
+STOPW = set("the a an of is are was were to in on and it its this that with for as at be by from or not has have had which "
+            "their they them these those there here can will also very more most some than then into over about".split())
+
+
+def _trim(text, n=PASSAGE_WORDS):
+    w = text.split()
+    return text if len(w) <= n else " ".join(w[:n]) + "..."
+
+
+def grounded(answer: str, context: str) -> bool:
+    """Cheap hallucination guard for a small model: numbers and most content words must come from the passages."""
+    ctx = context.lower()
+    for num in re.findall(r"\d[\d,.]*", answer):
+        if num.strip(",.") and num.strip(",.") not in ctx:
+            return False
+    words = [w for w in re.findall(r"[a-z]{4,}", answer.lower()) if w not in STOPW]
+    if not words:
+        return True
+    hit = sum(1 for w in words if w[:5] in ctx)
+    return hit / len(words) >= 0.6
+
+
+def kb_answer(text, selected, results):
+    """Rephrase retrieved passages with the local LLM. Returns (sentences, sources)."""
+    ctx = "\n".join(f"[{i + 1}] {_trim(p['text'])}" for i, (_, p) in enumerate(results))
+    sources = []
+    for _, p in results:
+        item = {"title": p["title"], "url": p["url"], "license": p["license"]}
+        if item not in sources:
+            sources.append(item)
+    try:
+        reply = _ollama([{"role": "system", "content": RAG_SYS},
+                         {"role": "user", "content": f"Passages:\n{ctx}\n\nQuestion: {text}"}], num_predict=90)
+    except Exception as e:
+        log.warning("rag call failed: %s", e)
+        return ["Sorry, my language model is not responding right now."], []
+    if not grounded(reply, ctx):
+        log.info("ungrounded answer rejected: %r", reply)
+        best = lesson._split_sentences(_trim(results[0][1]["text"], 45))[:2]   # fall back to reading the best passage
+        return best, sources[:1]
+    return lesson._split_sentences(reply) or [NOT_SURE], sources
 
 
 def llm_blocking(text: str, selected):
-    """Fallback for requests the scripted rules did not handle. Returns (actions, sentences)."""
-    try:
-        raw = _ollama([{"role": "system", "content": INTENT_SYS}, {"role": "user", "content": text}], fmt="json", num_predict=50)
-        intent = json.loads(raw)
-    except Exception as e:
-        log.warning("intent call failed: %s", e)
-        intent = {"action": "none"}
-    name = intent.get("action")
-    if name and name != "none":
-        args = {k: v for k, v in intent.items() if k != "action"}
-        act = lesson.validate_action(name, args)
-        if act:  # only whitelisted, validated actions ever reach the browser
-            return [act], ["Okay."]
-    # chat: ground the model in the selected body's facts (or short summaries of all bodies)
-    if selected in lesson.BODIES:
-        b = lesson.BODIES[selected]
-        facts = f"{b['name']}: {b['summary']} " + " ".join(b["facts"])
-    else:
-        facts = "\n".join(f"{b['name']}: {b['summary']}" for b in lesson.LESSON["bodies"])
-    try:
-        reply = _ollama([{"role": "system", "content": CHAT_SYS + facts}, {"role": "user", "content": text}], num_predict=70)
-    except Exception as e:
-        log.warning("chat call failed: %s", e)
-        return [], ["Sorry, my language model is not responding right now."]
-    return [], lesson._split_sentences(reply) or ["I'm not sure."]
+    """Fallback for requests the scripted rules did not handle. Returns (actions, sentences, sources)."""
+    body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
+    results = []
+    if KB is not None:
+        results = KB.search(text, body=body, k=KB_K, min_score=KB_MIN)
+        if not results and body:                       # nothing on that body: try the whole corpus
+            results = KB.search(text, body=None, k=KB_K, min_score=KB_MIN)
+    confident = bool(results) and results[0][0] >= KB_CONFIDENT
+    if not confident:                                   # might be a command the rules missed: ask for a JSON action
+        try:
+            intent = json.loads(_ollama([{"role": "system", "content": INTENT_SYS}, {"role": "user", "content": text}], fmt="json", num_predict=50))
+        except Exception as e:
+            log.warning("intent call failed: %s", e)
+            intent = {"action": "none"}
+        name = intent.get("action")
+        if name and name != "none":
+            act = lesson.validate_action(name, {k: v for k, v in intent.items() if k != "action"})
+            if act:                                      # only whitelisted, validated actions reach the browser
+                return [act], ["Okay."], []
+    if not results:
+        return [], [NOT_SURE], []
+    sentences, sources = kb_answer(text, selected, results)
+    return [], sentences, sources
 
 
 # ---------------------------------------------------------------- session
@@ -175,10 +225,17 @@ class Session:
 
             reply = lesson.interpret(text, selected)
             m["route"] = reply.matched
+            if KB is not None and reply.weak:             # canned fact matched: use retrieval if it finds something solid
+                body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
+                hits = KB.search(text, body=body, k=1, min_score=KB_CONFIDENT)
+                if hits:
+                    reply.need_llm = True
             t1 = time.perf_counter()
             if reply.need_llm:
-                actions, say = await self.run(llm_blocking, text, selected)
-                reply = lesson.Reply([a for a in actions if a], say, matched="llm")
+                actions, say, sources = await self.run(llm_blocking, text, selected)
+                reply = lesson.Reply([a for a in (reply.actions + actions) if a], say, matched="llm+kb" if sources else "llm")
+                if sources:
+                    await self.send({"type": "sources", "items": sources})
                 m["llm_s"] = round(time.perf_counter() - t1, 2)
 
             for a in reply.actions:
@@ -224,6 +281,8 @@ class Session:
         kind = d.get("type")
         if kind == "interrupt":
             self.cancel()
+            self.audio.clear()
+        elif kind == "audio.clear":      # client turned the mic off mid-utterance: drop the partial audio only
             self.audio.clear()
         elif kind == "utterance.end":
             data = bytes(self.audio)

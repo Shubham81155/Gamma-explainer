@@ -19,6 +19,19 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
 
 Env vars: AETHER_STT (default base.en), AETHER_VOICE, AETHER_LLM, AETHER_PORT, OLLAMA_HOST.
 
+## Knowledge base (NASA + Wikipedia)
+Questions no scripted rule answers are looked up in a local passage index, and the LLM rephrases ONLY the retrieved passages
+(`server.py: kb_answer`). Numbers and most content words in the reply must appear in the passages, otherwise the best passage
+is read out instead. No match above the similarity threshold gives "I'm not sure". Sources are shown under the orb.
+
+    .venv\Scripts\python.exe knowledge/fetch_corpus.py   # Wikipedia + NASA pages -> data/passages.json (~1,100 passages)
+    .venv\Scripts\python.exe knowledge/build_index.py    # MiniLM int8 embeddings -> data/embeddings.npy (~10 s)
+    .venv\Scripts\python.exe -I tests/test_retrieval.py  # retrieval quality
+    .venv\Scripts\python.exe -I tests/e2e_kb.py          # needs the server running
+
+`data/` is not committed: the corpus contains Wikipedia text (CC BY-SA 4.0), so each machine regenerates it. See ../CREDITS.md.
+Latency: about 3-4.5 s to first audio for retrieved answers on this CPU (scripted answers: under 0.5 s).
+
 ## Tests
     .venv\Scripts\python.exe -I tests/test_lesson.py   # rule routing, no models needed
     .venv\Scripts\python.exe -I tests/e2e.py           # needs the server running

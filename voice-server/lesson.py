@@ -35,6 +35,7 @@ class Reply:
     say: list = field(default_factory=list)   # sentences to speak
     need_llm: bool = False
     matched: str = ""                         # which rule matched (for logs)
+    weak: bool = False                        # canned answer: prefer knowledge-base retrieval if it is confident
 
 
 def _norm(t):
@@ -93,7 +94,7 @@ def attribute_answer(kind, b):
 
 
 ATTRS = [
-    ("moons", ("moon", "moons", "satellites")),
+    ("moons", ("how many moons", "how many moon", "number of moons", "satellites", "any moons", "have a moon", "have moons", "has moons", "its moons")),
     ("orbit", ("year", "orbit", "go around the sun", "revolve", "revolution")),
     ("day", ("day", "rotate", "rotation", "spin", "spins")),
     ("distance", ("how far", "distance", "far from the sun")),
@@ -148,6 +149,16 @@ def _superlative(t):
     return None
 
 
+FILLER = set("planet planets solar system star world explain describe teach more show details detail information info lesson "
+             "please tell give want like know see look learn".split())
+
+
+def _remainder(t):
+    """Content words left after removing filler, command words and body names (empty => a plain 'tell me about X')."""
+    names = set(BODIES) | {b["name"].lower() for b in BODIES.values()}
+    return {w for w in t.split() if w not in STOP and w not in FILLER and w not in names and len(w) > 2}
+
+
 def _split_sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
 
@@ -191,7 +202,7 @@ def interpret(text, selected=None):
         f, score = _fact_lookup(t, BODIES[target])
         if f and score >= 2:
             acts = [validate_action("select", {"id": target})] if mentioned else []
-            return Reply(acts, _split_sentences(f), matched="why-fact")
+            return Reply(acts, _split_sentences(f), matched="why-fact", weak=True)
 
     # --- explain a body ---
     explain = _has(t, "tell me about", "tell me more", "explain", "describe", "what is", "what's", "about", "more about", "teach me")
@@ -211,12 +222,13 @@ def interpret(text, selected=None):
             say = _split_sentences(b["summary"]) + b["facts"]
         return Reply([validate_action("select", {"id": mentioned})], say, matched="select")
 
-    if target and explain:
+    rem = _remainder(t)
+    if target and explain and not rem:
         b = BODIES[target]
         acts = [validate_action("select", {"id": target})] if mentioned else []
         return Reply(acts, _split_sentences(b["summary"]) + b["facts"], matched="explain")
 
-    if mentioned:  # just a planet name
+    if mentioned and not rem:  # just a planet name
         b = BODIES[mentioned]
         return Reply([validate_action("select", {"id": mentioned})], _split_sentences(b["summary"]), matched="name-only")
 
@@ -224,6 +236,6 @@ def interpret(text, selected=None):
     if target:
         f, score = _fact_lookup(t, BODIES[target])
         if f:
-            return Reply(say=_split_sentences(f), matched="fact-lookup")
+            return Reply(say=_split_sentences(f), matched="fact-lookup", weak=True)
 
     return Reply(need_llm=True, matched="llm")
