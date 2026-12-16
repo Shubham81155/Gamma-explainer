@@ -42,3 +42,10 @@ decoder's KV cache, and `tokenizers` for text. ~0.25x real time on this CPU. It 
 App Control blocks ctranslate2's native DLL here (and earlier PyAV). Engine order at startup: onnx -> faster-whisper (if it
 loads) -> none (typed input only; the browser then disables the Talk button). Do not work around Smart App Control.
 Set `GAMMA_STT_ENGINE=faster-whisper` to force the old engine.
+
+## Memory (one profile)
+`memory.py` keeps a local SQLite file (`data/memory.db`, gitignored; set `GAMMA_MEMORY=off` to disable or to a path to move it).
+It stores the knowledge passages already spoken and the questions asked, so "tell me more" continues across visits and
+Gamma greets you with the last topic. Voice commands: "what do you remember about me", "forget everything" (then say
+"yes forget everything" to confirm), "stop remembering" / "start remembering". Tests: `tests/test_memory.py` (unit) and
+`tests/e2e_memory.py` (needs a scratch server: `GAMMA_PORT=8799 GAMMA_MEMORY=<temp>\m.db python server.py`).

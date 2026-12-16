@@ -49,6 +49,16 @@ LLM_TIMEOUT_S = 25
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("gamma")
 
+# ---------------------------------------------------------------- memory (one profile, local file)
+MEM_PATH = os.environ.get("GAMMA_MEMORY", str(HERE / "data" / "memory.db"))
+MEM = None
+if MEM_PATH.lower() != "off":
+    try:
+        from memory import Memory
+        MEM = Memory(MEM_PATH)
+    except Exception as e:                       # memory is optional: never stop the voice server for it
+        log.warning("memory disabled: %s", e)
+
 # One worker thread for heavy models so STT, LLM and TTS never fight over the same CPU cores.
 POOL = ThreadPoolExecutor(max_workers=1)
 
@@ -143,7 +153,12 @@ def grounded(answer: str, context: str) -> bool:
     return hit / len(words) >= 0.6
 
 
-def kb_answer(text, selected, results):
+def earlier(recent):
+    """One line of conversation context so follow-ups like 'and how big is it?' make sense to the small model."""
+    return f"Earlier question: {_trim(recent[-1], 20)}\n" if recent else ""
+
+
+def kb_answer(text, selected, results, recent=()):
     """Rephrase retrieved passages with the local LLM. Returns (sentences, sources)."""
     ctx = "\n".join(f"[{i + 1}] {_trim(p['text'])}" for i, (_, p) in enumerate(results))
     sources = []
@@ -153,7 +168,7 @@ def kb_answer(text, selected, results):
             sources.append(item)
     try:
         reply = _ollama([{"role": "system", "content": RAG_SYS},
-                         {"role": "user", "content": f"Passages:\n{ctx}\n\nQuestion: {text}"}], num_predict=90)
+                         {"role": "user", "content": f"{earlier(recent)}Passages:\n{ctx}\n\nQuestion: {text}"}], num_predict=90)
     except Exception as e:
         log.warning("rag call failed: %s", e)
         return ["Sorry, my language model is not responding right now."], []
@@ -198,7 +213,7 @@ def more_blocking(body, heard):
     return lesson._split_sentences(reply), sources, ids
 
 
-def llm_blocking(text: str, selected):
+def llm_blocking(text: str, selected, recent=()):
     """Fallback for requests the scripted rules did not handle. Returns (actions, sentences, sources)."""
     body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
     results = []
@@ -220,8 +235,38 @@ def llm_blocking(text: str, selected):
                 return [act], ["Okay."], []
     if not results:
         return [], [NOT_SURE], []
-    sentences, sources = kb_answer(text, selected, results)
+    sentences, sources = kb_answer(text, selected, results, recent)
     return [], sentences, sources
+
+
+# ---------------------------------------------------------------- memory commands
+def _mnorm(text):
+    return " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text.lower().replace("'", ""))).strip() + " "
+
+
+M_WHAT = ("what do you remember", "what do you know about me", "what have we talked about", "what did we talk about",
+          "what have i asked", "what have we covered")
+M_FORGET = ("forget everything", "forget all", "delete my memory", "delete my history", "clear my memory",
+            "clear your memory", "erase your memory", "wipe your memory", "erase my history")
+M_CONFIRM = ("yes forget everything", "yes forget all", "yes delete", "yes erase", "yes clear", "confirm forget")
+M_STOP = ("stop remembering", "dont remember this", "do not remember this", "pause memory", "private mode")
+M_START = ("start remembering", "remember again", "resume memory", "resume remembering")
+
+
+def memory_summary_say(remembering):
+    s = MEM.summary()
+    if not s["questions"]:
+        say = ["I don't remember anything yet. Ask me about a planet and I'll keep track."]
+    else:
+        names = [lesson.BODIES[b]["name"] for b, _ in s["topics"][:3] if b in lesson.BODIES]
+        say = []
+        if names:
+            say.append("We've covered " + (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]) + ".")
+        say.append(f"You've asked me {s['questions']} question{'s' if s['questions'] != 1 else ''}.")
+        say.append("Your last one was: " + _trim(s["last_question"], 14))
+    if not remembering:
+        say.append("Memory is paused for this session.")
+    return say
 
 
 # ---------------------------------------------------------------- session
@@ -230,8 +275,11 @@ class Session:
         self.ws = ws
         self.audio = bytearray()
         self.task = None
-        self.heard = {}            # body id -> set of passage ids already spoken ("tell me more" skips these)
-        self.last_body = None      # most recent topic, so a bare "tell me more" has a subject
+        self.heard = MEM.heard() if MEM else {}            # body id -> passage ids already spoken (kept across visits)
+        self.last_body = (MEM.summary()["last_body"] if MEM else None)   # most recent topic, so a bare "tell me more" has a subject
+        self.remembering = MEM is not None                 # 'stop remembering' pauses saving for this session
+        self.pending_forget = False
+        self.recent = []                                   # the last few questions, for follow-ups
         self.loop = asyncio.get_running_loop()
 
     async def send(self, obj):
@@ -260,8 +308,17 @@ class Session:
                 await self.send({"type": "state", "state": "LISTENING"})
                 return
 
+            cmd = self.memory_command(text)
+            if cmd is not None:
+                m["route"] = "memory"
+                await self.speak(cmd, m, t0)
+                return
+
             reply = lesson.interpret(text, selected)
             m["route"] = reply.matched
+            if reply.matched == "greeting" and MEM and self.last_body in lesson.BODIES and MEM.summary()["questions"]:
+                reply.say = [f"Welcome back. Last time we looked at {lesson.BODIES[self.last_body]['name']}. "
+                             "Say tell me more to continue, or ask me anything."]
             if reply.more:                                 # new information about the current topic
                 body = reply.body or self.last_body or (selected if selected in lesson.BODIES else None)
                 if not body:
@@ -269,6 +326,8 @@ class Session:
                 else:
                     say, sources, ids = await self.run(more_blocking, body, self.heard.setdefault(body, set()))
                     self.heard[body].update(ids)
+                    if MEM and self.remembering:
+                        MEM.add_heard(body, ids)
                     if sources:
                         await self.send({"type": "sources", "items": sources})
                     reply = lesson.Reply(reply.actions, say, matched="more")
@@ -280,7 +339,7 @@ class Session:
                     reply.need_llm = True
             t1 = time.perf_counter()
             if reply.need_llm:
-                actions, say, sources = await self.run(llm_blocking, text, selected)
+                actions, say, sources = await self.run(llm_blocking, text, selected, tuple(self.recent))
                 reply = lesson.Reply([a for a in (reply.actions + actions) if a], say, matched="llm+kb" if sources else "llm")
                 if sources:
                     await self.send({"type": "sources", "items": sources})
@@ -293,6 +352,9 @@ class Session:
                         self.last_body = a["args"]["id"]
             if not reply.actions and selected in lesson.BODIES and reply.matched != "more":
                 self.last_body = selected
+            self.recent = (self.recent + [text])[-3:]
+            if MEM and self.remembering:
+                MEM.record(self.last_body if self.last_body in lesson.BODIES else None, text, reply.matched)
             await self.speak(reply.say, m, t0)
         except asyncio.CancelledError:
             log.info("interrupted")
@@ -301,6 +363,32 @@ class Session:
             log.exception("pipeline failed")
             await self.send({"type": "error", "message": str(e)})
             await self.send({"type": "state", "state": "LISTENING"})
+
+    def memory_command(self, text):
+        """Voice commands about memory. Returns sentences to speak, or None if the text is not a memory command."""
+        t = _mnorm(text)
+        has = lambda *ps: any(f" {p} " in t for p in ps)
+        pending, self.pending_forget = self.pending_forget, False      # any other utterance cancels a pending 'forget'
+        if not MEM:
+            return None
+        if pending and has(*M_CONFIRM):
+            MEM.forget()
+            self.heard = {}
+            self.last_body = None
+            self.recent = []
+            return ["Done. I've forgotten everything."]
+        if has(*M_FORGET):
+            self.pending_forget = True
+            return ["This will erase everything I remember. Say, yes forget everything, to confirm."]
+        if has(*M_WHAT):
+            return memory_summary_say(self.remembering)
+        if has(*M_STOP):
+            self.remembering = False
+            return ["Okay, I won't save anything for the rest of this session."]
+        if has(*M_START):
+            self.remembering = True
+            return ["Okay, I'm remembering again."]
+        return None
 
     async def speak(self, sentences, m, t0):
         if not sentences:
