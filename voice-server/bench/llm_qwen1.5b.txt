@@ -1,0 +1,10 @@
+
+=== qwen2.5:1.5b
+grounded answer: first_token=2.65s  35.0 tok/s  total=3.3s
+  -> Venus is so hot because of its proximity to the Sun, and it spins backwards due to its rotation direction.
+unknown-fact test (should admit not sure): Venus has no moons.
+  action OK  'Show me Saturn.' -> {"action":"select","id":"saturn"}
+  action OK  'Take me to Mars please.' -> {"action":"select","id":"mars"}
+  action OK  'Make it go faster.' -> {"action":"speed","direction":"up"}
+  action OK  'Pause the simulation.' -> {"action":"pause"}
+JSON action accuracy: 4/4

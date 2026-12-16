@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import data from './data/solar-system.json';
 import { createOrb, STATES } from './orb.js';
+import { createVoice } from './voice.js';
 
 // ---------- scale mapping (compressed for visibility, NOT to scale) ----------
 const radiusOf = (km) => 0.8 * Math.sqrt(km / 6371);
@@ -338,6 +339,8 @@ window.solar = {
   setSpeed: (v) => { speedEl.value = v; updateSpeed(); },
   pause: (p) => { paused = p; playBtn.textContent = paused ? 'Play' : 'Pause'; },
   bodies: () => data.bodies.map((b) => ({ id: b.id, name: b.name })),
+  selected: () => (selected ? selected.def.id : null),
+  speedBy: (dir) => { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); },
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------
@@ -359,14 +362,44 @@ STATES.forEach((s) => {
 });
 orbStateEl.textContent = orb.getState();
 testEl.querySelector('[data-s="IDLE"]').classList.add('sel');
-setInterval(() => {
-  const s = orb.getState();
-  if (s === 'SPEAKING' || s === 'LISTENING') {
-    const t = performance.now() / 1000;
-    orb.setLevel(Math.max(0, 0.45 + 0.35 * Math.sin(t * 5.1) + 0.2 * Math.sin(t * 13.7) * Math.random()));
-  } else orb.setLevel(0);
-}, 50);
+
 // The orb reacts when a planet is chosen (placeholder for "the orb will explain this")
 window.addEventListener('planet:selected', () => { if (orb.getState() === 'IDLE') { /* later: send planet context to the orb */ } });
 // TEST ONLY: /?orb=listening,processing steps through states (used for screenshots)
 new URLSearchParams(location.search).get('orb')?.split(',').forEach((s) => orb.setState(s.toUpperCase(), 'url test'));
+
+// ---------- Voice (mic, server link, captions) ----------
+const talkBtn = document.getElementById('talk');
+const sayInput = document.getElementById('say');
+const statusEl = document.getElementById('voice-status');
+const captionEl = document.getElementById('caption');
+let captionTimer = null;
+const voice = createVoice({
+  orb,
+  getSelected: () => window.solar.selected(),
+  ui: {
+    setStatus: (t, ok) => { statusEl.textContent = t; statusEl.classList.toggle('bad', !ok); },
+    setMic: (enabled, sttOk, on = false) => {
+      talkBtn.disabled = !enabled || !sttOk;
+      talkBtn.textContent = on ? 'Mic on' : 'Talk';
+      talkBtn.classList.toggle('sel', on);
+      talkBtn.title = sttOk ? 'Toggle microphone. Headphones recommended.' : 'Speech recognition unavailable';
+      sayInput.disabled = !enabled;
+    },
+    caption: (who, text, append = false) => {
+      clearTimeout(captionTimer);
+      captionEl.hidden = false;
+      if (append && captionEl.dataset.who === who) captionEl.lastChild.textContent += ' ' + text;
+      else {
+        captionEl.replaceChildren();
+        const w = document.createElement('b'); w.textContent = who + ': ';
+        const t = document.createElement('span'); t.textContent = text;
+        captionEl.append(w, t); captionEl.dataset.who = who;
+      }
+      captionTimer = setTimeout(() => { captionEl.hidden = true; }, 12000);
+    },
+  },
+});
+talkBtn.onclick = () => voice.toggleMic();
+document.getElementById('send').onclick = () => { voice.sendText(sayInput.value); sayInput.value = ''; };
+sayInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { voice.sendText(sayInput.value); sayInput.value = ''; } });

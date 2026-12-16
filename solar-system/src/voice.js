@@ -1,0 +1,179 @@
+// Browser side of the Aether voice loop.
+//   mic -> (energy VAD) -> PCM16 16 kHz over WebSocket -> server (STT, scripted lesson logic / local LLM, TTS)
+//   server events/audio -> orb states, actions on the 3D scene, spoken playback, captions.
+// The server only ever sends whitelisted actions; this file maps them to window.solar functions.
+
+const WS_URL = `ws://127.0.0.1:${import.meta.env.VITE_VOICE_PORT || 8765}`;
+
+// Inline AudioWorklet: downsample mic audio to 16 kHz and emit 20 ms Int16 frames plus their RMS level.
+const WORKLET = `
+class Down extends AudioWorkletProcessor {
+  constructor(){ super(); this.ratio = sampleRate/16000; this.pos = 0; this.out = new Int16Array(320); this.n = 0; this.sumsq = 0; }
+  process(inputs){
+    const ch = inputs[0][0]; if(!ch) return true;
+    while(this.pos < ch.length){
+      const i = Math.floor(this.pos), f = this.pos - i, a = ch[i], b = ch[Math.min(i+1, ch.length-1)];
+      const v = Math.max(-1, Math.min(1, a + (b-a)*f));
+      this.out[this.n++] = v < 0 ? v*32768 : v*32767; this.sumsq += v*v;
+      if(this.n === 320){ this.port.postMessage({pcm: this.out.slice(), rms: Math.sqrt(this.sumsq/320)}); this.n = 0; this.sumsq = 0; }
+      this.pos += this.ratio;
+    }
+    this.pos -= ch.length; return true;
+  }
+}
+registerProcessor('down', Down);`;
+
+export function createVoice({ orb, getSelected, ui }) {
+  let ws = null, retry = 0, sttAvailable = false, connected = false;
+  let ctx = null, analyser = null, level = 0;
+  let micOn = false, micStream = null, micNode = null;
+
+  // ----- orb helper: some transitions must pass through LISTENING (e.g. IDLE -> PROCESSING is not allowed)
+  const restState = () => (micOn ? 'LISTENING' : 'IDLE');
+  function goto(state) {
+    if (orb.getState() === state) return;
+    if (!orb.setState(state, 'voice') && state === 'PROCESSING') { orb.setState('LISTENING', 'voice'); orb.setState('PROCESSING', 'voice'); }
+  }
+
+  // ----- playback (Web Audio, gapless scheduling) -----
+  let nextTime = 0, sources = new Set(), accepting = false, ended = true, playRate = 22050;
+  function ensureCtx() {
+    if (!ctx) {
+      ctx = new AudioContext();
+      analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+      analyser.connect(ctx.destination);
+      setInterval(meter, 40);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const buf = new Float32Array(512);
+  function meter() {
+    if (!sources.size) { level *= 0.7; if (level < 0.01) level = 0; }
+    else {
+      analyser.getFloatTimeDomainData(buf);
+      let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      level = Math.min(1, Math.sqrt(s / buf.length) * 5);
+    }
+    if (orb.getState() === 'SPEAKING') orb.setLevel(level);
+  }
+  function playPcm(ab) {
+    const c = ensureCtx();
+    const i16 = new Int16Array(ab);
+    const f32 = new Float32Array(i16.length);
+    for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
+    const b = c.createBuffer(1, f32.length, playRate);
+    b.copyToChannel(f32, 0);
+    const src = c.createBufferSource();
+    src.buffer = b; src.connect(analyser);
+    nextTime = Math.max(c.currentTime + 0.03, nextTime);
+    src.start(nextTime); nextTime += b.duration;
+    sources.add(src);
+    src.onended = () => { sources.delete(src); if (!sources.size && ended) playbackDone(); };
+  }
+  function playbackDone() { orb.setLevel(0); if (orb.getState() === 'SPEAKING') goto(restState()); }
+  function stopPlayback() {
+    accepting = false; ended = true;
+    for (const s of sources) { s.onended = null; try { s.stop(); } catch {} }
+    sources.clear(); nextTime = 0; orb.setLevel(0);
+  }
+
+  // ----- actions: server request -> existing scene API (whitelist) -----
+  function runAction(name, args) {
+    const s = window.solar; if (!s) return;
+    if (name === 'select' && args?.id) s.select(args.id);
+    else if (name === 'speed') s.speedBy(args?.direction === 'up' ? 1 : -1);
+    else if (name === 'pause') s.pause(true);
+    else if (name === 'play') s.pause(false);
+    else if (name === 'reset') s.reset();
+  }
+
+  // ----- socket -----
+  function connect() {
+    ws = new WebSocket(WS_URL); ws.binaryType = 'arraybuffer';
+    ws.onopen = () => { retry = 0; };
+    ws.onmessage = (e) => (typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : (accepting && playPcm(e.data)));
+    ws.onclose = () => {
+      connected = false; sttAvailable = false; ui.setStatus('Voice server offline. Retrying…', false);
+      ui.setMic(false, false); if (micOn) stopMic(); stopPlayback();
+      if (orb.getState() !== 'ERROR') orb.setState('RECONNECTING', 'socket closed');
+      setTimeout(connect, Math.min(1000 * 2 ** retry++, 8000));
+    };
+    ws.onerror = () => {};
+  }
+  function onEvent(d) {
+    switch (d.type) {
+      case 'ready':
+        connected = true; sttAvailable = !!d.stt;
+        if (orb.getState() === 'RECONNECTING') orb.setState('IDLE', 'reconnected');
+        ui.setStatus(sttAvailable ? `Voice ready (STT ${d.stt}, LLM ${d.llm})` : 'Voice ready. Speech recognition unavailable: type instead.', true);
+        ui.setMic(true, sttAvailable); break;
+      case 'state': if (d.state === 'PROCESSING') goto('PROCESSING'); else if (d.state === 'LISTENING') goto(restState()); break;
+      case 'transcript': ui.caption('You', d.text); break;
+      case 'action': runAction(d.name, d.args); break;
+      case 'say': ui.caption('Aether', d.text, true); break;
+      case 'audio.start': playRate = d.sampleRate; accepting = true; ended = false; nextTime = 0; goto('SPEAKING'); break;
+      case 'audio.end': ended = true; if (!sources.size) playbackDone(); break;
+      case 'metrics': console.info('[aether] metrics', d); break;
+      case 'error': ui.setStatus(d.message, false); ui.caption('Aether', d.message); goto(restState()); break;
+    }
+  }
+  const send = (o) => ws?.readyState === 1 && ws.send(JSON.stringify(o));
+
+  function sendText(text) {
+    text = text.trim(); if (!text || !connected) return;
+    ensureCtx(); stopPlayback(); ui.caption('You', text); send({ type: 'text', text, selected: getSelected() });
+  }
+
+  // ----- microphone + energy VAD -----
+  let floor = 0.004, inSpeech = false, loud = 0, quiet = 0, preroll = [], sent = 0;
+  const FRAME_MS = 20;
+  function onFrame({ pcm, rms }) {
+    const speaking = orb.getState() === 'SPEAKING' || sources.size > 0;
+    const thr = Math.max(0.015, floor * 3.5) * (speaking ? 2.5 : 1);   // harder to trigger while Aether talks (echo)
+    const isLoud = rms > thr;
+    if (!inSpeech) {
+      floor = floor * 0.97 + Math.min(rms, 0.05) * 0.03;
+      preroll.push(pcm); if (preroll.length > 15) preroll.shift();
+      loud = isLoud ? loud + 1 : 0;
+      if (loud >= (speaking ? 12 : 5)) {                                  // ~240 ms / 100 ms of speech
+        inSpeech = true; quiet = 0; sent = 0;
+        if (speaking) { stopPlayback(); send({ type: 'interrupt' }); }    // barge-in
+        goto('LISTENING');
+        for (const p of preroll) { ws.send(p.buffer); sent += p.length; }
+        preroll = [];
+      }
+    } else {
+      ws.send(pcm.buffer); sent += pcm.length;
+      orb.setLevel(Math.min(1, rms * 8));
+      quiet = isLoud ? 0 : quiet + 1;
+      if (quiet >= 800 / FRAME_MS || sent > 16000 * 15) {                 // 800 ms of silence or 15 s max
+        inSpeech = false; loud = 0; orb.setLevel(0);
+        send({ type: 'utterance.end', selected: getSelected() });
+      }
+    }
+  }
+  async function startMic() {
+    if (micOn || !connected || !sttAvailable) return;
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    } catch (e) { ui.setStatus(`Microphone blocked: ${e.name}`, false); return; }
+    const c = ensureCtx();
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
+    await c.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    micNode = new AudioWorkletNode(c, 'down');
+    micNode.port.onmessage = (e) => onFrame(e.data);
+    c.createMediaStreamSource(micStream).connect(micNode);              // not connected to destination: no feedback
+    micOn = true; inSpeech = false; preroll = []; ui.setMic(true, true, true); goto('LISTENING');
+  }
+  function stopMic() {
+    micOn = false; inSpeech = false;
+    micNode?.disconnect(); micNode = null;
+    micStream?.getTracks().forEach((t) => t.stop()); micStream = null;
+    ui.setMic(connected, sttAvailable, false);
+    if (orb.getState() === 'LISTENING') goto('IDLE');
+  }
+
+  connect();
+  return { startMic, stopMic, toggleMic: () => (micOn ? stopMic() : startMic()), sendText, isMicOn: () => micOn };
+}

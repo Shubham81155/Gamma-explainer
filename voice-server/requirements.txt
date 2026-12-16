@@ -1,0 +1,7 @@
+piper-tts
+websockets
+numpy
+onnxruntime
+tokenizers
+# optional fallback STT engine (may be blocked by Windows Smart App Control):
+# faster-whisper

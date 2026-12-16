@@ -16,7 +16,7 @@ const ALLOWED = {
   RECONNECTING: ['IDLE', 'ERROR'],
 };
 // A stuck state is a bug. Every busy state has a time limit and a recovery path.
-const TIMEOUT_MS = { PROCESSING: 30000, SPEAKING: 90000, LISTENING: 60000, INTERRUPTED: 1500, ERROR: 4000, RECONNECTING: 15000 };
+const TIMEOUT_MS = { PROCESSING: 30000, SPEAKING: 90000, LISTENING: 600000, INTERRUPTED: 1500, ERROR: 4000, RECONNECTING: 15000 };
 const RECOVER_TO = { PROCESSING: 'ERROR', SPEAKING: 'ERROR', LISTENING: 'IDLE', INTERRUPTED: 'LISTENING', ERROR: 'IDLE', RECONNECTING: 'ERROR' };
 
 // Per-state look: color, ring spin speed, core pulse, how strongly audio level drives the core.

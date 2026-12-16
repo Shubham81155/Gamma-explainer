@@ -1,0 +1,267 @@
+"""Aether voice server: WebSocket <-> STT (faster-whisper) -> scripted lesson logic / local LLM (Ollama) -> TTS (Piper).
+
+Run:  .venv\\Scripts\\python.exe server.py
+Listens on 127.0.0.1 only. Browser origins other than localhost are rejected.
+
+Protocol (browser <-> server)
+  browser -> server  binary : PCM16 mono 16 kHz audio of ONE utterance (sent while the user speaks)
+  browser -> server  JSON   : {"type":"utterance.end","selected":"earth"}   process the buffered audio
+                              {"type":"text","text":"...","selected":"earth"} typed input (testing / accessibility)
+                              {"type":"interrupt"}                           barge-in: stop everything now
+  server -> browser  JSON   : {"type":"ready"} {"type":"state","state":"PROCESSING|SPEAKING|LISTENING"}
+                              {"type":"transcript","text":"..."} {"type":"action","name":"select","args":{...}}
+                              {"type":"say","text":"..."} {"type":"audio.start","sampleRate":22050}
+                              {"type":"audio.end"} {"type":"metrics",...} {"type":"error","message":"..."}
+  server -> browser  binary : PCM16 mono audio chunks (between audio.start and audio.end)
+"""
+import sys, types, os, re, json, time, asyncio, logging, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+# Windows Application Control blocks PyAV's DLL on this machine. faster-whisper only uses PyAV to decode audio
+# FILES; we pass numpy arrays, so a stub module is enough and the blocked DLL is never loaded.
+if "av" not in sys.modules:
+    sys.modules["av"] = types.ModuleType("av")
+
+import numpy as np
+from piper import PiperVoice
+from stt_onnx import WhisperOnnx
+try:  # optional fallback engine; may be blocked by Windows Smart App Control (ctranslate2 native DLL)
+    from faster_whisper import WhisperModel
+    STT_IMPORT_ERROR = None
+except Exception as _e:
+    WhisperModel, STT_IMPORT_ERROR = None, str(_e)
+from websockets.asyncio.server import serve
+
+import lesson
+
+HERE = Path(__file__).resolve().parent
+HOST, PORT = "127.0.0.1", int(os.environ.get("AETHER_PORT", "8765"))
+ALLOWED_ORIGINS = [f"http://{h}:{p}" for h in ("localhost", "127.0.0.1") for p in (5173, 4173, 4174, 3000)]
+STT_MODEL = os.environ.get("AETHER_STT", "base.en")
+VOICE_PATH = os.environ.get("AETHER_VOICE", str(HERE / "models" / "en_US-lessac-medium.onnx"))
+LLM_MODEL = os.environ.get("AETHER_LLM", "qwen2.5:1.5b")
+OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+MAX_AUDIO_BYTES = 16000 * 2 * 20          # 20 s of 16 kHz PCM16 per utterance
+LLM_TIMEOUT_S = 25
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("aether")
+
+# One worker thread for heavy models so STT, LLM and TTS never fight over the same CPU cores.
+POOL = ThreadPoolExecutor(max_workers=1)
+
+# STT engine order: onnxruntime Whisper (works under Smart App Control) -> faster-whisper -> none (typed input only).
+STT, STT_ENGINE = None, None
+_onnx_dir = HERE / "models" / f"whisper-{STT_MODEL}"
+if os.environ.get("AETHER_STT_ENGINE", "onnx") == "onnx" and _onnx_dir.exists():
+    try:
+        log.info("loading STT (onnxruntime) %s ...", _onnx_dir.name)
+        STT, STT_ENGINE = WhisperOnnx(_onnx_dir), "onnx"
+    except Exception as e:
+        log.error("onnx STT failed to load: %s", e)
+if STT is None and WhisperModel is not None:
+    try:
+        log.info("loading STT (faster-whisper) %s ...", STT_MODEL)
+        STT, STT_ENGINE = WhisperModel(STT_MODEL, device="cpu", compute_type="int8", cpu_threads=4), "faster-whisper"
+    except Exception as e:
+        log.error("faster-whisper failed to load: %s", e)
+if STT is None:
+    log.error("Speech recognition UNAVAILABLE (typed input still works). faster-whisper import: %s", STT_IMPORT_ERROR)
+log.info("loading TTS voice %s ...", Path(VOICE_PATH).name)
+TTS = PiperVoice.load(VOICE_PATH)
+STT_PROMPT = "Solar System. " + ", ".join(b["name"] for b in lesson.LESSON["bodies"]) + ". Moon, orbit, rotation."
+
+
+# ---------------------------------------------------------------- blocking helpers (run in POOL)
+def stt_blocking(pcm: bytes) -> str:
+    if STT is None:
+        raise RuntimeError("Speech recognition is unavailable on this machine right now. Please type instead.")
+    if STT_ENGINE == "onnx":
+        return STT.transcribe(pcm, prompt=STT_PROMPT)
+    audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+    segs, _ = STT.transcribe(audio, language="en", beam_size=1, vad_filter=False, initial_prompt=STT_PROMPT)
+    return " ".join(s.text.strip() for s in segs).strip()
+
+
+def tts_blocking(text: str):
+    sr, parts = 22050, []
+    for ch in TTS.synthesize(text):
+        sr = ch.sample_rate
+        parts.append(ch.audio_int16_bytes)
+    return sr, b"".join(parts)
+
+
+def _ollama(messages, fmt=None, num_predict=100):
+    body = {"model": LLM_MODEL, "messages": messages, "stream": False, "keep_alive": "30m",
+            "options": {"num_predict": num_predict, "temperature": 0.2, "num_ctx": 1536}}
+    if fmt:
+        body["format"] = fmt
+    req = urllib.request.Request(OLLAMA + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=LLM_TIMEOUT_S) as r:
+        return json.loads(r.read())["message"]["content"].strip()
+
+
+INTENT_SYS = ("Convert the user request into JSON only. Allowed: "
+              '{"action":"select","id":"<mercury|venus|earth|mars|jupiter|saturn|uranus|neptune|sun>"}; '
+              '{"action":"speed","direction":"up|down"}; {"action":"pause"}; {"action":"play"}; {"action":"reset"}; '
+              '{"action":"none"}. Use none if the request is a question or chat.')
+CHAT_SYS = ("You are Aether, a friendly teaching assistant for a Solar System lesson. Reply in at most two short "
+            "sentences. Use only the facts below. If the facts do not answer the question, say you are not sure "
+            "and suggest asking about a specific planet.\nFacts:\n")
+
+
+def llm_blocking(text: str, selected):
+    """Fallback for requests the scripted rules did not handle. Returns (actions, sentences)."""
+    try:
+        raw = _ollama([{"role": "system", "content": INTENT_SYS}, {"role": "user", "content": text}], fmt="json", num_predict=50)
+        intent = json.loads(raw)
+    except Exception as e:
+        log.warning("intent call failed: %s", e)
+        intent = {"action": "none"}
+    name = intent.get("action")
+    if name and name != "none":
+        args = {k: v for k, v in intent.items() if k != "action"}
+        act = lesson.validate_action(name, args)
+        if act:  # only whitelisted, validated actions ever reach the browser
+            return [act], ["Okay."]
+    # chat: ground the model in the selected body's facts (or short summaries of all bodies)
+    if selected in lesson.BODIES:
+        b = lesson.BODIES[selected]
+        facts = f"{b['name']}: {b['summary']} " + " ".join(b["facts"])
+    else:
+        facts = "\n".join(f"{b['name']}: {b['summary']}" for b in lesson.LESSON["bodies"])
+    try:
+        reply = _ollama([{"role": "system", "content": CHAT_SYS + facts}, {"role": "user", "content": text}], num_predict=70)
+    except Exception as e:
+        log.warning("chat call failed: %s", e)
+        return [], ["Sorry, my language model is not responding right now."]
+    return [], lesson._split_sentences(reply) or ["I'm not sure."]
+
+
+# ---------------------------------------------------------------- session
+class Session:
+    def __init__(self, ws):
+        self.ws = ws
+        self.audio = bytearray()
+        self.task = None
+        self.loop = asyncio.get_running_loop()
+
+    async def send(self, obj):
+        await self.ws.send(json.dumps(obj))
+
+    async def run(self, fn, *a):
+        return await self.loop.run_in_executor(POOL, fn, *a)
+
+    def cancel(self):
+        if self.task and not self.task.done():
+            self.task.cancel()
+
+    async def handle(self, source, selected):
+        """source: bytes (audio) or str (typed text)."""
+        m = {}
+        t0 = time.perf_counter()
+        try:
+            await self.send({"type": "state", "state": "PROCESSING"})
+            if isinstance(source, (bytes, bytearray)):
+                text = await self.run(stt_blocking, bytes(source))
+                m["stt_s"] = round(time.perf_counter() - t0, 2)
+            else:
+                text = source
+            await self.send({"type": "transcript", "text": text})
+            if not text.strip():
+                await self.send({"type": "state", "state": "LISTENING"})
+                return
+
+            reply = lesson.interpret(text, selected)
+            m["route"] = reply.matched
+            t1 = time.perf_counter()
+            if reply.need_llm:
+                actions, say = await self.run(llm_blocking, text, selected)
+                reply = lesson.Reply([a for a in actions if a], say, matched="llm")
+                m["llm_s"] = round(time.perf_counter() - t1, 2)
+
+            for a in reply.actions:
+                if a:
+                    await self.send({"type": "action", "name": a["name"], "args": a["args"]})
+            await self.speak(reply.say, m, t0)
+        except asyncio.CancelledError:
+            log.info("interrupted")
+            raise
+        except Exception as e:
+            log.exception("pipeline failed")
+            await self.send({"type": "error", "message": str(e)})
+            await self.send({"type": "state", "state": "LISTENING"})
+
+    async def speak(self, sentences, m, t0):
+        if not sentences:
+            await self.send({"type": "state", "state": "LISTENING"})
+            return
+        first = True
+        for s in sentences:
+            sr, pcm = await self.run(tts_blocking, s)
+            if first:
+                m["first_audio_s"] = round(time.perf_counter() - t0, 2)
+                await self.send({"type": "state", "state": "SPEAKING"})
+                await self.send({"type": "audio.start", "sampleRate": sr})
+                first = False
+            await self.send({"type": "say", "text": s})
+            for i in range(0, len(pcm), 32768):
+                await self.ws.send(pcm[i:i + 32768])
+        await self.send({"type": "audio.end"})
+        await self.send({"type": "metrics", **m, "total_s": round(time.perf_counter() - t0, 2)})
+        log.info("metrics %s", m)
+
+    async def on_message(self, msg):
+        if isinstance(msg, (bytes, bytearray)):
+            if len(self.audio) + len(msg) <= MAX_AUDIO_BYTES:
+                self.audio += msg
+            return
+        try:
+            d = json.loads(msg)
+        except ValueError:
+            return
+        kind = d.get("type")
+        if kind == "interrupt":
+            self.cancel()
+            self.audio.clear()
+        elif kind == "utterance.end":
+            data = bytes(self.audio)
+            self.audio.clear()
+            if len(data) < 16000 * 2 * 0.25:  # under 0.25 s: ignore
+                await self.send({"type": "state", "state": "LISTENING"})
+                return
+            self.cancel()
+            self.task = asyncio.create_task(self.handle(data, d.get("selected")))
+        elif kind == "text":
+            self.cancel()
+            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected")))
+
+
+async def handler(ws):
+    log.info("client connected")
+    s = Session(ws)
+    await s.send({"type": "ready", "stt": f"{STT_MODEL} ({STT_ENGINE})" if STT else None, "llm": LLM_MODEL})
+    try:
+        async for msg in ws:
+            await s.on_message(msg)
+    finally:
+        s.cancel()
+        log.info("client disconnected")
+
+
+async def main():
+    # warm up so the first real request is not slow
+    await asyncio.get_running_loop().run_in_executor(POOL, tts_blocking, "Ready.")
+    if STT is not None:
+        await asyncio.get_running_loop().run_in_executor(POOL, stt_blocking, b"\x00\x00" * 16000)
+    async with serve(handler, HOST, PORT, origins=ALLOWED_ORIGINS + [None], max_size=2 ** 22):
+        log.info("Aether voice server on ws://%s:%d  (STT=%s/%s, LLM=%s)", HOST, PORT, STT_MODEL, STT_ENGINE, LLM_MODEL)
+        await asyncio.Future()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
