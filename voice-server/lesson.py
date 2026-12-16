@@ -35,6 +35,8 @@ class Reply:
     say: list = field(default_factory=list)   # sentences to speak
     need_llm: bool = False
     matched: str = ""                         # which rule matched (for logs)
+    more: bool = False                        # "tell me more": server picks passages not yet spoken
+    body: str = ""                            # body the request is about (may be empty)
     weak: bool = False                        # canned answer: prefer knowledge-base retrieval if it is confident
 
 
@@ -160,7 +162,7 @@ def _remainder(t):
 
 
 def _split_sentences(text):
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(\u201c])", text) if s.strip()]
 
 
 def interpret(text, selected=None):
@@ -182,6 +184,12 @@ def interpret(text, selected=None):
         return Reply([validate_action("speed", {"direction": "down"})], ["Slower."], matched="speed-down")
     if _has(t, "reset", "go back", "overview", "zoom out", "show everything", "whole solar system", "go home", "start over"):
         return Reply([validate_action("reset", {})], ["Here is the whole Solar System."], matched="reset")
+
+    # --- "tell me more": new information, never a replay of the canned overview ---
+    if _has(t, "tell me more", "more about", "more on", "anything else", "something else", "what else", "go on",
+            "elaborate", "more facts", "more information", "more details", "something more", "another fact", "something new"):
+        acts = [validate_action("select", {"id": mentioned})] if mentioned else []
+        return Reply(acts, more=True, body=target or "", matched="more")
 
     # --- greetings / meta ---
     if t in ("hi", "hello", "hey", "hello aether", "hi aether", "hey aether") or t.startswith(("hello ", "hi there", "hey there")):

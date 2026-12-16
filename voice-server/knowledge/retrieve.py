@@ -49,12 +49,14 @@ class KnowledgeBase:
         self.embedder = Embedder()
         self.bodies = np.array([p["body"] for p in self.passages])
 
-    def search(self, query, body=None, k=3, min_score=0.0):
+    def search(self, query, body=None, k=3, min_score=0.0, exclude=()):
         """Top-k passages for the question. `body` restricts the search to one body's passages when given."""
         q = self.embedder.embed([query])[0]
         scores = self.emb @ q
         if body:
             scores = np.where(self.bodies == body, scores, -1.0)
+        if exclude:
+            scores = scores.copy(); scores[list(exclude)] = -1.0     # passages already spoken
         order = np.argsort(-scores)
         picked, seen_prefix = [], set()
         for i in order:

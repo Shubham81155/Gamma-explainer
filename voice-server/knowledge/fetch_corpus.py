@@ -97,6 +97,18 @@ def nasa_sheet(body):
     return lines
 
 
+CITATION = re.compile(r"ISBN|doi:|arXiv|Retrieved|et al\.|\(\d{4}\)\.|\bpp?\.\s?\d|Bibcode|\bvol\.|Outline of|List of|Index of")
+
+
+def looks_like_prose(p):
+    """Wikipedia extracts end with 'See also' / references / external-link lines; keep only real sentences."""
+    words = p.split()
+    if len(words) < 12 or p[-1] not in '.!?")' or CITATION.search(p):
+        return False
+    digits = sum(c.isdigit() for c in p) / len(p)
+    return digits < 0.12 and p.count(" – ") < 2
+
+
 def wiki_text(title):
     url = ("https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=plain&redirects=1"
            f"&format=json&titles={urllib.parse.quote(title)}")
@@ -104,7 +116,7 @@ def wiki_text(title):
     if not raw: return []
     page = list(json.loads(raw)["query"]["pages"].values())[0]
     paras = [p.strip() for p in page.get("extract", "").split("\n") if len(p.strip()) > 50]
-    return paras
+    return [p for p in paras if looks_like_prose(p)]
 
 
 def chunk(paras, target=90, hard=140):

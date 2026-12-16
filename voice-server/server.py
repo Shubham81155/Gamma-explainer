@@ -120,6 +120,7 @@ RAG_SYS = ("You are Aether, a friendly teaching assistant for a Solar System les
            "question, say you are not sure.")
 NOT_SURE = "I'm not sure about that. I can tell you about the Sun and the eight planets."
 KB_MIN, KB_CONFIDENT, KB_K, PASSAGE_WORDS = 0.40, 0.50, 3, 95
+MORE_WORDS = 80
 STOPW = set("the a an of is are was were to in on and it its this that with for as at be by from or not has have had which "
             "their they them these those there here can will also very more most some than then into over about".split())
 
@@ -163,6 +164,40 @@ def kb_answer(text, selected, results):
     return lesson._split_sentences(reply) or [NOT_SURE], sources
 
 
+MORE_SYS = ("You are Aether, a friendly teaching assistant. Using ONLY the numbered passages, tell the user one or two new, "
+            "interesting thing about {name} in two or three short sentences that sound natural when spoken. No lists, "
+            "no citation numbers. Do not add facts that are not in the passages.")
+
+
+def more_blocking(body, heard):
+    """'Tell me more': passages about `body` that have not been spoken yet. Returns (sentences, sources, used_ids)."""
+    name = lesson.BODIES[body]["name"] if body in lesson.BODIES else body
+    if KB is None:
+        return ["I don't have any more details on that."], [], []
+    cands = KB.search(f"interesting facts about {name}", body=body, k=8, min_score=0.2, exclude=heard)
+    prose = [(sc, p) for sc, p in cands if "Fact Sheet" not in p["title"]]     # table rows are for numeric questions only
+    results = prose[:1]                                                       # one passage: faster and fewer mix-ups
+    if not results:
+        return [f"That is everything I know about {name}. Ask me something specific."], [], []
+    ctx = "\n".join(f"[{i + 1}] {_trim(p['text'], MORE_WORDS)}" for i, (_, p) in enumerate(results))
+    sources = []
+    for _, p in results:
+        item = {"title": p["title"], "url": p["url"], "license": p["license"]}
+        if item not in sources:
+            sources.append(item)
+    ids = [p["id"] for _, p in results]
+    try:
+        reply = _ollama([{"role": "system", "content": MORE_SYS.format(name=name)},
+                         {"role": "user", "content": f"Passages:\n{ctx}\n\nTell me something new about {name}."}], num_predict=80)
+    except Exception as e:
+        log.warning("more call failed: %s", e)
+        return ["Sorry, my language model is not responding right now."], [], []
+    if not grounded(reply, ctx):
+        log.info("ungrounded 'more' answer rejected: %r", reply)
+        return lesson._split_sentences(_trim(results[0][1]["text"], 45))[:2], sources[:1], ids[:1]
+    return lesson._split_sentences(reply), sources, ids
+
+
 def llm_blocking(text: str, selected):
     """Fallback for requests the scripted rules did not handle. Returns (actions, sentences, sources)."""
     body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
@@ -195,6 +230,8 @@ class Session:
         self.ws = ws
         self.audio = bytearray()
         self.task = None
+        self.heard = {}            # body id -> set of passage ids already spoken ("tell me more" skips these)
+        self.last_body = None      # most recent topic, so a bare "tell me more" has a subject
         self.loop = asyncio.get_running_loop()
 
     async def send(self, obj):
@@ -225,6 +262,17 @@ class Session:
 
             reply = lesson.interpret(text, selected)
             m["route"] = reply.matched
+            if reply.more:                                 # new information about the current topic
+                body = reply.body or self.last_body or (selected if selected in lesson.BODIES else None)
+                if not body:
+                    reply = lesson.Reply(say=["What would you like to hear more about? Name a planet or click one."], matched="more-no-topic")
+                else:
+                    say, sources, ids = await self.run(more_blocking, body, self.heard.setdefault(body, set()))
+                    self.heard[body].update(ids)
+                    if sources:
+                        await self.send({"type": "sources", "items": sources})
+                    reply = lesson.Reply(reply.actions, say, matched="more")
+                    self.last_body = body
             if KB is not None and reply.weak:             # canned fact matched: use retrieval if it finds something solid
                 body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
                 hits = KB.search(text, body=body, k=1, min_score=KB_CONFIDENT)
@@ -241,6 +289,10 @@ class Session:
             for a in reply.actions:
                 if a:
                     await self.send({"type": "action", "name": a["name"], "args": a["args"]})
+                    if a["name"] == "select":
+                        self.last_body = a["args"]["id"]
+            if not reply.actions and selected in lesson.BODIES and reply.matched != "more":
+                self.last_body = selected
             await self.speak(reply.say, m, t0)
         except asyncio.CancelledError:
             log.info("interrupted")

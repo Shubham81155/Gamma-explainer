@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import data from './data/solar-system.json';
-import { createOrb, STATES } from './orb.js';
+import { createOrb } from './orb.js';
 import { createVoice } from './voice.js';
 
 // ---------- scale mapping (compressed for visibility, NOT to scale) ----------
@@ -53,7 +53,7 @@ scene.background = stars;
 scene.backgroundIntensity = 0.5;
 
 // ---------- build bodies ----------
-const bodies = []; // { def, pivot, mesh, orbitAngle, orbitR, radius, label, btn }
+const bodies = []; // { def, pivot, mesh, orbitAngle, orbitR, radius, label }
 const sphereGeo = new THREE.SphereGeometry(1, 48, 32); // shared geometry for all bodies
 
 function makeBody(def) {
@@ -132,18 +132,12 @@ let moonAngle = 0;
 
 // ---------- labels & buttons ----------
 const labelsEl = document.getElementById('labels');
-const navEl = document.getElementById('bodies');
 bodies.forEach((b) => {
   const l = document.createElement('div');
   l.className = 'label';
   l.textContent = b.def.name;
   labelsEl.appendChild(l);
   b.label = l;
-  const btn = document.createElement('button');
-  btn.textContent = b.def.name;
-  btn.onclick = () => select(b.def.id);
-  navEl.appendChild(btn);
-  b.btn = btn;
 });
 document.getElementById('scale-note').textContent = data.notes;
 
@@ -200,7 +194,7 @@ function select(id) {
   const b = byId[id];
   if (!b) return false;
   selected = b;
-  bodies.forEach((x) => { x.btn.classList.toggle('sel', x === b); x.label.classList.toggle('sel', x === b); });
+  bodies.forEach((x) => { x.label.classList.toggle('sel', x === b); });
   fillInfo(b);
   infoEl.hidden = false;
   b.mesh.getWorldPosition(lastPos);
@@ -213,7 +207,7 @@ function select(id) {
 function clearSelection() {
   selected = null; following = null; focus = null;
   infoEl.hidden = true;
-  bodies.forEach((x) => { x.btn.classList.remove('sel'); x.label.classList.remove('sel'); });
+  bodies.forEach((x) => { x.label.classList.remove('sel'); });
   dirty = true;
 }
 document.getElementById('close').onclick = clearSelection;
@@ -345,23 +339,7 @@ window.solar = {
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------
 const orb = createOrb(document.getElementById('orb'), { size: innerWidth < 700 ? 130 : 190 });
-const orbStateEl = document.getElementById('orb-state');
-orb.onChange(({ state }) => {
-  orbStateEl.textContent = state;
-  document.querySelectorAll('#orb-test button').forEach((b) => b.classList.toggle('sel', b.dataset.s === state));
-});
-window.orb = orb;
-
-// TEST ONLY: manual state buttons + fake audio level. Remove when the voice pipeline drives the orb.
-const testEl = document.getElementById('orb-test');
-STATES.forEach((s) => {
-  const b = document.createElement('button');
-  b.textContent = s.toLowerCase(); b.dataset.s = s;
-  b.onclick = () => orb.setState(s, 'manual test');
-  testEl.appendChild(b);
-});
-orbStateEl.textContent = orb.getState();
-testEl.querySelector('[data-s="IDLE"]').classList.add('sel');
+window.orb = orb;   // debugging handle: orb.setState('LISTENING')
 
 // The orb reacts when a planet is chosen (placeholder for "the orb will explain this")
 window.addEventListener('planet:selected', () => { if (orb.getState() === 'IDLE') { /* later: send planet context to the orb */ } });
@@ -378,7 +356,7 @@ const voice = createVoice({
   orb,
   getSelected: () => window.solar.selected(),
   ui: {
-    setStatus: (t, ok) => { statusEl.textContent = t; statusEl.classList.toggle('bad', !ok); },
+    setStatus: (t, ok) => { statusEl.textContent = ok ? '' : t; statusEl.hidden = ok; statusEl.classList.toggle('bad', !ok); },   // only show problems
     setMic: (enabled, sttOk, on = false) => {
       talkBtn.disabled = !enabled || !sttOk;
       talkBtn.textContent = on ? 'Mic on' : 'Talk';
@@ -413,3 +391,17 @@ const voice = createVoice({
   },
 });
 talkBtn.onclick = () => voice.toggleMic();
+
+// ---------- Collapsible controls bar (state remembered between visits) ----------
+const controlsEl = document.getElementById('controls');
+const toggleBtn = document.getElementById('controls-toggle');
+function setControlsCollapsed(collapsed) {
+  controlsEl.classList.toggle('collapsed', collapsed);
+  toggleBtn.innerHTML = collapsed ? '&#9650;' : '&#9660;';          // up arrow = show, down arrow = hide
+  const label = collapsed ? 'Show controls' : 'Hide controls';
+  toggleBtn.title = label; toggleBtn.setAttribute('aria-label', label);
+  toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+  try { localStorage.setItem('controlsCollapsed', collapsed ? '1' : '0'); } catch {}
+}
+toggleBtn.onclick = () => setControlsCollapsed(!controlsEl.classList.contains('collapsed'));
+try { if (localStorage.getItem('controlsCollapsed') === '1') setControlsCollapsed(true); } catch {}

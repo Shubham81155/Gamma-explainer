@@ -17,8 +17,6 @@
     <p id="scale-note"></p>
   </header>
 
-  <nav id="bodies" aria-label="Choose a planet"></nav>
-
   <aside id="info" hidden>
     <button id="close" aria-label="Close">×</button>
     <h2 id="i-name"></h2>
@@ -34,20 +32,21 @@
     <div id="voice-row">
       <button id="talk" disabled>Talk</button>
     </div>
-    <div id="voice-status" class="bad">Connecting to voice server…</div>
-    <div id="orb-test" aria-label="Orb state test controls"></div>
-    <div id="orb-state">IDLE</div>
+    <div id="voice-status" class="bad" role="status">Connecting to voice server…</div>
     <div id="orb"></div>
   </div>
 
   <footer id="controls">
-    <button id="play">Pause</button>
-    <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
-    <span id="speed-val"></span>
-    <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
-    <label><input id="t-labels" type="checkbox" checked /> Labels</label>
-    <button id="tour">Tour</button>
-    <button id="reset">Reset view</button>
+    <button id="controls-toggle" aria-expanded="true" aria-controls="controls-body" title="Hide controls" aria-label="Hide controls">&#9660;</button>
+    <div id="controls-body">
+      <button id="play">Pause</button>
+      <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
+      <span id="speed-val"></span>
+      <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
+      <label><input id="t-labels" type="checkbox" checked /> Labels</label>
+      <button id="tour">Tour</button>
+      <button id="reset">Reset view</button>
+    </div>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

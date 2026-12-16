@@ -7,3 +7,5 @@ tests=[("Show me Saturn.",None),("How many moons does Jupiter have?",None),("how
 ("Why does Venus spin backwards compared to Earth?",None),("tell me a joke",None),("take me to Mars please",None),("stop",None)]
 for q,sel in tests:
     r=lesson.interpret(q,sel); print(f"{q!r:66} [{r.matched}] acts={[a['name'] if a else None for a in r.actions]} say={' | '.join(r.say)[:80]!r}")
+for q, sel in [("tell me more about the sun", "sun"), ("tell me more", None), ("what else", "mars"), ("tell me about the sun", None)]:
+    r = lesson.interpret(q, sel); print(f"{q!r:40} [{r.matched}] more={r.more} body={r.body!r}")
