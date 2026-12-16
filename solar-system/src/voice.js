@@ -3,7 +3,11 @@
 //   server events/audio -> orb states, actions on the 3D scene, spoken playback, captions.
 // The server only ever sends whitelisted actions; this file maps them to window.solar functions.
 
-const WS_URL = `ws://127.0.0.1:${import.meta.env.VITE_VOICE_PORT || 8765}`;
+// Over https (phone / AR) the page reaches the voice server through the dev server's /voice proxy (wss on the same host);
+// on plain http://localhost it connects directly.
+const WS_URL = location.protocol === 'https:'
+  ? `wss://${location.host}/voice`
+  : `ws://127.0.0.1:${import.meta.env.VITE_VOICE_PORT || 8765}`;
 
 // Inline AudioWorklet: downsample mic audio to 16 kHz and emit 20 ms Int16 frames plus their RMS level.
 const WORKLET = `
