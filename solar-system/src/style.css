@@ -53,3 +53,14 @@ button.sel{background:#3b82f6;border-color:#3b82f6}
 #sources[hidden]{display:none}
 #sources a{color:#7fa2ff}
 #voice-status[hidden]{display:none}
+
+/* AR mode: page is transparent so the camera feed shows through */
+html.xr,html.xr body{background:transparent}
+html.xr #top,html.xr #loading,html.xr #labels,html.xr #scene{display:none}
+#ar-ui{position:fixed;inset:0;pointer-events:none}
+#ar-ui[hidden]{display:none}
+#ar-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(10,16,32,.8);border:1px solid #2c3d6b;border-radius:10px;padding:6px 12px;max-width:90vw;text-align:center}
+#ar-hint[hidden]{display:none}
+#ar-buttons{position:absolute;top:14px;right:14px;display:flex;gap:8px;pointer-events:auto}
+html.xr #controls{bottom:8px}
+html.xr #info{top:70px;max-height:calc(100vh - 220px)}

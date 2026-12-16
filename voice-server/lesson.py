@@ -192,8 +192,8 @@ def interpret(text, selected=None):
         return Reply(acts, more=True, body=target or "", matched="more")
 
     # --- greetings / meta ---
-    if t in ("hi", "hello", "hey", "hello aether", "hi aether", "hey aether") or t.startswith(("hello ", "hi there", "hey there")):
-        return Reply(say=["Hi, I'm Aether. Ask me about any planet, or tell me to show you one."], matched="greeting")
+    if t in ("hi", "hello", "hey", "hello gamma", "hi gamma", "hey gamma") or t.startswith(("hello ", "hi there", "hey there")):
+        return Reply(say=["Hi, I'm Gamma. Ask me about any planet, or tell me to show you one."], matched="greeting")
     if _has(t, "what can you do", "help", "what planets", "list the planets", "which planets"):
         names = ", ".join(b["name"] for b in LESSON["bodies"] if b["id"] != "sun")
         return Reply(say=[f"I can show you the Sun and these planets: {names}.",

@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import data from './data/solar-system.json';
 import { createOrb } from './orb.js';
 import { createVoice } from './voice.js';
+import { createAR } from './ar.js';
 
 // ---------- scale mapping (compressed for visibility, NOT to scale) ----------
 const radiusOf = (km) => 0.8 * Math.sqrt(km / 6371);
@@ -27,10 +28,14 @@ controls.dampingFactor = 0.08;
 controls.minDistance = 2;
 controls.maxDistance = 400;
 
+// Everything that belongs to the solar system lives in `world`, so AR can scale and place it as one object.
+const world = new THREE.Group();
+scene.add(world);
+
 // Light: the Sun is the only real light source; a faint ambient keeps night sides readable.
 scene.add(new THREE.AmbientLight(0xffffff, 0.12));
 const sunLight = new THREE.PointLight(0xffffff, 3.2, 0, 0);
-scene.add(sunLight);
+world.add(sunLight);
 
 // ---------- loading ----------
 const manager = new THREE.LoadingManager();
@@ -89,7 +94,7 @@ function makeBody(def) {
     tilt.add(ring);
   }
 
-  scene.add(orbitGroup);
+  world.add(orbitGroup);
 
   // Orbit line
   let orbitLine = null;
@@ -103,7 +108,7 @@ function makeBody(def) {
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({ color: 0x4a6fb5, transparent: true, opacity: 0.35 }),
     );
-    scene.add(orbitLine);
+    world.add(orbitLine);
   }
 
   const body = {
@@ -254,6 +259,7 @@ tourBtn.onclick = () => {
 
 // ---------- resize ----------
 function resize() {
+  if (renderer.xr.isPresenting) return;
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -268,8 +274,8 @@ controls.addEventListener('change', () => { dirty = true; });
 const clock = new THREE.Clock();
 const vp = new THREE.Vector3();
 
-function frame() {
-  requestAnimationFrame(frame);
+function frame(_time, xrFrame) {
+  const inXR = renderer.xr.isPresenting;
   const dt = Math.min(clock.getDelta(), 0.1);
 
   if (!paused) {
@@ -285,7 +291,7 @@ function frame() {
   }
 
   // Follow the selected body and ease the camera in
-  if (following) {
+  if (following && !inXR) {
     following.mesh.getWorldPosition(tmp);
     camera.position.add(tmp.clone().sub(lastPos));
     controls.target.copy(tmp);
@@ -302,6 +308,7 @@ function frame() {
     dirty = true;
   }
 
+  if (inXR) { ar.update(xrFrame); renderer.render(scene, camera); return; }
   controls.update();
 
   if (dirty) {
@@ -321,7 +328,27 @@ function frame() {
   }
 }
 resize();
-frame();
+renderer.setAnimationLoop(frame);   // required for WebXR; behaves like requestAnimationFrame on desktop
+
+// ---------- AR / mixed reality (WebXR, Android Chrome) ----------
+const AR_BOOST = 2.5;   // planets are drawn bigger in AR so they are tappable at table scale
+const ar = createAR({
+  renderer, scene, camera, world, THREE,
+  getBodies: () => bodies.map((b) => ({ id: b.def.id, mesh: b.mesh })),
+  onSelect: (id) => { stopTour(); select(id); },
+  onEnter: () => {
+    scene.background = null;
+    bodies.forEach((b) => { if (b.def.id !== 'sun') b.tilt.scale.setScalar(AR_BOOST); });
+    moonMesh.parent.position.set(0, 0, 0); moonMesh.position.x = earth.radius * AR_BOOST + 1.6;
+    clearSelection();
+  },
+  onExit: () => {
+    scene.background = stars;
+    bodies.forEach((b) => b.tilt.scale.setScalar(1));
+    moonMesh.position.x = moonOrbitR;
+    dirty = true;
+  },
+});
 
 // Deep link: /#saturn opens with Saturn selected
 const hashId = location.hash.slice(1);

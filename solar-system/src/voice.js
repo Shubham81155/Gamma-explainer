@@ -1,4 +1,4 @@
-// Browser side of the Aether voice loop.
+// Browser side of the Gamma voice loop.
 //   mic -> (energy VAD) -> PCM16 16 kHz over WebSocket -> server (STT, scripted lesson logic / local LLM, TTS)
 //   server events/audio -> orb states, actions on the 3D scene, spoken playback, captions.
 // The server only ever sends whitelisted actions; this file maps them to window.solar functions.
@@ -112,11 +112,11 @@ export function createVoice({ orb, getSelected, ui }) {
       case 'transcript': ui.caption('You', d.text); ui.sources([]); break;
       case 'sources': ui.sources(d.items || []); break;
       case 'action': runAction(d.name, d.args); break;
-      case 'say': ui.caption('Aether', d.text, true); break;
+      case 'say': ui.caption('Gamma', d.text, true); break;
       case 'audio.start': playRate = d.sampleRate; accepting = true; ended = false; nextTime = 0; goto('SPEAKING'); break;
       case 'audio.end': ended = true; if (!sources.size) playbackDone(); break;
-      case 'metrics': console.info('[aether] metrics', d); break;
-      case 'error': ui.setStatus(d.message, false); ui.caption('Aether', d.message); goto(restState()); break;
+      case 'metrics': console.info('[gamma] metrics', d); break;
+      case 'error': ui.setStatus(d.message, false); ui.caption('Gamma', d.message); goto(restState()); break;
     }
   }
   const send = (o) => ws?.readyState === 1 && ws.send(JSON.stringify(o));
@@ -127,7 +127,7 @@ export function createVoice({ orb, getSelected, ui }) {
   function onFrame({ pcm, rms }) {
     if (!micOn) return;                                                   // ignore stray frames from a stopped session
     const speaking = orb.getState() === 'SPEAKING' || sources.size > 0;
-    const thr = Math.max(0.015, floor * 3.5) * (speaking ? 2.5 : 1);   // harder to trigger while Aether talks (echo)
+    const thr = Math.max(0.015, floor * 3.5) * (speaking ? 2.5 : 1);   // harder to trigger while Gamma talks (echo)
     const isLoud = rms > thr;
     if (!inSpeech) {
       floor = floor * 0.97 + Math.min(rms, 0.05) * 0.03;

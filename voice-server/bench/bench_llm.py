@@ -4,7 +4,7 @@ import sys, json, time, urllib.request
 HOST = 'http://localhost:11434'
 FACTS = ("Venus: surface temperature about 465 C, hotter than Mercury. It spins backwards (retrograde), "
          "so the Sun rises in the west. A day on Venus is longer than its year.")
-SYSTEM = ("You are Aether, a friendly teaching assistant. Answer in at most two short sentences, "
+SYSTEM = ("You are Gamma, a friendly teaching assistant. Answer in at most two short sentences, "
           "using only the facts provided. If the facts do not contain the answer, say you are not sure.")
 
 def chat(model, messages, fmt=None, num_predict=120):

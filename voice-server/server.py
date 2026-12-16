@@ -1,4 +1,4 @@
-"""Aether voice server: WebSocket <-> STT (faster-whisper) -> scripted lesson logic / local LLM (Ollama) -> TTS (Piper).
+"""Gamma voice server: WebSocket <-> STT (faster-whisper) -> scripted lesson logic / local LLM (Ollama) -> TTS (Piper).
 
 Run:  .venv\\Scripts\\python.exe server.py
 Listens on 127.0.0.1 only. Browser origins other than localhost are rejected.
@@ -37,17 +37,17 @@ import lesson
 sys.path.insert(0, str(Path(__file__).resolve().parent / "knowledge"))
 
 HERE = Path(__file__).resolve().parent
-HOST, PORT = "127.0.0.1", int(os.environ.get("AETHER_PORT", "8765"))
+HOST, PORT = "127.0.0.1", int(os.environ.get("GAMMA_PORT", "8765"))
 ALLOWED_ORIGINS = [f"http://{h}:{p}" for h in ("localhost", "127.0.0.1") for p in (5173, 4173, 4174, 3000)]
-STT_MODEL = os.environ.get("AETHER_STT", "base.en")
-VOICE_PATH = os.environ.get("AETHER_VOICE", str(HERE / "models" / "en_US-lessac-medium.onnx"))
-LLM_MODEL = os.environ.get("AETHER_LLM", "qwen2.5:1.5b")
+STT_MODEL = os.environ.get("GAMMA_STT", "base.en")
+VOICE_PATH = os.environ.get("GAMMA_VOICE", str(HERE / "models" / "en_US-lessac-medium.onnx"))
+LLM_MODEL = os.environ.get("GAMMA_LLM", "qwen2.5:1.5b")
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 MAX_AUDIO_BYTES = 16000 * 2 * 20          # 20 s of 16 kHz PCM16 per utterance
 LLM_TIMEOUT_S = 25
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("aether")
+log = logging.getLogger("gamma")
 
 # One worker thread for heavy models so STT, LLM and TTS never fight over the same CPU cores.
 POOL = ThreadPoolExecutor(max_workers=1)
@@ -55,7 +55,7 @@ POOL = ThreadPoolExecutor(max_workers=1)
 # STT engine order: onnxruntime Whisper (works under Smart App Control) -> faster-whisper -> none (typed input only).
 STT, STT_ENGINE = None, None
 _onnx_dir = HERE / "models" / f"whisper-{STT_MODEL}"
-if os.environ.get("AETHER_STT_ENGINE", "onnx") == "onnx" and _onnx_dir.exists():
+if os.environ.get("GAMMA_STT_ENGINE", "onnx") == "onnx" and _onnx_dir.exists():
     try:
         log.info("loading STT (onnxruntime) %s ...", _onnx_dir.name)
         STT, STT_ENGINE = WhisperOnnx(_onnx_dir), "onnx"
@@ -114,7 +114,7 @@ INTENT_SYS = ("Convert the user request into JSON only. Allowed: "
               '{"action":"select","id":"<mercury|venus|earth|mars|jupiter|saturn|uranus|neptune|sun>"}; '
               '{"action":"speed","direction":"up|down"}; {"action":"pause"}; {"action":"play"}; {"action":"reset"}; '
               '{"action":"none"}. Use none if the request is a question or chat.')
-RAG_SYS = ("You are Aether, a friendly teaching assistant for a Solar System lesson. Answer the question using ONLY the "
+RAG_SYS = ("You are Gamma, a friendly teaching assistant for a Solar System lesson. Answer the question using ONLY the "
            "numbered passages. Reply in one to three short sentences that sound natural when spoken aloud. No lists, no "
            "citation numbers. Do not add facts that are not in the passages. If the passages do not answer the "
            "question, say you are not sure.")
@@ -164,7 +164,7 @@ def kb_answer(text, selected, results):
     return lesson._split_sentences(reply) or [NOT_SURE], sources
 
 
-MORE_SYS = ("You are Aether, a friendly teaching assistant. Using ONLY the numbered passages, tell the user one or two new, "
+MORE_SYS = ("You are Gamma, a friendly teaching assistant. Using ONLY the numbered passages, tell the user one or two new, "
             "interesting thing about {name} in two or three short sentences that sound natural when spoken. No lists, "
             "no citation numbers. Do not add facts that are not in the passages.")
 
@@ -367,7 +367,7 @@ async def main():
     if STT is not None:
         await asyncio.get_running_loop().run_in_executor(POOL, stt_blocking, b"\x00\x00" * 16000)
     async with serve(handler, HOST, PORT, origins=ALLOWED_ORIGINS + [None], max_size=2 ** 22):
-        log.info("Aether voice server on ws://%s:%d  (STT=%s/%s, LLM=%s)", HOST, PORT, STT_MODEL, STT_ENGINE, LLM_MODEL)
+        log.info("Gamma voice server on ws://%s:%d  (STT=%s/%s, LLM=%s)", HOST, PORT, STT_MODEL, STT_ENGINE, LLM_MODEL)
         await asyncio.Future()
 
 

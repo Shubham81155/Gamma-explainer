@@ -46,8 +46,14 @@
       <label><input id="t-labels" type="checkbox" checked /> Labels</label>
       <button id="tour">Tour</button>
       <button id="reset">Reset view</button>
+      <button id="enter-ar" hidden>Enter AR</button>
     </div>
   </footer>
+
+  <div id="ar-ui" hidden>
+    <div id="ar-hint">Move your phone slowly so it can find a surface</div>
+    <div id="ar-buttons"><button id="ar-move">Move</button><button id="ar-exit">Exit AR</button></div>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

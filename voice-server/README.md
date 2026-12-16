@@ -1,4 +1,4 @@
-# Aether voice server
+# Gamma voice server
 
 Local voice backend for the solar-system explainer. Nothing leaves this machine.
 
@@ -17,7 +17,7 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
     .venv\Scripts\python.exe server.py
     # then, in ../solar-system:  npm run dev
 
-Env vars: AETHER_STT (default base.en), AETHER_VOICE, AETHER_LLM, AETHER_PORT, OLLAMA_HOST.
+Env vars: GAMMA_STT (default base.en), GAMMA_VOICE, GAMMA_LLM, GAMMA_PORT, OLLAMA_HOST.
 
 ## Knowledge base (NASA + Wikipedia)
 Questions no scripted rule answers are looked up in a local passage index, and the LLM rephrases ONLY the retrieved passages
@@ -41,4 +41,4 @@ Latency: about 3-4.5 s to first audio for retrieved answers on this CPU (scripte
 decoder's KV cache, and `tokenizers` for text. ~0.25x real time on this CPU. It replaced faster-whisper because Windows Smart
 App Control blocks ctranslate2's native DLL here (and earlier PyAV). Engine order at startup: onnx -> faster-whisper (if it
 loads) -> none (typed input only; the browser then disables the Talk button). Do not work around Smart App Control.
-Set `AETHER_STT_ENGINE=faster-whisper` to force the old engine.
+Set `GAMMA_STT_ENGINE=faster-whisper` to force the old engine.

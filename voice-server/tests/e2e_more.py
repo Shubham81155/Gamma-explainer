@@ -16,5 +16,5 @@ async def main():
                 if d["type"] == "say": say.append(d["text"])
                 elif d["type"] == "sources": src = [s["title"] for s in d["items"]]
                 elif d["type"] == "metrics": m = d; break
-            print(f"\nYOU: {q}  (selected={sel})\n  AETHER: {' '.join(say)[:420]}\n  route={m.get('route')} sources={src} first_audio={m.get('first_audio_s')}s")
+            print(f"\nYOU: {q}  (selected={sel})\n  GAMMA: {' '.join(say)[:420]}\n  route={m.get('route')} sources={src} first_audio={m.get('first_audio_s')}s")
 asyncio.run(main())

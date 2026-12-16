@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "data" / "passages.json"
-UA = "AetherExplainerBot/0.1 (educational project)"
+UA = "GammaExplainerBot/0.1 (educational project)"
 LESSON = json.loads((HERE.parent.parent / "solar-system" / "src" / "data" / "solar-system.json").read_text(encoding="utf-8"))
 
 WIKI = {"sun": "Sun", "mercury": "Mercury (planet)", "venus": "Venus", "earth": "Earth", "mars": "Mars", "jupiter": "Jupiter",
