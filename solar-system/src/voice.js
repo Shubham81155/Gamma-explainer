@@ -48,8 +48,16 @@ export function createVoice({ orb, getSelected, ui }) {
       analyser.connect(ctx.destination);
       setInterval(meter, 40);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
+  }
+  // Phones: the speaker is right next to the mic, so Gamma's own voice would be picked up and cut her off.
+  // On touch devices the mic is therefore deaf while she speaks (half duplex); desktop keeps barge-in.
+  const HALF_DUPLEX = matchMedia('(pointer: coarse)').matches;
+  let doneTimer = null;
+  function checkAudioState() {
+    if (ctx && ctx.state !== 'running') ui.setStatus(`Audio is ${ctx.state}. Tap the page once to enable sound.`, false);
+    else if (connected) ui.setStatus('', true);
   }
   const buf = new Float32Array(512);
   function meter() {
@@ -117,8 +125,16 @@ export function createVoice({ orb, getSelected, ui }) {
       case 'sources': ui.sources(d.items || []); break;
       case 'action': runAction(d.name, d.args); break;
       case 'say': ui.caption('Gamma', d.text, true); break;
-      case 'audio.start': playRate = d.sampleRate; accepting = true; ended = false; nextTime = 0; goto('SPEAKING'); break;
-      case 'audio.end': ended = true; if (!sources.size) playbackDone(); break;
+      case 'audio.start':
+        playRate = d.sampleRate; accepting = true; ended = false; nextTime = 0; clearTimeout(doneTimer);
+        ensureCtx(); setTimeout(checkAudioState, 400); goto('SPEAKING'); break;
+      case 'audio.end':
+        ended = true; if (!sources.size) playbackDone();
+        else {                                                            // safety net: never stay 'speaking' if onended is lost
+          const left = Math.max(0, nextTime - (ctx?.currentTime ?? 0));
+          doneTimer = setTimeout(() => { if (ended) { sources.clear(); playbackDone(); } }, left * 1000 + 1500);
+        }
+        break;
       case 'metrics': console.info('[gamma] metrics', d); break;
       case 'error': ui.setStatus(d.message, false); ui.caption('Gamma', d.message); goto(restState()); break;
     }
@@ -131,6 +147,7 @@ export function createVoice({ orb, getSelected, ui }) {
   function onFrame({ pcm, rms }) {
     if (!micOn) return;                                                   // ignore stray frames from a stopped session
     const speaking = orb.getState() === 'SPEAKING' || sources.size > 0;
+    if (HALF_DUPLEX && speaking && !inSpeech) { loud = 0; preroll.length = 0; return; }
     const thr = Math.max(0.015, floor * 3.5) * (speaking ? 2.5 : 1);   // harder to trigger while Gamma talks (echo)
     const isLoud = rms > thr;
     if (!inSpeech) {
@@ -154,6 +171,7 @@ export function createVoice({ orb, getSelected, ui }) {
       }
     }
   }
+  addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().then(checkAudioState).catch(() => {}); });   // any tap re-enables sound
   async function startMic() {
     if (micOn || !connected || !sttAvailable) return;
     try {
