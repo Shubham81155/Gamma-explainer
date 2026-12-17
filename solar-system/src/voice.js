@@ -93,6 +93,8 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
   // ----- actions: server request -> existing scene API (whitelist) -----
   function runAction(name, args) {
     const s = window.solar; if (!s) return;
+    if (name === 'topic') { if (typeof args?.id === 'string') s.setTopic(args.id); return; }
+    if (s.topic() === 'home') return;          // on the landing there is no scene to act on
     if (name === 'select' && args?.id) s.select(args.id);
     else if (name === 'speed') s.speedBy(args?.direction === 'up' ? 1 : -1);
     else if (name === 'pause') s.pause(true);

@@ -5,11 +5,12 @@ import { createVoice } from './voice.js';
 import { createAR } from './ar.js';
 import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
+import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = { 'solar-system': createSolarSystemTopic };
-const DEFAULT_TOPIC = 'solar-system';
+const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('scene');
@@ -55,6 +56,9 @@ const labelsEl = document.getElementById('labels');
 const titleEl = document.getElementById('topic-title');
 const timeControlsEl = document.getElementById('time-controls');
 let dirty = true;
+let intro = null;   // camera fly-in after a topic opens: { t } runs 0 -> 1 over INTRO_SECONDS
+const INTRO_SECONDS = 1.5;
+const isHome = () => document.body.classList.contains('landing');
 
 // ---------- time ----------
 // Speed slider is logarithmic: 0 -> 0.1 days/s ... 100 -> 3000 days/s
@@ -105,6 +109,7 @@ function select(id) {
   bodies.forEach((x) => { x.label.classList.toggle('sel', x === b); });
   fillInfo(b);
   infoEl.hidden = false;
+  intro = null;
   b.mesh.getWorldPosition(lastPos);
   following = b;
   focus = { body: b, t: 0, startDist: camera.position.distanceTo(controls.target) };
@@ -121,6 +126,8 @@ function clearSelection() {
 document.getElementById('close').onclick = clearSelection;
 
 function resetView() {
+  if (!activeTopic) return;
+  intro = null;
   clearSelection();
   camera.position.copy(activeTopic.home.pos);
   controls.target.copy(activeTopic.home.target);
@@ -129,10 +136,35 @@ function resetView() {
 document.getElementById('reset').onclick = () => { stopTour(); resetView(); };
 
 // Switch the scene to another topic. Safe to call while something is selected or a tour is running.
-function setTopic(id) {
+// Back to the landing: no topic is open, only Gamma and the topic buttons.
+function goHome() {
+  if (renderer.xr.isPresenting) return false;
+  stopTour();
+  clearSelection();
+  time.reset();
+  showPaused();
+  intro = null;
+  if (activeTopic) activeTopic.dispose();
+  activeTopic = null;
+  bodies = [];
+  byId = {};
+  labelsEl.replaceChildren();
+  document.body.classList.add('landing');
+  loadingEl.classList.add('done');   // also at startup: nothing is loading on the landing
+  // The canvas keeps its last picture while it fades out (CSS); wipe it once it is invisible.
+  setTimeout(() => { if (!activeTopic) renderer.clear(); }, 900);
+  dirty = true;
+  return true;
+}
+
+// Open a topic ('solar-system'), or go back to the landing ('home'). Asking for the open topic just resets its view.
+// `animate` false skips the camera fly-in (deep links).
+function setTopic(id, { animate = true } = {}) {
+  if (id === 'home') return goHome();
   const build = TOPIC_BUILDERS[id];
   if (!build) return false;
-  if (activeTopic && activeTopic.id === id) return true;
+  if (renderer.xr.isPresenting) return false;
+  if (activeTopic && activeTopic.id === id) { resetView(); return true; }
   stopTour();
   clearSelection();
   time.reset();
@@ -155,6 +187,13 @@ function setTopic(id) {
   activeTopic.setOrbitsVisible?.(document.getElementById('t-orbits').checked);
   camera.position.copy(activeTopic.home.pos);
   controls.target.copy(activeTopic.home.target);
+  document.body.classList.remove('landing');
+  intro = null;
+  if (animate) {
+    const p = introPosition(activeTopic.home.pos, activeTopic.home.target, 0);
+    camera.position.set(p.x, p.y, p.z);
+    intro = { t: 0 };
+  }
   // A topic that loads no textures never triggers manager.onLoad, so hide the overlay when nothing is pending.
   if (manager.itemsLoaded === manager.itemsTotal) loadingEl.classList.add('done');
   dirty = true;
@@ -165,7 +204,7 @@ function setTopic(id) {
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 let downAt = null;
-canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; intro = null; });
 canvas.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -180,7 +219,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 // Toggles
-document.getElementById('t-orbits').onchange = (e) => { activeTopic.setOrbitsVisible?.(e.target.checked); dirty = true; };
+document.getElementById('t-orbits').onchange = (e) => { activeTopic?.setOrbitsVisible?.(e.target.checked); dirty = true; };
 document.getElementById('t-labels').onchange = (e) => { labelsEl.style.display = e.target.checked ? '' : 'none'; };
 
 // Tour
@@ -189,6 +228,7 @@ const tourBtn = document.getElementById('tour');
 function stopTour() { clearInterval(tourTimer); tourTimer = null; tourBtn.textContent = 'Tour'; }
 tourBtn.onclick = () => {
   if (tourTimer) { stopTour(); return; }
+  if (!bodies.length) return;
   tourIdx = 0; select(bodies[0].def.id); tourBtn.textContent = 'Stop tour';
   tourTimer = setInterval(() => { tourIdx = (tourIdx + 1) % bodies.length; select(bodies[tourIdx].def.id); }, 7000);
 };
@@ -212,6 +252,15 @@ const vp = new THREE.Vector3();
 function frame(_time, xrFrame) {
   const inXR = renderer.xr.isPresenting;
   const dt = Math.min(clock.getDelta(), 0.1);
+  if (!activeTopic) return;   // landing: nothing to draw
+
+  if (intro && !inXR) {
+    intro.t += dt / INTRO_SECONDS;
+    const p = introPosition(activeTopic.home.pos, activeTopic.home.target, intro.t);
+    camera.position.set(p.x, p.y, p.z);
+    if (intro.t >= 1) intro = null;
+    dirty = true;
+  }
 
   if (activeTopic.update(dt, { paused: time.paused, daysPerSec })) dirty = true;
 
@@ -252,7 +301,6 @@ function frame(_time, xrFrame) {
     }
   }
 }
-setTopic(DEFAULT_TOPIC);
 resize();
 renderer.setAnimationLoop(frame);   // required for WebXR; behaves like requestAnimationFrame on desktop
 
@@ -260,33 +308,52 @@ renderer.setAnimationLoop(frame);   // required for WebXR; behaves like requestA
 const ar = createAR({
   renderer, scene, camera, world, THREE,
   getBodies: () => bodies.map((b) => ({ id: b.def.id, mesh: b.mesh })),
-  getConfig: () => activeTopic.ar,
+  getConfig: () => activeTopic?.ar ?? { scale: 0.05, lift: 0.1, label: 'it' },
   onSelect: (id) => { stopTour(); select(id); },
-  onEnter: () => { activeTopic.ar.onEnter(); clearSelection(); },
-  onExit: () => { activeTopic.ar.onExit(); dirty = true; },
+  onEnter: () => { activeTopic?.ar.onEnter(); clearSelection(); },
+  onExit: () => { activeTopic?.ar.onExit(); dirty = true; },
 });
 
 // Deep link: /#saturn opens with Saturn selected; /#solar-system picks a topic
 const hashTarget = resolveHash(location.hash);
-if (hashTarget) {
-  setTopic(hashTarget.topicId);
+if (hashTarget && BUILDER_IDS.includes(hashTarget.topicId)) {
+  setTopic(hashTarget.topicId, { animate: false });
   if (hashTarget.bodyId) select(hashTarget.bodyId);
+} else {
+  goHome();   // no topic yet: the page starts on the landing
 }
+
+// Landing buttons (the voice-free way in) and the Home button
+const landingTopicsEl = document.getElementById('landing-topics');
+for (const t of LANDING_TOPICS) {
+  const b = document.createElement('button');
+  b.dataset.topic = t.id;
+  if (canOpen(t.id, BUILDER_IDS)) {
+    b.textContent = t.label;
+    b.onclick = () => setTopic(t.id);
+  } else {
+    b.textContent = `${t.label} (coming soon)`;
+    b.disabled = true;
+    b.title = 'Coming soon';
+  }
+  landingTopicsEl.appendChild(b);
+}
+document.getElementById('home-btn').onclick = () => { goHome(); };
 
 // Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
   select, reset: resetView,
   setSpeed: (v) => { if (time.canChangeSpeed()) { speedEl.value = v; updateSpeed(); } },
   pause: (p) => { time.setPaused(p); showPaused(); },
-  bodies: () => activeTopic.data.bodies.map((b) => ({ id: b.id, name: b.name })),
+  bodies: () => (activeTopic ? activeTopic.data.bodies.map((b) => ({ id: b.id, name: b.name })) : []),
   selected: () => (selected ? selected.def.id : null),
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
-  topic: () => activeTopic.id,
+  topic: () => (activeTopic ? activeTopic.id : 'home'),
   setTopic,
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------
-const orb = createOrb(document.getElementById('orb'), { size: innerWidth < 700 ? 130 : 190 });
+const orb = createOrb(document.getElementById('orb'), { size: 300 });   // drawn large; CSS (--orb-size) scales it for the corner
 window.orb = orb;   // debugging handle: orb.setState('LISTENING')
 
 // The orb reacts when a planet is chosen (placeholder for "the orb will explain this")
@@ -340,6 +407,8 @@ const voice = createVoice({
   },
 });
 talkBtn.onclick = () => voice.toggleMic();
+// On the landing, tapping Gamma herself wakes her too.
+document.getElementById('orb').addEventListener('click', () => { if (isHome() && !talkBtn.disabled) voice.toggleMic(); });
 
 // ---------- Collapsible controls bar (state remembered between visits) ----------
 const controlsEl = document.getElementById('controls');

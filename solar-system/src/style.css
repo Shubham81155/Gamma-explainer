@@ -33,13 +33,15 @@ button.sel{background:#3b82f6;border-color:#3b82f6}
 #bar i{display:block;height:100%;width:0;background:#3b82f6}
 @media(max-width:700px){#bodies{max-width:100vw;left:12px;right:12px;top:56px;justify-content:flex-start}#info{top:130px}}
 
-#orb-wrap{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;z-index:5}
-#orb{width:190px;height:190px;pointer-events:none}
+:root{--orb-size:190px}
+#orb-wrap{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;z-index:5;transition:transform .8s ease}
+#orb{width:var(--orb-size);height:var(--orb-size);pointer-events:none;transition:width .8s ease,height .8s ease}
+#orb canvas{width:var(--orb-size)!important;height:var(--orb-size)!important;transition:width .8s ease,height .8s ease}
 #orb-state{font-size:11px;letter-spacing:.12em;color:#93a4c7;margin-right:12px}
 #orb-test{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:270px;margin-bottom:4px}
 #orb-test button{padding:2px 7px;font-size:11px}
 #orb-test button.sel{background:#3b82f6}
-@media(max-width:700px){#orb-wrap{bottom:96px}#orb{width:130px;height:130px}}
+@media(max-width:700px){:root{--orb-size:130px}#orb-wrap{bottom:96px}}
 
 #caption{max-width:300px;background:rgba(10,16,32,.88);border:1px solid #2c3d6b;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:6px}
 #caption[hidden]{display:none}
@@ -68,3 +70,25 @@ html.xr #info{top:70px;max-height:calc(100vh - 220px)}
 /* Topic-specific controls (speed, play, orbits) hide for topics without time. display:contents keeps the bar layout. */
 #time-controls { display: contents; }
 #time-controls[hidden] { display: none; }
+
+/* Landing: no topic is open. Gamma sits in the centre; the same orb shrinks back to the corner when a topic opens. */
+#scene{transition:opacity .8s ease}
+#landing-head,#landing-topics{display:none}
+body.landing{background:radial-gradient(ellipse at 50% 42%,#0b1530 0%,#000 70%);--orb-size:300px}
+body.landing #scene{opacity:0}
+body.landing #top,body.landing #controls,body.landing #info,body.landing #labels{display:none}
+body.landing #orb-wrap{transform:translate(calc(-50vw + 14px + 50%),calc(-50vh + 14px + 50%));align-items:center;gap:10px;width:min(92vw,440px);text-align:center}
+body.landing #orb{pointer-events:auto;cursor:pointer}
+body.landing #landing-head{display:block;order:-1}
+body.landing #landing-head h1{margin:0;font-size:26px;font-weight:600}
+body.landing #landing-prompt{margin:6px 0 0;color:#93a4c7;font-size:14px}
+body.landing #orb{order:0}
+body.landing #voice-row{order:1}
+body.landing #landing-topics{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;order:2}
+body.landing #voice-status{order:3;text-align:center}
+body.landing #caption{order:4}
+body.landing #sources{order:5;text-align:center}
+#landing-topics button{background:transparent;border-color:#22305a;color:#93a4c7;font-size:12px;padding:4px 14px}
+#landing-topics button:hover:not(:disabled){background:#162244;color:#e8eefc}
+#landing-topics button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:700px){body.landing{--orb-size:220px}body.landing #orb-wrap{transform:translate(calc(-50vw + 14px + 50%),calc(-50vh + 96px + 50%))}body.landing #landing-head h1{font-size:22px}}
