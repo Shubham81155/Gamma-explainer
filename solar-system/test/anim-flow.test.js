@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createStreams } from '../src/topics/human-body/anim/streams.js';
+import { signalOffset } from '../src/topics/human-body/anim/flow.js';
 import { createHumanBodyTopic } from '../src/topics/human-body/index.js';
 
 const real = JSON.parse(readFileSync(new URL('../src/data/human-body.json', import.meta.url), 'utf8'));
@@ -84,4 +85,43 @@ test('blood flow: 20 start/stop cycles leave no particle meshes behind; Reset vi
   assert.equal(topic.update(0.05), false);
   topic.animate('blood-flow', true); topic.dispose();
   assert.equal(streamMeshes(world).length, 0);
+});
+
+// ---- nerve signals ----
+test('nerve signals: the offset is deterministic per nerve, within [0,1), and differs between nerves', () => {
+  assert.equal(signalOffset('vagus-nerve'), signalOffset('vagus-nerve'));
+  for (const id of ['vagus-nerve', 'sciatic-nerve', 'spinal-cord']) { const o = signalOffset(id); assert.ok(o >= 0 && o < 1); }
+  assert.notEqual(signalOffset('vagus-nerve'), signalOffset('sciatic-nerve'));
+});
+test('nerve signals: shows the nervous layer, adds one particle mesh, and signals are bursts (both hidden and shown within a cycle)', () => {
+  const { topic, world } = open();
+  topic.isolate('digestive');
+  assert.equal(topic.animate('nerve-signals', true), true);
+  assert.equal(topic.isLayerOn('nervous'), true);
+  const meshes = streamMeshes(world);
+  assert.equal(meshes.length, 1);
+  assert.equal(meshes[0].name, 'stream:nerve-signals');
+  const mesh = meshes[0];
+  let sawHidden = false, sawShown = false;
+  for (let k = 0; k < 40; k++) {
+    topic.update(0.1);
+    for (let i = 0; i < mesh.count; i++) (state(mesh, i).s > 0 ? (sawShown = true) : (sawHidden = true));
+  }
+  assert.ok(sawShown && sawHidden, 'signals come in bursts with gaps between');
+  topic.animate('nerve-signals', false);
+  assert.equal(streamMeshes(world).length, 0);
+  assert.equal(topic.update(0.1), false);
+});
+test('nerve signals: hidden when the nervous layer is hidden, and runs together with blood flow independently', () => {
+  const { topic, world } = open();
+  topic.animate('blood-flow', true); topic.animate('nerve-signals', true);
+  assert.equal(streamMeshes(world).length, 2);
+  topic.update(0.1);
+  topic.animate('blood-flow', false);
+  assert.deepEqual(streamMeshes(world).map((m) => m.name), ['stream:nerve-signals']);
+  assert.equal(topic.update(0.1), true);
+  topic.setLayer('nervous', false);
+  topic.update(0.1);
+  const mesh = streamMeshes(world)[0];
+  for (let i = 0; i < mesh.count; i++) assert.equal(state(mesh, i).s, 0);
 });

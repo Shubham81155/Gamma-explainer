@@ -29,3 +29,16 @@ test('blood flow direction: every artery leads away from the heart and every vei
   }
   assert.deepEqual(bad, [], `flows the wrong way: ${bad.join(', ')}`);
 });
+
+// Nerve signals leave the brain stem and travel outward; the optic nerves are the schematic exception (the eye reports to the brain).
+const BRAIN_STEM = [0.1, 17.8, -0.1];
+test('nerve signal direction: every nerve travels away from the brain stem (after `reverse`), except the optic nerves', () => {
+  const bad = [];
+  for (const item of real.bodies) {
+    if (item.systems[0] !== 'nervous' || !item.gen.path) continue;
+    const [from, to] = ends(pathOf(item));
+    const outward = dist(to, BRAIN_STEM) > dist(from, BRAIN_STEM);
+    if (item.id === 'optic-nerves' ? outward : !outward) bad.push(item.id);
+  }
+  assert.deepEqual(bad, [], `signals run the wrong way on: ${bad.join(', ')}`);
+});

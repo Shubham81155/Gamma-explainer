@@ -1,5 +1,5 @@
 import { createHeartbeat, createBreathing } from './pulse.js';
-import { createBloodFlow } from './flow.js';
+import { createBloodFlow, createNerveSignals } from './flow.js';
 
 // The body's animations. ANIMATION_META feeds the panel strip; createAnimationModules builds the modules a topic runs.
 export const ANIMATION_META = [
@@ -16,5 +16,6 @@ export function createAnimationModules(env) {
   prerequisites.heartbeat = () => layers.reveal('heart');
   prerequisites.breathing = () => ['right-lung', 'left-lung', 'diaphragm'].forEach((id) => layers.reveal(id));
   prerequisites['blood-flow'] = () => layers.setLayer('circulatory', true);
-  return [createHeartbeat(env), createBreathing(env), createBloodFlow(env)];
+  prerequisites['nerve-signals'] = () => layers.setLayer('nervous', true);
+  return [createHeartbeat(env), createBreathing(env), createBloodFlow(env), createNerveSignals(env)];
 }
