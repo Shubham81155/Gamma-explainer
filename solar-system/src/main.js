@@ -369,6 +369,7 @@ document.getElementById('home-btn').onclick = () => { goHome(); };
 // Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
   select, reset: resetView,
+  cameraPosition: () => camera.position.toArray(),   // read-only: where the camera is (for checks and the voice layer)
   setSpeed: (v) => { if (time.canChangeSpeed()) { speedEl.value = v; updateSpeed(); } },
   pause: (p) => { time.setPaused(p); showPaused(); },
   bodies: () => (activeTopic ? activeTopic.data.bodies.map((b) => ({ id: b.id, name: b.name })) : []),

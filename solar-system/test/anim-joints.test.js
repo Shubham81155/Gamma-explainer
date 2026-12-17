@@ -209,3 +209,13 @@ test('revealing a part or starting an animation during a pose keeps the earlier 
   assert.equal(topic.isItemVisible('heart'), true, 'the heartbeat still has its heart');
   assert.equal(topic.isAnimating('heartbeat'), true);
 });
+
+test('the marrow inside the thigh bone swings with the thigh (it used to stay behind and show through the leg)', () => {
+  const { topic } = open();
+  topic.rig.setAngle('hip-joint', 'left', 60);
+  const g = topic.poseGroup('bone-marrow', 'left');
+  assert.ok(g, 'the marrow has a pose group');
+  assert.equal(g.matrix.equals(new THREE.Matrix4()), false, 'moved with the femur');
+  topic.rig.reset();
+  assert.equal(topic.rig.isRest(), true);
+});

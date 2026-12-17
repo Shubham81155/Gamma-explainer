@@ -44,3 +44,9 @@ test('director: no ui at all never throws', () => {
   const { topic } = open(null);
   topic.animate('heartbeat', true); topic.joint('elbow', 'both'); topic.stopAnimations();
 });
+
+test('director: the wave frame is wide and high enough to keep the raised hand in view', () => {
+  const { frames, ui } = spies(); const { topic } = open(ui);
+  topic.animate('wave', true);
+  assert.ok(frames.at(-1).d >= 21, `distance ${frames.at(-1).d}`); assert.ok(frames.at(-1).t.y >= 13.5, `y ${frames.at(-1).t.y}`);
+});

@@ -1942,6 +1942,7 @@
    "paired": true,
    "moves": [
     "femur",
+    "bone-marrow",
     "knee-joint",
     "patella",
     "tibia",

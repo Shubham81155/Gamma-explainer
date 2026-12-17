@@ -64,7 +64,7 @@ function validateJoints(data, items, problems) {
     for (const m of j.moves) {
       const it = item.get(m);
       if (!it) problems.push(`joint ${j.id}: unknown part ${m} in moves`);
-      else if (it.systems[0] !== 'skeletal') problems.push(`joint ${j.id}: ${m} in moves is not a skeletal part`);
+      else if (!it.systems.includes('skeletal')) problems.push(`joint ${j.id}: ${m} in moves is not a skeletal part`);   // in the skeletal layer, even if its first system is another (the bone marrow)
       else if (j.paired && !it.gen?.mirror) problems.push(`joint ${j.id}: paired joint moves ${m}, which has no mirror twin`);
     }
     for (let p = byId.get(j.parent), hops = 0; p; p = byId.get(p.parent), hops++) {

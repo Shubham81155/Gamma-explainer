@@ -8,7 +8,7 @@ const FRAMES = {
   'living-body': { target: [0, 12, 0], distance: 17 },
   joints: { target: [0, 10, 0], distance: 26 },
   walk: { target: [0, 9, 0], distance: 26 },
-  wave: { target: [0, 13, 0], distance: 16 },
+  wave: { target: [-1.5, 14, 0], distance: 22 },   // the raised right hand reaches above the head
 };
 
 export function createDirector({ THREE, ui, root, data, anchors, reducedMotion = false }) {
