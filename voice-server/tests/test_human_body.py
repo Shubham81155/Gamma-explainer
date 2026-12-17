@@ -138,6 +138,24 @@ FORBIDDEN = ("diagnos", "treat", "cure", "symptom", "disease", "medicine")
 spoken = " ".join(says(ask(t)) for t in ("start the heartbeat", "show breathing", "show blood flow", "show the nerve signals", "move the joints", "stop", "faster", "bend the right elbow"))
 ok("the animation answers use none of the forbidden words", not any(w in spoken for w in FORBIDDEN) and spoken.strip())
 
+# ---- ordinary questions must be answered, not mistaken for animation commands (final review) ----
+ANIM = ("animate", "joint", "tempo")
+for text in ("which muscles move the arm", "what muscles lift the leg", "what muscles move the jaw", "what bones move when i bend my arm", "can you move back",
+             "move back a bit", "what is a nod", "what muscles turn the head", "why does my heart beat faster when i run",
+             "why do we breathe faster when we exercise", "does blood flow faster in arteries", "the heart beats faster during exercise right",
+             "does the heart slow down when you sleep", "when does breathing stop", "where do nerve signals start", "where does blood flow begin",
+             "is it big enough", "does the heart ever stop"):
+    ok(f"question {text!r} is not an animation command", not any(a and a["name"] in ANIM for a in ask(text).actions))
+for text, want in [("please stop", ("animate", (("id", "all"), ("on", False)))), ("ok stop", ("animate", (("id", "all"), ("on", False)))),
+                   ("stop moving", ("animate", (("id", "all"), ("on", False)))), ("stop the joints", ("animate", (("id", "joints"), ("on", False)))),
+                   ("turn off the heartbeat", ("animate", (("id", "heartbeat"), ("on", False)))), ("turn off breathing", ("animate", (("id", "breathing"), ("on", False)))),
+                   ("hide the blood flow", ("animate", (("id", "blood-flow"), ("on", False)))), ("speed it up", ("tempo", (("direction", "up"),))),
+                   ("slow it down", ("tempo", (("direction", "down"),))), ("make it faster", ("tempo", (("direction", "up"),))),
+                   ("can you bend the knee", ("joint", (("id", "knee-joint"), ("side", "both")))), ("please show breathing", ("animate", (("id", "breathing"), ("on", True)))),
+                   ("i want to see the heart beat", ("animate", (("id", "heartbeat"), ("on", True)))), ("that is enough", ("animate", (("id", "all"), ("on", False))))]:
+    ok(f"{text!r} is the command", act0(ask(text)) == want)
+ok("'hide the skin' is still the layer, not an animation stop", act0(ask("hide the skin")) == ("layer", (("id", "integumentary"), ("visible", False))))
+
 # ---- validation ----
 v = lambda name, args: lesson.validate_action(name, args, BODY)
 ok("layer with an unknown system is rejected", v("layer", {"id": "nope", "visible": True}) is None)

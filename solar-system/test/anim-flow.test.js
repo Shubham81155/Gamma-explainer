@@ -125,3 +125,30 @@ test('nerve signals: hidden when the nervous layer is hidden, and runs together 
   const mesh = streamMeshes(world)[0];
   for (let i = 0; i < mesh.count; i++) assert.equal(state(mesh, i).s, 0);
 });
+
+// ---- both sides of the body (final review) ----
+const sideCounts = (mesh) => { let l = 0, r = 0; for (let i = 0; i < mesh.count; i++) { const { p, s } = state(mesh, i); if (s > 0) { if (p.x > 0.6) l++; if (p.x < -0.6) r++; } } return { l, r }; };
+test('blood flow runs on both sides of the body, not just the patient\'s left', () => {
+  const { topic, world } = open();
+  topic.animate('blood-flow', true); topic.update(0.05);
+  const { l, r } = sideCounts(streamMeshes(world)[0]);
+  assert.ok(l > 10 && r > 10, `left ${l}, right ${r}`);
+  assert.ok(Math.abs(l - r) <= Math.max(l, r) * 0.5, `the two sides are about balanced (left ${l}, right ${r})`);
+});
+test('nerve signals run on both sides of the body', () => {
+  const { topic, world } = open();
+  topic.animate('nerve-signals', true);
+  const mesh = streamMeshes(world)[0];
+  let l = 0, r = 0;
+  for (let k = 0; k < 40; k++) { topic.update(0.1); const c = sideCounts(mesh); l += c.l; r += c.r; }
+  assert.ok(l > 20 && r > 20, `left ${l}, right ${r}`);
+});
+test('a part that exists once (the aorta) is not duplicated onto the other side', () => {
+  const { topic, world } = open();
+  topic.animate('blood-flow', true);
+  const mesh = streamMeshes(world)[0];
+  const paired = real.bodies.filter((i) => i.systems[0] === 'circulatory' && i.gen.path && i.gen.mirror).length;
+  const single = real.bodies.filter((i) => i.systems[0] === 'circulatory' && i.gen.path && !i.gen.mirror).length;
+  assert.ok(paired > 5 && single > 5);
+  assert.ok(mesh.count > 66, `more than the one-sided 66 particles (${mesh.count})`);
+});

@@ -5,18 +5,23 @@ import { createStreams } from './streams.js';
 
 const ARTERY = '#ff5a4d', VEIN = '#5c8dff';
 
+// A paired part (gen.mirror) is drawn once and reflected to the other side by the topic, so its stream is reflected too.
+const withMirror = (item, spec) => (item.gen.mirror
+  ? [spec, { ...spec, id: `${spec.id}:right`, points: spec.points.map(([x, y, z]) => [-x, y, z]), offset: spec.mirrorOffset ?? spec.offset }]
+  : [spec]);
+
 export function createBloodFlow({ THREE, root, layers, data }) {
   const pathById = new Map(data.paths.map((p) => [p.id, p]));
   const specs = data.bodies
     .filter((i) => i.systems[0] === 'circulatory' && i.gen.path && pathById.has(i.gen.path))
-    .map((item) => {
+    .flatMap((item) => {
       const path = pathById.get(item.gen.path);
       const length = new THREE.CatmullRomCurve3(path.points.map((p) => new THREE.Vector3(...p))).getLength();
-      return {
+      return withMirror(item, {
         id: item.id, points: path.points, reverse: path.reverse === true,
         count: Math.max(2, Math.round(length / 1.2)), speed: 3, gap: 0, size: Math.max(0.05, path.radius * 0.9),
         colour: item.gen.tint ? VEIN : ARTERY, isVisible: () => layers.isItemVisible(item.id),
-      };
+      });
     });
   let streams = null, clock = 0;
   return {
@@ -40,14 +45,14 @@ export function createNerveSignals({ THREE, root, layers, data }) {
   const pathById = new Map(data.paths.map((p) => [p.id, p]));
   const specs = data.bodies
     .filter((i) => i.systems[0] === 'nervous' && i.gen.path && pathById.has(i.gen.path))
-    .map((item) => {
+    .flatMap((item) => {
       const path = pathById.get(item.gen.path);
       const length = new THREE.CatmullRomCurve3(path.points.map((p) => new THREE.Vector3(...p))).getLength();
-      return {
+      return withMirror(item, {
         id: item.id, points: path.points, reverse: path.reverse === true, count: 2, speed: 7, gap: length * 1.5 + 2,
-        size: Math.max(0.06, path.radius * 1.6), colour: '#ffe066', offset: signalOffset(item.id),
+        size: Math.max(0.06, path.radius * 1.6), colour: '#ffe066', offset: signalOffset(item.id), mirrorOffset: signalOffset(`${item.id}:right`),
         isVisible: () => layers.isItemVisible(item.id),
-      };
+      });
     });
   let streams = null, clock = 0;
   return {
