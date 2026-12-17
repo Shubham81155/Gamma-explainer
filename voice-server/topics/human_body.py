@@ -93,8 +93,9 @@ def rules(t, topic, mentioned, form):
     if not found:
         return None
     sid, sform = found
-    if mentioned and form and form != sform and sform in form.split() + [form]:
-        return None                       # a part whose own name contains the system word ("salivary glands") wins
+    if mentioned and not (form == sform or (form in sform and sform not in form)):
+        return None                       # a sentence that names a part is about that part ("the muscles attached to the femur",
+                                          # "the liver in digestion"), and "salivary glands" beats the "glands" alias; the part rules answer
     s = SYSTEMS[sid]
     name = s["name"].lower()
     if has(t, *HIDE):

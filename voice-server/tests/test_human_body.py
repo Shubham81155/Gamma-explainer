@@ -89,6 +89,15 @@ ok("'tell me about bones' explains the skeletal system", first(ask("tell me abou
 ok("'reset' resets", ask("reset").matched == "reset")
 ok("'pause' does nothing here (no time controls)", not any(a and a["name"] == "pause" for a in ask("pause").actions))
 
+# ---- a question about one part that also mentions a system must answer about the part (final review) ----
+for text, bid in [("tell me about the heart muscles", "heart"), ("what are the muscles attached to the femur", "femur"),
+                  ("what is the role of the liver in digestion", "liver"), ("what does the pancreas add to digestion", "pancreas"),
+                  ("what are hormones made by the thyroid", "thyroid")]:
+    r = ask(text, "liver")
+    names = [a["name"] for a in r.actions]
+    ok(f"{text!r} never toggles a layer or isolates a system", not {"layer", "isolate"} & set(names))
+    ok(f"{text!r} does not hide the part it asks about", not any(a["name"] == "isolate" for a in r.actions))
+
 # ---- validation ----
 v = lambda name, args: lesson.validate_action(name, args, BODY)
 ok("layer with an unknown system is rejected", v("layer", {"id": "nope", "visible": True}) is None)
