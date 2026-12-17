@@ -93,8 +93,14 @@ ANIMATIONS = {
     "blood-flow": ("blood flow", "blood flowing", "blood circulation", "circulate"),
     "nerve-signals": ("nerve signals", "nerve signal", "nerve impulses", "signals"),
     "joints": ("joints moving", "move the joints", "joint movement", "joint animation"),
+    "living-body": ("living body", "body alive", "bring the body to life", "bring it to life", "come alive"),
+    "walk": ("walking", "walk"),
+    "wave": ("waving", "wave hello", "wave"),
 }
-ANIM_NAMES = {"heartbeat": "heartbeat", "breathing": "breathing", "blood-flow": "blood flow", "nerve-signals": "nerve signals", "joints": "joint movement"}
+ANIM_NAMES = {"heartbeat": "heartbeat", "breathing": "breathing", "blood-flow": "blood flow", "nerve-signals": "nerve signals", "joints": "joint movement", "living-body": "living body", "walk": "walking", "wave": "waving"}
+# These two are verbs a person says as a command on their own ("wave the arm", "walk"), not only after "start". They still must open the sentence.
+IMPERATIVE_ANIMATIONS = {"walk": ("walk", "walking"), "wave": ("wave", "waving")}
+NOT_ANIMATION_OPENERS = ("walk me", "walk us", "walk through")      # "walk me through the heart" asks for an explanation
 LEAD = r"^(?:(?:please|ok|okay|now|can you|could you|would you|i want to|i would like to|let's|lets) )*"   # polite lead-ins before a command
 START = ("start", "show me", "show", "play", "begin", "animate", "make", "turn on", "let me see", "watch", "see", "i want to see")
 STOP = ("stop", "pause", "freeze", "halt")
@@ -162,7 +168,8 @@ def animation_rules(t):
     if c in TEMPO_DOWN:
         return [("tempo", {"direction": "down"})], ["Slower."], "tempo"
     aid = _animation_in(c)
-    if aid and (_starts(c, START) or c in {_norm(a) for a in ANIMATIONS[aid]} or c in {"the " + a for a in ANIMATIONS[aid]}):
+    if aid and (_starts(c, START) or c in {_norm(a) for a in ANIMATIONS[aid]} or c in {"the " + a for a in ANIMATIONS[aid]}
+                or (aid in IMPERATIVE_ANIMATIONS and _starts(c, IMPERATIVE_ANIMATIONS[aid]) and not c.startswith(NOT_ANIMATION_OPENERS))):
         return [("animate", {"id": aid, "on": True})], [f"Showing the {ANIM_NAMES[aid]}."], "animate"
     for phrase, jid in JOINT_PHRASES:
         if c == phrase or c.startswith(phrase + " "):

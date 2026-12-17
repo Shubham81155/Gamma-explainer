@@ -158,6 +158,19 @@ for text, want in [("please stop", ("animate", (("id", "all"), ("on", False)))),
     ok(f"{text!r} is the command", act0(ask(text)) == want)
 ok("'hide the skin' is still the layer, not an animation stop", act0(ask("hide the skin")) == ("layer", (("id", "integumentary"), ("visible", False))))
 
+# ---- round 2: living body, walk and wave ----
+def on(i): return ("animate", (("id", i), ("on", True)))
+def off(i): return ("animate", (("id", i), ("on", False)))
+for text, want in [("start the living body", on("living-body")), ("bring the body to life", on("living-body")), ("show the living body", on("living-body")),
+                   ("walk", on("walk")), ("start walking", on("walk")), ("make the body walk", on("walk")),
+                   ("wave", on("wave")), ("wave hello", on("wave")), ("please wave", on("wave")), ("wave the arm", on("wave")),
+                   ("stop walking", off("walk")), ("stop the wave", off("wave")), ("turn off the living body", off("living-body")),
+                   ("stop", off("all")), ("raise the left arm", ("joint", (("id", "shoulder-joint"), ("side", "left"))))]:
+    ok(f"{text!r} is the command", act0(ask(text)) == want)
+for text in ("what is a wave", "why do we walk on two legs", "does the body come alive after death", "how does the living body work", "when does walking start",
+             "walk me through the heart", "what makes a brain wave"):
+    ok(f"question {text!r} is not an animation command", not any(a and a["name"] in ANIM for a in ask(text).actions))
+
 # ---- validation ----
 v = lambda name, args: lesson.validate_action(name, args, BODY)
 ok("layer with an unknown system is rejected", v("layer", {"id": "nope", "visible": True}) is None)
