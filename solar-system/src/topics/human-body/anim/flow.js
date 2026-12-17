@@ -10,7 +10,7 @@ const withMirror = (item, spec) => (item.gen.mirror
   ? [spec, { ...spec, id: `${spec.id}:right`, points: spec.points.map(([x, y, z]) => [-x, y, z]), offset: spec.mirrorOffset ?? spec.offset }]
   : [spec]);
 
-export function createBloodFlow({ THREE, root, layers, data }) {
+export function createBloodFlow({ THREE, root, layers, data, vitals = { beat: 0 } }) {
   const pathById = new Map(data.paths.map((p) => [p.id, p]));
   const specs = data.bodies
     .filter((i) => i.systems[0] === 'circulatory' && i.gen.path && pathById.has(i.gen.path))
@@ -19,7 +19,8 @@ export function createBloodFlow({ THREE, root, layers, data }) {
       const length = new THREE.CatmullRomCurve3(path.points.map((p) => new THREE.Vector3(...p))).getLength();
       return withMirror(item, {
         id: item.id, points: path.points, reverse: path.reverse === true,
-        count: Math.max(2, Math.round(length / 1.2)), speed: 3, gap: 0, size: Math.max(0.05, path.radius * 0.9),
+        count: Math.max(2, Math.round(length / 1.2)), speed: 3, gap: 0, size: Math.max(0.12, path.radius * 1.6), trail: 2,
+        pulse: () => 1 + 0.5 * vitals.beat,          // the cells swell with each push of the heart
         colour: item.gen.tint ? VEIN : ARTERY, isVisible: () => layers.isItemVisible(item.id),
       });
     });
@@ -51,7 +52,7 @@ export function createNerveSignals({ THREE, root, layers, data }) {
       const length = new THREE.CatmullRomCurve3(path.points.map((p) => new THREE.Vector3(...p))).getLength();
       return withMirror(item, {
         id: item.id, points: path.points, reverse: path.reverse === true, count: 2, speed: 7, gap: length * 1.5 + 2,
-        size: Math.max(0.06, path.radius * 1.6), colour: '#ffe066', offset: signalOffset(item.id), mirrorOffset: signalOffset(`${item.id}:right`),
+        size: Math.max(0.14, path.radius * 2.4), trail: 5, colour: '#fff2a8', offset: signalOffset(item.id), mirrorOffset: signalOffset(`${item.id}:right`),
         isVisible: () => layers.isItemVisible(item.id),
       });
     });
