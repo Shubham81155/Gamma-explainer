@@ -21,8 +21,22 @@ to read about it. Voice: "show the nervous system" (isolates it), "hide the skin
 systems", "where is the liver", "what system is the pancreas in", "which bone is the longest". Data lives in
 `src/data/human-body.json` (validated by `src/topics/human-body/validate.js`); each system's drawing code is in
 `src/topics/human-body/gen/`, and parts without a custom shape use the generic shapes in `shapes.js`. A layer is built the
-first time it is shown. Animation (heartbeat, breathing, blood flow, nerve signals, joint movement) is the next phase;
-the data already holds the paths and joints it will use. `window.solar.layer(id, visible)` and `.isolate(id)` are the hooks.
+first time it is shown. `window.solar.layer(id, visible)` and `.isolate(id)` are the hooks.
+
+### Animations
+Nothing moves until you ask. The panel has a strip of five toggles (**Heartbeat**, **Breathing**, **Blood flow**, **Nerve
+signals**, **Joints**) and a speed button (0.5x, 1x, 2x). By voice: "start the heartbeat", "show breathing", "show blood flow",
+"show the nerve signals", "move the joints", "stop" (or "stop the heartbeat"), "faster", "slower", and one-off bends such as
+"bend the right elbow", "bend the knee", "raise the left arm", "nod", "open the mouth" (left and right mean the body's own sides).
+Starting an animation shows what it needs (the heartbeat shows the heart). Blood cells and nerve signals travel along the same
+waypoint paths the vessels and nerves are drawn from (arteries away from the heart, veins toward it, nerve signals away from
+the brain stem; a path drawn the wrong way round has `"reverse": true` in the data, and `test/path-direction.test.js` checks
+this). While joints move the body shows only the skeleton, and the layers you had come back afterwards (unless you changed
+layers yourself meanwhile). Reset view, switching topic and leaving the body stop everything. With `prefers-reduced-motion`
+the animations run at half speed. The scene draws only when something changes, so an idle body costs nothing.
+Code: `src/topics/human-body/anim/` (`animator.js` controller, `pulse.js`, `streams.js` + `flow.js`, `joints.js`); joints carry
+`parent`, `paired`, `moves` and `direction` in `human-body.json`. Hooks: `window.solar.animate(id, on)`, `.joint(id, side)`,
+`.tempo('up'|'down')`, `.stopAnimations()`. Animations run in AR too, but that has not been tried on a device.
 
 Deep links skip the landing: `/#saturn` (a topic works too: `/#solar-system`, `/#solar`). No hash, or an unknown one, shows the landing.
 

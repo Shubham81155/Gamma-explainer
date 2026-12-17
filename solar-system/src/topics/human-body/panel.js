@@ -7,19 +7,6 @@ export function buildPanel(doc, panel, systems, { onToggle, onIsolate, onAll, an
   fold.addEventListener('click', () => panel.classList.toggle('open'));
   head.append(fold);
   const list = el('div', 'tp-list');
-  const boxes = [];
-  for (const s of systems) {
-    const row = el('label', 'tp-row');
-    const box = el('input'); box.type = 'checkbox'; box.dataset.system = s.id;
-    box.addEventListener('change', () => onToggle(s.id, box.checked));
-    const dot = el('span', 'tp-dot'); dot.style = `background:${s.colour}`;
-    const name = el('button', 'tp-name', s.name.replace(/ system$/, ''));
-    name.title = `Show only the ${s.name.toLowerCase()} and explain it`;
-    name.addEventListener('click', (e) => { e.preventDefault(); onIsolate(s.id); });
-    row.append(box, dot, name);
-    list.append(row);
-    boxes.push(box);
-  }
   // Animation strip: one toggle per animation and a tempo button. Nothing runs until one is pressed.
   const pressed = new Map();
   const animBtns = [];
@@ -38,6 +25,19 @@ export function buildPanel(doc, panel, systems, { onToggle, onIsolate, onAll, an
     }
     strip.append(tempoBtn);
     list.append(strip);
+  }
+  const boxes = [];
+  for (const s of systems) {
+    const row = el('label', 'tp-row');
+    const box = el('input'); box.type = 'checkbox'; box.dataset.system = s.id;
+    box.addEventListener('change', () => onToggle(s.id, box.checked));
+    const dot = el('span', 'tp-dot'); dot.style = `background:${s.colour}`;
+    const name = el('button', 'tp-name', s.name.replace(/ system$/, ''));
+    name.title = `Show only the ${s.name.toLowerCase()} and explain it`;
+    name.addEventListener('click', (e) => { e.preventDefault(); onIsolate(s.id); });
+    row.append(box, dot, name);
+    list.append(row);
+    boxes.push(box);
   }
   const all = el('button', 'tp-all', 'Show all');
   all.addEventListener('click', onAll);
