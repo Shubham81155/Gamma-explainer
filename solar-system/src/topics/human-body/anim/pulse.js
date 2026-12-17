@@ -14,25 +14,30 @@ export const breathAmount = (phase) => (1 - Math.cos(2 * Math.PI * phase)) / 2;
 
 const BPM = 72, BREATH_SECONDS = 4, LUNG_GROWTH = 0.08, DIAPHRAGM_DROP = 0.4;
 
-export function createHeartbeat({ anchors }) {
+export function createHeartbeat({ anchors, layers }) {
   const heart = anchors.get('heart');
+  let phase = 0;                       // own clock: a tempo change never makes the heart jump
   return {
     id: 'heartbeat',
-    start() {},
-    update(dt, t, tempo) { heart?.scale.setScalar(beatScale(((t * BPM * tempo) / 60) % 1)); },
+    start() { phase = 0; },
+    update(dt, t, tempo) { phase = (phase + (dt * BPM * tempo) / 60) % 1; heart?.scale.setScalar(beatScale(phase)); },
+    idle: () => !layers.isItemVisible('heart'),
     stop() { heart?.scale.set(1, 1, 1); },
   };
 }
 
-export function createBreathing({ anchors }) {
+export function createBreathing({ anchors, layers }) {
   const lungs = ['left-lung', 'right-lung'].map((id) => anchors.get(id)).filter(Boolean);
   const diaphragm = anchors.get('diaphragm');
-  let restY = diaphragm?.position.y ?? 0;
+  let restY = diaphragm?.position.y ?? 0, phase = 0;
+  const ids = ['left-lung', 'right-lung', 'diaphragm'];
   return {
     id: 'breathing',
-    start() { restY = diaphragm?.position.y ?? 0; },
+    start() { restY = diaphragm?.position.y ?? 0; phase = 0; },
+    idle: () => !ids.some((id) => layers.isItemVisible(id)),
     update(dt, t, tempo) {
-      const b = breathAmount(((t * tempo) / BREATH_SECONDS) % 1);
+      phase = (phase + (dt * tempo) / BREATH_SECONDS) % 1;
+      const b = breathAmount(phase);
       lungs.forEach((l) => l.scale.setScalar(1 + LUNG_GROWTH * b));
       if (diaphragm) diaphragm.position.y = restY - DIAPHRAGM_DROP * b;
     },

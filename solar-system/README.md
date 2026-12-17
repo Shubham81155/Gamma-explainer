@@ -27,7 +27,7 @@ first time it is shown. `window.solar.layer(id, visible)` and `.isolate(id)` are
 Nothing moves until you ask. The panel has a strip of five toggles (**Heartbeat**, **Breathing**, **Blood flow**, **Nerve
 signals**, **Joints**) and a speed button (0.5x, 1x, 2x). By voice: "start the heartbeat", "show breathing", "show blood flow",
 "show the nerve signals", "move the joints", "stop" (or "stop the heartbeat"), "faster", "slower", and one-off bends such as
-"bend the right elbow", "bend the knee", "raise the left arm", "nod", "open the mouth" (left and right mean the body's own sides).
+"bend the right elbow", "bend the knee", "raise the left arm", "turn the head left", "open the mouth" (left and right mean the body's own sides).
 Starting an animation shows what it needs (the heartbeat shows the heart). Blood cells and nerve signals travel along the same
 waypoint paths the vessels and nerves are drawn from (arteries away from the heart, veins toward it, nerve signals away from
 the brain stem; a path drawn the wrong way round has `"reverse": true` in the data, and `test/path-direction.test.js` checks

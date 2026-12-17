@@ -119,7 +119,7 @@ function select(id) {
   fillInfo(b.def);
   infoEl.hidden = false;
   intro = null;
-  b.mesh.getWorldPosition(lastPos);
+  (b.focus ?? b.mesh).getWorldPosition(lastPos);
   following = b;
   focus = { body: b, t: 0, startDist: camera.position.distanceTo(controls.target) };
   window.dispatchEvent(new CustomEvent('planet:selected', { detail: { id: b.def.id, name: b.def.name } }));
@@ -279,7 +279,7 @@ function frame(_time, xrFrame) {
 
   // Follow the selected body and ease the camera in
   if (following && !inXR) {
-    following.mesh.getWorldPosition(tmp);
+    (following.focus ?? following.mesh).getWorldPosition(tmp);
     camera.position.add(tmp.clone().sub(lastPos));
     controls.target.copy(tmp);
     lastPos.copy(tmp);
@@ -304,7 +304,7 @@ function frame(_time, xrFrame) {
     // labels
     if (labelsEl.style.display !== 'none') {
       for (const b of bodies) {
-        b.mesh.getWorldPosition(vp);
+        (b.focus ?? b.mesh).getWorldPosition(vp);
         const dist = vp.distanceTo(camera.position);
         vp.project(camera);
         const vis = vp.z < 1 && dist > b.radius * 1.5 && showLabel(activeTopic, b, selected);
@@ -365,7 +365,7 @@ window.solar = {
   setTopic,
   layer: (id, visible) => !!activeTopic?.setLayer?.(id, !!visible) && ((dirty = true), true),
   isolate: (id) => !!activeTopic?.isolate?.(id) && ((dirty = true), true),
-  stopAnimations: () => { activeTopic?.stopAnimations?.(); dirty = true; return true; },
+  stopAnimations: () => !!activeTopic?.stopAnimations && (activeTopic.stopAnimations(), (dirty = true), true),
   joint: (id, side) => !!activeTopic?.joint?.(id, side) && ((dirty = true), true),
   animate: (id, on) => !!activeTopic?.animate?.(id, !!on) && ((dirty = true), true),
   tempo: (dir) => { const t = activeTopic?.tempo?.(dir); if (t === undefined) return false; dirty = true; return t; },

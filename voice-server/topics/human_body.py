@@ -103,7 +103,8 @@ OFF = ("turn off", "switch off", "hide", "stop")
 JOINT_VERBS = ("bend", "flex", "move", "raise", "lift", "swing")
 JOINT_WORDS = {"shoulder": "shoulder-joint", "arm": "shoulder-joint", "elbow": "elbow-joint", "wrist": "wrist-joint", "hip": "hip-joint", "leg": "hip-joint",
                "knee": "knee-joint", "ankle": "ankle-joint", "neck": "neck-joint", "spine": "spine-joint", "jaw": "jaw-joint"}
-JOINT_PHRASES = (("nod", "neck-joint"), ("turn the head", "neck-joint"), ("turn my head", "neck-joint"), ("open the mouth", "jaw-joint"), ("open the jaw", "jaw-joint"))
+JOINT_PHRASES = (("turn the head", "neck-joint"), ("turn my head", "neck-joint"), ("shake the head", "neck-joint"), ("shake my head", "neck-joint"),
+                 ("open the mouth", "jaw-joint"), ("open the jaw", "jaw-joint"))
 TEMPO_UP = ("faster", "speed up", "speed it up", "quicker", "go faster", "make it faster", "a bit faster")
 TEMPO_DOWN = ("slower", "slow down", "slow it down", "go slower", "make it slower", "a bit slower")
 
@@ -165,7 +166,9 @@ def animation_rules(t):
         return [("animate", {"id": aid, "on": True})], [f"Showing the {ANIM_NAMES[aid]}."], "animate"
     for phrase, jid in JOINT_PHRASES:
         if c == phrase or c.startswith(phrase + " "):
-            return [("joint", {"id": jid, "side": "both"})], ["Moving the neck." if jid == "neck-joint" else "Opening the jaw."], "joint"
+            side = _side(c) if jid == "neck-joint" else "both"
+            say = ("Turning the head" + ("" if side == "both" else f" to the {side}") + ".") if jid == "neck-joint" else "Opening the jaw."
+            return [("joint", {"id": jid, "side": side})], [say], "joint"
     verb = _starts(c, JOINT_VERBS)
     if verb:
         rest = c[len(verb):]

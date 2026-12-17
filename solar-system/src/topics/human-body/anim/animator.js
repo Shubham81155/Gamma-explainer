@@ -35,13 +35,15 @@ export function createAnimator({ modules, reducedMotion = false, onChange = () =
     update(dt) {
       if (!running.size) return false;
       const tempo = effective();
+      const ran = [...running.keys()];
       for (const [id, t0] of [...running]) {
         const t = t0 + dt;
         running.set(id, t);
         byId.get(id).update(dt, t, tempo);
       }
       for (const id of [...running.keys()]) if (byId.get(id).done?.()) stop(id);   // a module that has finished ends itself after its last frame
-      return true;
+      // Ask for a redraw only if something that runs has something visible to draw (a hidden heart needs no frames).
+      return ran.some((id) => !byId.get(id).idle?.());
     },
     dispose() { stopAll(); modules.forEach((m) => m.dispose?.()); },
   };
