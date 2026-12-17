@@ -55,3 +55,33 @@ test('data: a path may carry `reverse: true`, but not anything else', () => {
   assert.ok(validateHumanBody(copy('yes')).some((m) => /reverse must be/.test(m)));
   assert.ok(data.paths.filter((p) => p.reverse).length >= 2, 'the audit marked the vessels that were drawn against the flow');
 });
+
+// ---- joint hierarchy (animation) ----
+const otherIds = solar.bodies.map((b) => b.id).concat(solar.moon.id);
+const jointsOf = (mutate) => { const d = clone(); mutate(d.joints, (id) => d.joints.find((j) => j.id === id)); return validateHumanBody(d, otherIds); };
+test('joints: all nine carry parent, paired and moves, and the real data validates', () => {
+  assert.equal(data.joints.length, 9);
+  for (const j of data.joints) {
+    assert.ok(Array.isArray(j.moves) && j.moves.length > 0, `${j.id} moves`);
+    assert.equal(typeof j.paired, 'boolean', `${j.id} paired`);
+    assert.ok(j.parent === null || typeof j.parent === 'string', `${j.id} parent`);
+  }
+  assert.deepEqual(validateHumanBody(data, otherIds), []);
+});
+test('joints: the arm and leg chains nest (the elbow carries the forearm and hand and follows the shoulder)', () => {
+  const j = (id) => data.joints.find((x) => x.id === id);
+  assert.equal(j('elbow-joint').parent, 'shoulder-joint');
+  assert.ok(['radius', 'ulna', 'metacarpals', 'finger-bones'].every((b) => j('elbow-joint').moves.includes(b)));
+  assert.ok(!j('elbow-joint').moves.includes('humerus') && j('shoulder-joint').moves.includes('humerus'));
+  assert.ok(j('knee-joint').moves.includes('tibia') && !j('knee-joint').moves.includes('femur'));
+  assert.equal(j('spine-joint').parent, null);
+  assert.ok(j('spine-joint').moves.includes('humerus'), 'the arms follow the trunk');
+});
+test('joints: validation rejects a cycle, an unknown or non-skeletal move, a parent missing a child\'s moves, and a paired joint with a single-sided part', () => {
+  assert.ok(has(jointsOf((_, by) => { by('neck-joint').parent = 'jaw-joint'; }), 'cycle'));
+  assert.ok(has(jointsOf((_, by) => { by('elbow-joint').moves.push('nope'); }), 'unknown'));
+  assert.ok(has(jointsOf((_, by) => { by('elbow-joint').moves.push('liver'); }), 'skeletal'));
+  assert.ok(has(jointsOf((_, by) => { by('shoulder-joint').moves = by('shoulder-joint').moves.filter((m) => m !== 'ulna'); }), 'child'));
+  assert.ok(has(jointsOf((_, by) => { by('knee-joint').moves.push('skull'); by('hip-joint').moves.push('skull'); }), 'mirror'));
+  assert.ok(has(jointsOf((_, by) => { by('elbow-joint').parent = 'nope'; }), 'parent'));
+});

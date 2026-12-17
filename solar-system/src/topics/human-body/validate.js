@@ -45,5 +45,34 @@ export function validateHumanBody(data, otherIds = []) {
     for (const b of j.bones ?? []) if (!ids.has(b)) problems.push(`joint ${j.id}: unknown bone ${b}`);
     if (!Array.isArray(j.axis) || !Math.hypot(...j.axis)) problems.push(`joint ${j.id}: axis needs a direction`);
   }
+  validateJoints(data, items, problems);
   return problems;
+}
+
+// Joint hierarchy for the animations: `parent` (a joint or null), `paired` (acts on one side at a time) and `moves` (skeletal items
+// that rotate with the joint, including every child joint's marker and moves, so a limb follows the joints above it).
+function validateJoints(data, items, problems) {
+  const joints = data.joints ?? [];
+  if (!joints.some((j) => 'moves' in j)) return;                      // data from before the animations
+  const byId = new Map(joints.map((j) => [j.id, j]));
+  const item = new Map(items.map((i) => [i.id, i]));
+  for (const j of joints) {
+    if (j.parent !== null && !byId.has(j.parent)) problems.push(`joint ${j.id}: unknown parent ${j.parent}`);
+    if (typeof j.paired !== 'boolean') problems.push(`joint ${j.id}: paired must be true or false`);
+    if (!Array.isArray(j.moves) || !j.moves.length) { problems.push(`joint ${j.id}: moves must list the parts it rotates`); continue; }
+    for (const m of j.moves) {
+      const it = item.get(m);
+      if (!it) problems.push(`joint ${j.id}: unknown part ${m} in moves`);
+      else if (it.systems[0] !== 'skeletal') problems.push(`joint ${j.id}: ${m} in moves is not a skeletal part`);
+      else if (j.paired && !it.gen?.mirror) problems.push(`joint ${j.id}: paired joint moves ${m}, which has no mirror twin`);
+    }
+    for (let p = byId.get(j.parent), hops = 0; p; p = byId.get(p.parent), hops++) {
+      if (p.id === j.id || hops > joints.length) { problems.push(`joint ${j.id}: parent chain is a cycle`); break; }
+    }
+    const parent = byId.get(j.parent);
+    if (parent && Array.isArray(parent.moves)) {
+      const missing = [j.id, ...j.moves].filter((m) => !parent.moves.includes(m));
+      if (missing.length) problems.push(`joint ${parent.id}: moves must include child ${j.id}'s parts (${missing.join(', ')})`);
+    }
+  }
 }

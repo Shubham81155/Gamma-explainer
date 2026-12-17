@@ -1839,6 +1839,18 @@
    "rangeDeg": [
     -60,
     180
+   ],
+   "parent": "spine-joint",
+   "paired": true,
+   "moves": [
+    "humerus",
+    "elbow-joint",
+    "radius",
+    "ulna",
+    "wrist-joint",
+    "carpals",
+    "metacarpals",
+    "finger-bones"
    ]
   },
   {
@@ -1861,6 +1873,16 @@
    "rangeDeg": [
     0,
     145
+   ],
+   "parent": "shoulder-joint",
+   "paired": true,
+   "moves": [
+    "radius",
+    "ulna",
+    "wrist-joint",
+    "carpals",
+    "metacarpals",
+    "finger-bones"
    ]
   },
   {
@@ -1883,6 +1905,13 @@
    "rangeDeg": [
     -70,
     80
+   ],
+   "parent": "elbow-joint",
+   "paired": true,
+   "moves": [
+    "carpals",
+    "metacarpals",
+    "finger-bones"
    ]
   },
   {
@@ -1905,6 +1934,20 @@
    "rangeDeg": [
     -30,
     120
+   ],
+   "parent": null,
+   "paired": true,
+   "moves": [
+    "femur",
+    "knee-joint",
+    "patella",
+    "tibia",
+    "fibula",
+    "ankle-joint",
+    "tarsals",
+    "calcaneus",
+    "metatarsals",
+    "toe-bones"
    ]
   },
   {
@@ -1927,6 +1970,18 @@
    "rangeDeg": [
     0,
     135
+   ],
+   "parent": "hip-joint",
+   "paired": true,
+   "moves": [
+    "patella",
+    "tibia",
+    "fibula",
+    "ankle-joint",
+    "tarsals",
+    "calcaneus",
+    "metatarsals",
+    "toe-bones"
    ]
   },
   {
@@ -1949,6 +2004,14 @@
    "rangeDeg": [
     -20,
     50
+   ],
+   "parent": "knee-joint",
+   "paired": true,
+   "moves": [
+    "tarsals",
+    "calcaneus",
+    "metatarsals",
+    "toe-bones"
    ]
   },
   {
@@ -1971,6 +2034,18 @@
    "rangeDeg": [
     -80,
     80
+   ],
+   "parent": "spine-joint",
+   "paired": false,
+   "moves": [
+    "skull",
+    "maxilla",
+    "zygomatic",
+    "ear-ossicles",
+    "hyoid",
+    "atlas-axis",
+    "jaw-joint",
+    "mandible"
    ]
   },
   {
@@ -1993,6 +2068,35 @@
    "rangeDeg": [
     -30,
     80
+   ],
+   "parent": null,
+   "paired": false,
+   "moves": [
+    "thoracic-vertebrae",
+    "cervical-vertebrae",
+    "ribs",
+    "costal-cartilage",
+    "sternum",
+    "clavicle",
+    "scapula",
+    "neck-joint",
+    "shoulder-joint",
+    "skull",
+    "maxilla",
+    "zygomatic",
+    "ear-ossicles",
+    "hyoid",
+    "atlas-axis",
+    "jaw-joint",
+    "mandible",
+    "humerus",
+    "elbow-joint",
+    "radius",
+    "ulna",
+    "wrist-joint",
+    "carpals",
+    "metacarpals",
+    "finger-bones"
    ]
   },
   {
@@ -2015,6 +2119,11 @@
    "rangeDeg": [
     0,
     35
+   ],
+   "parent": "neck-joint",
+   "paired": false,
+   "moves": [
+    "mandible"
    ]
   }
  ],
