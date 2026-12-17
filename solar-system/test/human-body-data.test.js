@@ -48,3 +48,10 @@ test('radiusOf', () => {
 });
 test('the shipped data has no problems', () =>
   assert.deepEqual(validateHumanBody(data, solar.bodies.map((b) => b.id).concat(solar.moon.id)), []));
+
+test('data: a path may carry `reverse: true`, but not anything else', () => {
+  const copy = (r) => ({ ...data, paths: data.paths.map((p, i) => (i === 0 ? { ...p, reverse: r } : p)) });
+  assert.deepEqual(validateHumanBody(copy(true)), []);
+  assert.ok(validateHumanBody(copy('yes')).some((m) => /reverse must be/.test(m)));
+  assert.ok(data.paths.filter((p) => p.reverse).length >= 2, 'the audit marked the vessels that were drawn against the flow');
+});

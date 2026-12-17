@@ -512,6 +512,7 @@
   },
   {
    "id": "iliac-veins",
+   "reverse": true,
    "points": [
     [
      0.2,
@@ -559,6 +560,7 @@
   },
   {
    "id": "femoral-vein",
+   "reverse": true,
    "points": [
     [
      0.95,

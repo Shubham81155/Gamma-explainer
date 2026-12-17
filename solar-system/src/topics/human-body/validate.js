@@ -25,6 +25,7 @@ export function validateHumanBody(data, otherIds = []) {
   for (const p of data.paths ?? []) {
     if (!Array.isArray(p.points) || p.points.length < 3) problems.push(`path ${p.id}: needs at least 3 points`);
     if (!(p.radius > 0)) problems.push(`path ${p.id}: radius must be positive`);
+    if (p.reverse !== undefined && typeof p.reverse !== 'boolean') problems.push(`path ${p.id}: reverse must be true or false`);
   }
   for (const it of items) {
     if (ids.has(it.id)) problems.push(`duplicate id ${it.id}`);
