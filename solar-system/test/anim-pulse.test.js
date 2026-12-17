@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { beatScale, breathAmount } from '../src/topics/human-body/anim/pulse.js';
+import { beatScale, breathAmount, createHeartbeat } from '../src/topics/human-body/anim/pulse.js';
 import { createHumanBodyTopic } from '../src/topics/human-body/index.js';
 
 const real = JSON.parse(readFileSync(new URL('../src/data/human-body.json', import.meta.url), 'utf8'));
@@ -15,8 +15,8 @@ const open = () => {
 const run = (topic, seconds, dt = 0.05) => { for (let t = 0; t < seconds - 1e-9; t += dt) topic.update(dt); };
 
 test('beatScale: a "lub" at phase 0, a smaller "dub" at 0.25, exactly 1 between and never below 1', () => {
-  assert.ok(beatScale(0) > 1.08 && beatScale(0) < 1.15);
-  assert.ok(beatScale(0.25) > 1.03 && beatScale(0.25) < beatScale(0));
+  assert.ok(beatScale(0) > 1.2 && beatScale(0) < 1.25);
+  assert.ok(beatScale(0.25) > 1.08 && beatScale(0.25) < 1.12 && beatScale(0.25) < beatScale(0));
   assert.equal(beatScale(0.4), 1);
   assert.equal(beatScale(0.7), 1);
   for (let i = 0; i < 200; i++) assert.ok(beatScale(i / 200) >= 1);
@@ -105,4 +105,36 @@ test('a running animation whose parts are all hidden does not keep the scene red
   topic.animate('breathing', true);
   topic.isolate('digestive');
   assert.equal(topic.update(0.05), false, 'lungs and diaphragm are all hidden again');
+});
+
+// ---- round 2: stronger, linked ----
+test('beatScale is exactly 1 at phase 0.6', () => assert.equal(beatScale(0.6), 1));
+test('the heart reaches at least 1.2x within the first 0.9 s', () => {
+  const { topic, anchor } = open(); topic.animate('heartbeat', true);
+  let max = 1; for (let t = 0; t < 0.9; t += 0.02) { topic.update(0.02); max = Math.max(max, anchor('heart').scale.x); }
+  assert.ok(max >= 1.2, `max ${max}`);
+});
+test('vitals.beat is 1 at the lub, low between beats, and 0 after stop', () => {
+  const vitals = { beat: 0 }, heart = new THREE.Group();
+  const h = createHeartbeat({ anchors: new Map([['heart', heart]]), layers: { isItemVisible: () => true }, vitals });
+  h.start(); h.update(0, 0, 1);
+  assert.equal(vitals.beat, 1);
+  h.update(0.5 * 60 / 72 - 0, 0, 1);                       // phase 0.5
+  assert.ok(vitals.beat < 0.05, `beat ${vitals.beat}`);
+  h.stop(); assert.equal(vitals.beat, 0);
+});
+test('a full breath lifts the lungs 1.13x, the ribs and the skin shell, and stopping restores every rest value exactly', () => {
+  const { topic, anchor } = open();
+  topic.setLayer('skeletal', true); topic.setLayer('integumentary', true);
+  const ribs = anchor('ribs').position.clone(), skin = anchor('skin').scale.clone(), sternum = anchor('sternum').position.clone();
+  topic.animate('breathing', true); run(topic, 2.0);          // half of the 4 s cycle: fully in
+  assert.ok(anchor('right-lung').scale.x >= 1.13, `lung ${anchor('right-lung').scale.x}`);
+  assert.ok(anchor('ribs').position.y >= ribs.y + 0.2, 'ribs rise');
+  assert.ok(anchor('sternum').position.y >= sternum.y + 0.2, 'sternum rises');
+  assert.ok(anchor('skin').scale.y > 1 && anchor('skin').scale.y < 1.02 && anchor('skin').scale.z > anchor('skin').scale.y, 'skin swells a little');
+  topic.animate('breathing', false);
+  assert.deepEqual(anchor('ribs').position.toArray(), ribs.toArray());
+  assert.deepEqual(anchor('sternum').position.toArray(), sternum.toArray());
+  assert.deepEqual(anchor('skin').scale.toArray(), skin.toArray());
+  assert.equal(topic.update(0.05), false);
 });
