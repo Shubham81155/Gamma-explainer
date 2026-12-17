@@ -1,0 +1,176 @@
+{
+ "title": "The Human Body",
+ "notes": "Schematic anatomy for learning. Shapes and sizes are simplified and NOT medically accurate.",
+ "systems": [
+  {
+   "id": "skeletal",
+   "name": "Skeletal system",
+   "aliases": [
+    "skeleton",
+    "bones",
+    "skeletal system"
+   ],
+   "summary": "The bones and joints that support the body, protect organs and let it move.",
+   "facts": [
+    "An adult has 206 bones.",
+    "Bones store calcium and make blood cells in the marrow.",
+    "Joints are where two or more bones meet."
+   ],
+   "colour": "#e8e2d0"
+  },
+  {
+   "id": "muscular",
+   "name": "Muscular system",
+   "aliases": [
+    "muscles",
+    "muscle system",
+    "muscular system"
+   ],
+   "summary": "The muscles that pull on bones to move the body and keep it upright.",
+   "facts": [
+    "The body has more than 600 skeletal muscles.",
+    "Muscles can only pull, so they work in opposing pairs.",
+    "Muscle makes up roughly 40 percent of body weight."
+   ],
+   "colour": "#c0524a"
+  },
+  {
+   "id": "nervous",
+   "name": "Nervous system",
+   "aliases": [
+    "nerves",
+    "nerve system",
+    "nervous system",
+    "brain and nerves"
+   ],
+   "summary": "The brain, spinal cord and nerves that carry signals around the body.",
+   "facts": [
+    "The brain has roughly 86 billion neurons.",
+    "Nerve signals can travel at over 100 metres per second.",
+    "The spinal cord runs inside the backbone."
+   ],
+   "colour": "#f2d34a"
+  },
+  {
+   "id": "circulatory",
+   "name": "Circulatory system",
+   "aliases": [
+    "blood system",
+    "circulation",
+    "circulatory system",
+    "cardiovascular system",
+    "blood vessels"
+   ],
+   "summary": "The heart and blood vessels that carry blood, oxygen and nutrients around the body.",
+   "facts": [
+    "The heart beats about 100,000 times a day.",
+    "Arteries carry blood away from the heart and veins carry it back.",
+    "Adults have about 5 litres of blood."
+   ],
+   "colour": "#d8323c"
+  },
+  {
+   "id": "respiratory",
+   "name": "Respiratory system",
+   "aliases": [
+    "breathing system",
+    "respiratory system",
+    "lungs and airways"
+   ],
+   "summary": "The airways and lungs that bring oxygen in and carry carbon dioxide out.",
+   "facts": [
+    "Adults breathe about 12 to 20 times a minute.",
+    "The lungs hold about 6 litres of air when full.",
+    "Gas swaps happen in tiny air sacs called alveoli."
+   ],
+   "colour": "#6fb7e8"
+  },
+  {
+   "id": "digestive",
+   "name": "Digestive system",
+   "aliases": [
+    "digestion",
+    "gut",
+    "digestive system",
+    "digestive tract"
+   ],
+   "summary": "The organs that break food down and absorb nutrients.",
+   "facts": [
+    "Food takes roughly one to two days to pass through.",
+    "The small intestine is about 6 metres long.",
+    "The liver is the largest internal organ."
+   ],
+   "colour": "#d98f4e"
+  },
+  {
+   "id": "urinary",
+   "name": "Urinary system",
+   "aliases": [
+    "urinary system",
+    "kidneys and bladder",
+    "renal system"
+   ],
+   "summary": "The kidneys and tubes that filter the blood and remove liquid waste.",
+   "facts": [
+    "The kidneys filter about 180 litres of blood a day.",
+    "Urine travels from the kidneys to the bladder through the ureters.",
+    "Each kidney is about the size of a fist."
+   ],
+   "colour": "#d6b84a"
+  },
+  {
+   "id": "endocrine",
+   "name": "Endocrine system",
+   "aliases": [
+    "hormones",
+    "endocrine system",
+    "glands",
+    "hormone system"
+   ],
+   "summary": "The glands that release hormones to control growth, energy and mood.",
+   "facts": [
+    "Hormones are chemical messengers carried in the blood.",
+    "The pituitary gland is about the size of a pea.",
+    "The thyroid helps set how fast the body uses energy."
+   ],
+   "colour": "#a06bd1"
+  },
+  {
+   "id": "lymphatic",
+   "name": "Lymphatic system",
+   "aliases": [
+    "immune system",
+    "lymphatic system",
+    "lymph system",
+    "lymph"
+   ],
+   "summary": "The vessels, nodes and organs that drain fluid and help defend the body.",
+   "facts": [
+    "The body has hundreds of lymph nodes.",
+    "Lymph is a clear fluid that drains from tissues.",
+    "White blood cells mature in lymphatic organs such as the thymus."
+   ],
+   "colour": "#5bc99a"
+  },
+  {
+   "id": "integumentary",
+   "name": "Integumentary system",
+   "aliases": [
+    "skin",
+    "skin system",
+    "integumentary system",
+    "skin hair and nails"
+   ],
+   "summary": "The skin, hair and nails that cover and protect the body.",
+   "facts": [
+    "Skin is the body's largest organ.",
+    "The skin is about 2 millimetres thick on average.",
+    "Skin helps keep body temperature steady."
+   ],
+   "colour": "#e0b49a"
+  }
+ ],
+ "paths": [],
+ "joints": [],
+ "bodies": []
+}
