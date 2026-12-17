@@ -35,7 +35,8 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     anchor.visible = false;
     root.add(anchor);
     anchors.set(item.id, anchor);
-    return { def: item, mesh: anchor, radius: radiusOf(item) };
+    // radius drives the focus distance and label hiding, so very long parts (the small intestine) are capped
+    return { def: item, mesh: anchor, radius: Math.min(radiusOf(item), 6) };
   });
   const itemById = new Map(data.bodies.map((i) => [i.id, i]));
 

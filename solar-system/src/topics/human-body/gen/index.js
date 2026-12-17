@@ -2,5 +2,6 @@
 import * as integumentary from './integumentary.js';
 import * as skeletal from './skeletal.js';
 import * as circulatory from './circulatory.js';
+import * as digestive from './digestive.js';
 
-export const GENERATORS = { integumentary, skeletal, circulatory };
+export const GENERATORS = { integumentary, skeletal, circulatory, digestive };

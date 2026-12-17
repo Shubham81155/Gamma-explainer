@@ -1130,6 +1130,581 @@
     ]
    ],
    "radius": 0.12
+  },
+  {
+   "id": "trachea",
+   "points": [
+    [
+     0,
+     16.7,
+     0.3
+    ],
+    [
+     0,
+     15.8,
+     0.25
+    ],
+    [
+     0,
+     15.0,
+     0.15
+    ],
+    [
+     0,
+     14.8,
+     0.1
+    ]
+   ],
+   "radius": 0.22
+  },
+  {
+   "id": "bronchi",
+   "points": [
+    [
+     0,
+     14.8,
+     0.1
+    ],
+    [
+     0.6,
+     14.4,
+     0.05
+    ],
+    [
+     1.1,
+     13.7,
+     0.0
+    ]
+   ],
+   "radius": 0.12
+  },
+  {
+   "id": "esophagus",
+   "points": [
+    [
+     0,
+     17.0,
+     0.0
+    ],
+    [
+     0,
+     15.5,
+     -0.05
+    ],
+    [
+     0.1,
+     14.0,
+     0.0
+    ],
+    [
+     0.4,
+     12.8,
+     0.2
+    ]
+   ],
+   "radius": 0.12
+  },
+  {
+   "id": "duodenum",
+   "points": [
+    [
+     0.0,
+     11.9,
+     0.35
+    ],
+    [
+     -0.5,
+     11.6,
+     0.35
+    ],
+    [
+     -0.6,
+     11.0,
+     0.3
+    ],
+    [
+     -0.1,
+     10.8,
+     0.25
+    ]
+   ],
+   "radius": 0.13
+  },
+  {
+   "id": "jejunum",
+   "points": [
+    [
+     0.0,
+     10.7,
+     0.7
+    ],
+    [
+     0.537,
+     10.683,
+     0.677
+    ],
+    [
+     0.906,
+     10.667,
+     0.612
+    ],
+    [
+     0.991,
+     10.65,
+     0.515
+    ],
+    [
+     0.766,
+     10.633,
+     0.4
+    ],
+    [
+     0.301,
+     10.617,
+     0.285
+    ],
+    [
+     -0.259,
+     10.6,
+     0.188
+    ],
+    [
+     -0.737,
+     10.583,
+     0.123
+    ],
+    [
+     -0.985,
+     10.567,
+     0.1
+    ],
+    [
+     -0.924,
+     10.55,
+     0.123
+    ],
+    [
+     -0.574,
+     10.533,
+     0.188
+    ],
+    [
+     -0.044,
+     10.517,
+     0.285
+    ],
+    [
+     0.5,
+     10.5,
+     0.4
+    ],
+    [
+     0.887,
+     10.483,
+     0.515
+    ],
+    [
+     0.996,
+     10.467,
+     0.612
+    ],
+    [
+     0.793,
+     10.45,
+     0.677
+    ],
+    [
+     0.342,
+     10.433,
+     0.7
+    ],
+    [
+     -0.216,
+     10.417,
+     0.677
+    ],
+    [
+     -0.707,
+     10.4,
+     0.612
+    ],
+    [
+     -0.976,
+     10.383,
+     0.515
+    ],
+    [
+     -0.94,
+     10.367,
+     0.4
+    ],
+    [
+     -0.609,
+     10.35,
+     0.285
+    ],
+    [
+     -0.087,
+     10.333,
+     0.188
+    ],
+    [
+     0.462,
+     10.317,
+     0.123
+    ],
+    [
+     0.866,
+     10.3,
+     0.1
+    ],
+    [
+     0.999,
+     10.283,
+     0.123
+    ],
+    [
+     0.819,
+     10.267,
+     0.188
+    ],
+    [
+     0.383,
+     10.25,
+     0.285
+    ],
+    [
+     -0.174,
+     10.233,
+     0.4
+    ],
+    [
+     -0.676,
+     10.217,
+     0.515
+    ],
+    [
+     -0.966,
+     10.2,
+     0.612
+    ],
+    [
+     -0.954,
+     10.183,
+     0.677
+    ],
+    [
+     -0.643,
+     10.167,
+     0.7
+    ],
+    [
+     -0.131,
+     10.15,
+     0.677
+    ],
+    [
+     0.423,
+     10.133,
+     0.612
+    ],
+    [
+     0.843,
+     10.117,
+     0.515
+    ],
+    [
+     1.0,
+     10.1,
+     0.4
+    ]
+   ],
+   "radius": 0.11
+  },
+  {
+   "id": "ileum",
+   "points": [
+    [
+     0.964,
+     10.1,
+     0.48
+    ],
+    [
+     0.956,
+     10.081,
+     0.364
+    ],
+    [
+     0.65,
+     10.061,
+     0.252
+    ],
+    [
+     0.139,
+     10.042,
+     0.164
+    ],
+    [
+     -0.414,
+     10.022,
+     0.111
+    ],
+    [
+     -0.839,
+     10.003,
+     0.102
+    ],
+    [
+     -1.0,
+     9.983,
+     0.139
+    ],
+    [
+     -0.848,
+     9.964,
+     0.215
+    ],
+    [
+     -0.431,
+     9.944,
+     0.32
+    ],
+    [
+     0.122,
+     9.925,
+     0.436
+    ],
+    [
+     0.636,
+     9.906,
+     0.548
+    ],
+    [
+     0.951,
+     9.886,
+     0.636
+    ],
+    [
+     0.968,
+     9.867,
+     0.689
+    ],
+    [
+     0.682,
+     9.847,
+     0.698
+    ],
+    [
+     0.183,
+     9.828,
+     0.661
+    ],
+    [
+     -0.374,
+     9.808,
+     0.585
+    ],
+    [
+     -0.814,
+     9.789,
+     0.48
+    ],
+    [
+     -0.999,
+     9.769,
+     0.364
+    ],
+    [
+     -0.87,
+     9.75,
+     0.252
+    ],
+    [
+     -0.47,
+     9.731,
+     0.164
+    ],
+    [
+     0.078,
+     9.711,
+     0.111
+    ],
+    [
+     0.602,
+     9.692,
+     0.102
+    ],
+    [
+     0.937,
+     9.672,
+     0.139
+    ],
+    [
+     0.978,
+     9.653,
+     0.215
+    ],
+    [
+     0.713,
+     9.633,
+     0.32
+    ],
+    [
+     0.225,
+     9.614,
+     0.436
+    ],
+    [
+     -0.334,
+     9.594,
+     0.548
+    ],
+    [
+     -0.788,
+     9.575,
+     0.636
+    ],
+    [
+     -0.995,
+     9.556,
+     0.689
+    ],
+    [
+     -0.891,
+     9.536,
+     0.698
+    ],
+    [
+     -0.508,
+     9.517,
+     0.661
+    ],
+    [
+     0.035,
+     9.497,
+     0.585
+    ],
+    [
+     0.566,
+     9.478,
+     0.48
+    ],
+    [
+     0.92,
+     9.458,
+     0.364
+    ],
+    [
+     0.986,
+     9.439,
+     0.252
+    ],
+    [
+     0.743,
+     9.419,
+     0.164
+    ],
+    [
+     0.267,
+     9.4,
+     0.111
+    ]
+   ],
+   "radius": 0.11
+  },
+  {
+   "id": "ascending-colon",
+   "points": [
+    [
+     -1.15,
+     9.8,
+     0.45
+    ],
+    [
+     -1.35,
+     11.0,
+     0.4
+    ],
+    [
+     -1.3,
+     12.0,
+     0.35
+    ]
+   ],
+   "radius": 0.22
+  },
+  {
+   "id": "transverse-colon",
+   "points": [
+    [
+     -1.3,
+     12.0,
+     0.45
+    ],
+    [
+     -0.5,
+     11.5,
+     0.8
+    ],
+    [
+     0.5,
+     11.6,
+     0.8
+    ],
+    [
+     1.3,
+     12.0,
+     0.45
+    ]
+   ],
+   "radius": 0.2
+  },
+  {
+   "id": "descending-colon",
+   "points": [
+    [
+     1.3,
+     12.0,
+     0.35
+    ],
+    [
+     1.4,
+     10.8,
+     0.3
+    ],
+    [
+     1.2,
+     9.6,
+     0.25
+    ]
+   ],
+   "radius": 0.2
+  },
+  {
+   "id": "sigmoid-colon",
+   "points": [
+    [
+     1.2,
+     9.6,
+     0.25
+    ],
+    [
+     0.9,
+     9.3,
+     0.4
+    ],
+    [
+     0.4,
+     9.5,
+     0.3
+    ],
+    [
+     0.2,
+     9.2,
+     0.1
+    ]
+   ],
+   "radius": 0.18
   }
  ],
  "joints": [
@@ -5227,6 +5802,897 @@
    "gen": {
     "shape": "tube",
     "path": "spinal-cord"
+   }
+  },
+  {
+   "id": "nasal-cavity",
+   "name": "Nasal cavity",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "nose",
+    "nasal passages"
+   ],
+   "summary": "The space behind the nose that warms, moistens and filters the air we breathe in.",
+   "facts": [
+    "Tiny hairs and mucus trap dust and germs.",
+    "It is also where we smell."
+   ],
+   "stats": {
+    "Location": "Behind the nose",
+    "Size": "About 7 cm long"
+   },
+   "sizeCm": 7,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.35,
+     0.95
+    ],
+    "size": [
+     0.5,
+     0.7,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "sinuses",
+   "name": "Sinuses",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "paranasal sinuses",
+    "sinus"
+   ],
+   "summary": "Air-filled spaces in the bones of the face and skull.",
+   "facts": [
+    "There are four pairs.",
+    "They make the skull lighter and add resonance to the voice."
+   ],
+   "stats": {
+    "Location": "Forehead, cheeks and around the nose",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.35,
+     19.0,
+     0.9
+    ],
+    "size": [
+     0.35,
+     0.3,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "pharynx",
+   "name": "Pharynx",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "throat"
+   ],
+   "summary": "The throat, a muscular tube behind the nose and mouth.",
+   "facts": [
+    "Both air and food pass through it.",
+    "It is about 12 cm long."
+   ],
+   "stats": {
+    "Location": "Back of the nose, mouth and larynx",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0,
+     18.2,
+     0.15
+    ],
+    "to": [
+     0,
+     17.3,
+     0.12
+    ],
+    "r": 0.28
+   }
+  },
+  {
+   "id": "epiglottis",
+   "name": "Epiglottis",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [],
+   "summary": "A leaf-shaped flap that covers the windpipe when you swallow.",
+   "facts": [
+    "It stops food going into the lungs.",
+    "It stands upright when you breathe."
+   ],
+   "stats": {
+    "Location": "Top of the larynx",
+    "Size": "About 3 cm long"
+   },
+   "sizeCm": 3,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.3,
+     0.45
+    ],
+    "size": [
+     0.3,
+     0.25,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "larynx",
+   "name": "Larynx",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "voice box",
+    "vocal cords"
+   ],
+   "summary": "The voice box, between the throat and the windpipe.",
+   "facts": [
+    "It holds the vocal cords.",
+    "Air passing over the vocal cords makes sound."
+   ],
+   "stats": {
+    "Location": "Front of the neck",
+    "Size": "About 5 cm tall"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.0,
+     0.35
+    ],
+    "size": [
+     0.6,
+     0.7,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "trachea",
+   "name": "Trachea",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "windpipe"
+   ],
+   "summary": "The windpipe, a tube that carries air from the throat to the lungs.",
+   "facts": [
+    "It is about 11 cm long.",
+    "C-shaped rings of cartilage keep it open."
+   ],
+   "stats": {
+    "Location": "Neck and upper chest, in front of the esophagus",
+    "Size": "About 11 cm long"
+   },
+   "sizeCm": 11,
+   "gen": {
+    "shape": "tube",
+    "path": "trachea"
+   }
+  },
+  {
+   "id": "bronchi",
+   "name": "Bronchi",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "bronchus",
+    "bronchial tubes",
+    "airways"
+   ],
+   "summary": "The two airways that branch from the windpipe into the lungs.",
+   "facts": [
+    "They keep splitting into smaller and smaller tubes.",
+    "The right bronchus is wider and more vertical than the left."
+   ],
+   "stats": {
+    "Location": "Upper chest, inside the lungs",
+    "Size": "About 5 cm long (main bronchi)"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "tube",
+    "path": "bronchi",
+    "mirror": true
+   }
+  },
+  {
+   "id": "right-lung",
+   "name": "Right lung",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "lungs",
+    "lung"
+   ],
+   "summary": "The right lung, which has three lobes.",
+   "facts": [
+    "It is slightly larger than the left lung.",
+    "Tiny air sacs called alveoli fill the lung."
+   ],
+   "stats": {
+    "Location": "Right side of the chest",
+    "Size": "About 25 cm tall"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -1.1,
+     14.2,
+     0.0
+    ],
+    "size": [
+     1.5,
+     3.0,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "left-lung",
+   "name": "Left lung",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "lungs",
+    "lung"
+   ],
+   "summary": "The left lung, which has two lobes.",
+   "facts": [
+    "It is slightly smaller than the right to leave room for the heart.",
+    "It has a notch where the heart sits."
+   ],
+   "stats": {
+    "Location": "Left side of the chest",
+    "Size": "About 25 cm tall"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.35,
+     14.2,
+     0.0
+    ],
+    "size": [
+     1.05,
+     3.0,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "mouth",
+   "name": "Mouth",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "oral cavity"
+   ],
+   "summary": "Where food enters the body and digestion begins.",
+   "facts": [
+    "Chewing breaks food into smaller pieces.",
+    "Saliva starts breaking down starch."
+   ],
+   "stats": {
+    "Location": "Lower front of the face",
+    "Size": "About 10 cm deep"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.0,
+     0.8
+    ],
+    "size": [
+     0.5,
+     0.25,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "teeth",
+   "name": "Teeth",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "tooth",
+    "molars",
+    "incisors"
+   ],
+   "summary": "Hard structures used to bite and chew food.",
+   "facts": [
+    "Adults normally have 32 teeth.",
+    "Enamel, the outer layer, is the hardest substance in the body."
+   ],
+   "stats": {
+    "Location": "Upper and lower jaws",
+    "Size": "About 1 cm each"
+   },
+   "sizeCm": 3,
+   "gen": {
+    "shape": "teeth",
+    "pos": [
+     0,
+     18.05,
+     0.95
+    ]
+   }
+  },
+  {
+   "id": "tongue",
+   "name": "Tongue",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "A muscular organ that moves food around the mouth and helps with taste and speech.",
+   "facts": [
+    "Taste buds on its surface detect sweet, sour, salty, bitter and savoury tastes.",
+    "It is made of several muscles."
+   ],
+   "stats": {
+    "Location": "Floor of the mouth",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.95,
+     0.6
+    ],
+    "size": [
+     0.4,
+     0.2,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "salivary-glands",
+   "name": "Salivary glands",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "parotid gland",
+    "saliva glands"
+   ],
+   "summary": "Glands that make saliva to moisten food.",
+   "facts": [
+    "There are three main pairs: the parotid, submandibular and sublingual glands.",
+    "The body makes about a litre of saliva a day."
+   ],
+   "stats": {
+    "Location": "Cheeks and under the jaw",
+    "Size": "About 5 cm each"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.75,
+     18.0,
+     0.45
+    ],
+    "size": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "esophagus",
+   "name": "Esophagus",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "oesophagus",
+    "gullet",
+    "food pipe"
+   ],
+   "summary": "The tube that carries swallowed food from the throat to the stomach.",
+   "facts": [
+    "It is about 25 cm long.",
+    "Muscles squeeze food down in waves called peristalsis."
+   ],
+   "stats": {
+    "Location": "Neck and chest, behind the windpipe",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "esophagus"
+   }
+  },
+  {
+   "id": "stomach",
+   "name": "Stomach",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "A stretchy bag that mixes food with acid and enzymes.",
+   "facts": [
+    "It holds about a litre when comfortably full.",
+    "Stomach acid helps kill germs in food."
+   ],
+   "stats": {
+    "Location": "Upper left abdomen",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.85,
+     12.0,
+     0.45
+    ],
+    "size": [
+     1.1,
+     1.4,
+     0.9
+    ],
+    "rot": [
+     0,
+     0,
+     -30
+    ]
+   }
+  },
+  {
+   "id": "liver",
+   "name": "Liver",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The largest internal organ. It processes nutrients, stores energy and cleans the blood.",
+   "facts": [
+    "It weighs about 1.5 kilograms.",
+    "It makes bile, which helps digest fats."
+   ],
+   "stats": {
+    "Location": "Upper right abdomen",
+    "Size": "About 20 cm wide"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -1.0,
+     11.9,
+     0.4
+    ],
+    "size": [
+     2.3,
+     1.2,
+     1.4
+    ]
+   }
+  },
+  {
+   "id": "gallbladder",
+   "name": "Gallbladder",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "gall bladder"
+   ],
+   "summary": "A small pouch that stores bile from the liver.",
+   "facts": [
+    "It is about 8 cm long.",
+    "It releases bile into the small intestine after fatty meals."
+   ],
+   "stats": {
+    "Location": "Under the liver",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -0.75,
+     11.2,
+     0.7
+    ],
+    "size": [
+     0.28,
+     0.5,
+     0.28
+    ]
+   }
+  },
+  {
+   "id": "pancreas",
+   "name": "Pancreas",
+   "type": "Organ",
+   "systems": [
+    "digestive",
+    "endocrine"
+   ],
+   "aliases": [],
+   "summary": "A gland that makes digestive juices and the hormone insulin.",
+   "facts": [
+    "Its enzymes help digest fats, proteins and carbohydrates.",
+    "Insulin controls blood sugar.",
+    "It lies behind the stomach."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, behind the stomach",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.2,
+     11.3,
+     0.1
+    ],
+    "size": [
+     1.7,
+     0.35,
+     0.4
+    ],
+    "rot": [
+     0,
+     0,
+     8
+    ]
+   }
+  },
+  {
+   "id": "duodenum",
+   "name": "Duodenum",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The first part of the small intestine, where food mixes with bile and pancreatic juices.",
+   "facts": [
+    "Its name means twelve fingers, from its length.",
+    "It is about 25 cm long."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, curving round the pancreas",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "duodenum"
+   }
+  },
+  {
+   "id": "jejunum",
+   "name": "Jejunum",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The middle part of the small intestine, where most nutrients are absorbed.",
+   "facts": [
+    "It is about 2.5 metres long.",
+    "Its lining is folded into tiny finger-like villi."
+   ],
+   "stats": {
+    "Location": "Upper left of the lower abdomen",
+    "Size": "About 2.5 m long"
+   },
+   "sizeCm": 250,
+   "gen": {
+    "shape": "tube",
+    "path": "jejunum"
+   }
+  },
+  {
+   "id": "ileum",
+   "name": "Ileum",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The last part of the small intestine, which absorbs vitamin B12 and bile salts.",
+   "facts": [
+    "It is about 3.5 metres long.",
+    "It ends at the large intestine."
+   ],
+   "stats": {
+    "Location": "Lower right of the abdomen",
+    "Size": "About 3.5 m long"
+   },
+   "sizeCm": 350,
+   "gen": {
+    "shape": "tube",
+    "path": "ileum"
+   }
+  },
+  {
+   "id": "caecum",
+   "name": "Caecum",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "cecum"
+   ],
+   "summary": "A pouch at the start of the large intestine.",
+   "facts": [
+    "It receives leftovers from the small intestine.",
+    "The appendix hangs from it."
+   ],
+   "stats": {
+    "Location": "Lower right abdomen",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -1.1,
+     9.5,
+     0.5
+    ],
+    "size": [
+     0.55,
+     0.6,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "appendix",
+   "name": "Appendix",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "A small finger-shaped tube attached to the caecum.",
+   "facts": [
+    "It is about 9 cm long on average.",
+    "It sits in the lower right of the abdomen."
+   ],
+   "stats": {
+    "Location": "Lower right abdomen",
+    "Size": "About 9 cm long"
+   },
+   "sizeCm": 9,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     -1.15,
+     9.2,
+     0.55
+    ],
+    "to": [
+     -1.0,
+     8.7,
+     0.5
+    ],
+    "r": 0.05
+   }
+  },
+  {
+   "id": "ascending-colon",
+   "name": "Ascending colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The part of the large intestine that climbs up the right side of the abdomen.",
+   "facts": [
+    "It absorbs water from waste.",
+    "It is about 15 cm long."
+   ],
+   "stats": {
+    "Location": "Right side of the abdomen",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "tube",
+    "path": "ascending-colon"
+   }
+  },
+  {
+   "id": "transverse-colon",
+   "name": "Transverse colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The part of the large intestine that crosses the abdomen from right to left.",
+   "facts": [
+    "It is the longest and most mobile part of the colon.",
+    "It is about 50 cm long."
+   ],
+   "stats": {
+    "Location": "Across the upper abdomen",
+    "Size": "About 50 cm long"
+   },
+   "sizeCm": 50,
+   "gen": {
+    "shape": "tube",
+    "path": "transverse-colon"
+   }
+  },
+  {
+   "id": "descending-colon",
+   "name": "Descending colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The part of the large intestine that runs down the left side of the abdomen.",
+   "facts": [
+    "It stores waste until it passes on.",
+    "It is about 25 cm long."
+   ],
+   "stats": {
+    "Location": "Left side of the abdomen",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "descending-colon"
+   }
+  },
+  {
+   "id": "sigmoid-colon",
+   "name": "Sigmoid colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "An S-shaped bend of the large intestine before the rectum.",
+   "facts": [
+    "Its name comes from the Greek letter sigma.",
+    "It is about 40 cm long."
+   ],
+   "stats": {
+    "Location": "Lower left abdomen",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "sigmoid-colon"
+   }
+  },
+  {
+   "id": "rectum",
+   "name": "Rectum",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The final part of the large intestine, where waste is held before it leaves the body.",
+   "facts": [
+    "It is about 12 cm long.",
+    "It stretches as it fills."
+   ],
+   "stats": {
+    "Location": "Base of the pelvis",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.1,
+     9.4,
+     0.0
+    ],
+    "to": [
+     0,
+     8.7,
+     -0.2
+    ],
+    "r": 0.16
+   }
+  },
+  {
+   "id": "anus",
+   "name": "Anus",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The opening at the end of the digestive tract.",
+   "facts": [
+    "Two rings of muscle called sphincters control it.",
+    "It is about 4 cm long."
+   ],
+   "stats": {
+    "Location": "Bottom of the pelvis",
+    "Size": "About 4 cm long"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     8.5,
+     -0.25
+    ],
+    "size": [
+     0.3,
+     0.2,
+     0.3
+    ]
    }
   }
  ]
