@@ -6,6 +6,7 @@ import { buildPanel } from './panel.js';
 import { buildGeneric } from './shapes.js';
 import { GENERATORS } from './gen/index.js';
 import { radiusOf } from './validate.js';
+import { createDirector } from './anim/director.js';
 import { createAnimator } from './anim/animator.js';
 import { ANIMATION_META, createAnimations } from './anim/index.js';
 
@@ -93,10 +94,13 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
   const prerequisites = {};       // animation id -> () => void that shows what the animation needs (filled in by each animation)
   const syncAnimations = () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); };
   const { modules, rig } = createAnimations({ THREE, root, anchors, parts, layers, data, context, prerequisites, pose: { enter: enterPose, exit: exitPose } });
+  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const director = createDirector({ THREE, ui, root, data, anchors, reducedMotion });
   const animator = createAnimator({
-    modules,
-    reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    modules, reducedMotion,
     onChange: syncAnimations,
+    onStart: (id) => director.started(id),
+    onStop: (id) => director.stopped(id, animator.running()),
   });
   function animate(id, on) {
     if (!animator.has(id)) return false;
@@ -115,7 +119,9 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     const id = data.joints.find((j) => j.id === name || j.id === `${name}-joint`)?.id;
     if (!id || !['left', 'right', 'both'].includes(side)) return false;
     if (!animator.isRunning('joints')) { jointsModule.setDemo(false); animator.start('joints'); }
-    return jointsModule.bend(id, side);
+    const ok = jointsModule.bend(id, side);
+    if (ok) director.frameJoint(id, side);
+    return ok;
   }
   const systemDef = (s) => ({
     id: s.id, name: s.name, type: 'System', summary: s.summary, facts: s.facts,

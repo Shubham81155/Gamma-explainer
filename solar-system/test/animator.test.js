@@ -81,3 +81,14 @@ test('animator: a module whose done() turns true is stopped after the frame it f
   assert.equal(an.isRunning('a'), false);
   assert.equal(an.update(0.1), false);
 });
+
+test('animator: onStart and onStop fire once per real start and stop (also from stopAll and done)', () => {
+  const events = [];
+  const a = fake('a'), b = fake('b'); let over = false; b.done = () => over;
+  const an = createAnimator({ modules: [a, b], onStart: (id) => events.push(`+${id}`), onStop: (id) => events.push(`-${id}`) });
+  an.start('a'); an.start('a'); an.start('b');
+  an.stop('a'); an.stop('a');
+  over = true; an.update(0.1);
+  an.start('a'); an.stopAll();
+  assert.deepEqual(events, ['+a', '+b', '-a', '-b', '+a', '-a']);
+});
