@@ -9,6 +9,10 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
   superlatives. The browser sends `"topic": "<id>"` with each voice message (`utterance.end` and `text`); missing, unknown or
   non-string means `solar-system`. Actions are validated against the active topic's ids, and speed/pause/play only exist for
   topics with time controls. Knowledge-base retrieval (below) is solar-system only.
+  Navigation: the browser sends `"topic": "home"` while it shows the landing. "open the solar system", "take me to ...", or a
+  bare topic name answers with a `topic` action (`{"id": "solar-system"}`); "main menu" / "start screen" / "back to the start"
+  answers with `{"id": "home"}`. Topics listed in `topics.COMING_SOON` (the human body, until it is built) get a spoken "isn't
+  ready yet" and no action. `topic` ids are validated: only `home` or a registered topic.
 - `lesson.py`  rules that answer from the active topic's data (default: `solar-system/src/data/solar-system.json`) (commands, moons/year/day/distance,
   "which planet has the shortest day", "tell me about X", fact lookup). No LLM involved, so first audio in ~0.1-0.5 s.
 - `server.py`  WebSocket server on `ws://127.0.0.1:8765` (see the protocol in its docstring). Only whitelisted actions are sent.
@@ -41,6 +45,7 @@ Latency: about 3-4.5 s to first audio for retrieved answers on this CPU (scripte
     .venv\Scripts\python.exe -I tests/test_lesson_rules.py   # pins the solar-system rule answers (asserts), no models needed
     .venv\Scripts\python.exe -I tests/test_topics.py         # topic registry and topic-aware rules/actions
     .venv\Scripts\python.exe -I tests/test_topic_routing.py  # per-topic LLM intent prompt, memory name lookups
+    .venv\Scripts\python.exe -I tests/test_navigation.py     # open a topic, coming-soon topics, back to the landing
     .venv\Scripts\python.exe -I tests/test_lesson.py   # rule routing printout, no models needed
     .venv\Scripts\python.exe -I tests/e2e.py           # needs the server running
 
