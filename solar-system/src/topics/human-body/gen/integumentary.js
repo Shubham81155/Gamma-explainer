@@ -23,7 +23,7 @@ const CENTRE_BLOBS = [
 const NAIL_X = [-0.2, -0.1, 0, 0.1, 0.22], NAIL_DROP = [0.63, 0.74, 0.8, 0.71, 0.48];
 function nails(ctx, { pos }) {
   const { THREE } = ctx;
-  const inst = new THREE.InstancedMesh(ctx.geometry('sphere', () => new THREE.SphereGeometry(1, 20, 14)), ctx.material(), 5);
+  const inst = new THREE.InstancedMesh(ctx.dots(), ctx.material(), 5);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(0.045, 0.07, 0.02), p = new THREE.Vector3();
   NAIL_X.forEach((dx, i) => inst.setMatrixAt(i, m.compose(p.set(pos[0] + dx, pos[1] - 0.85 - NAIL_DROP[i] + 0.05, pos[2] + 0.07), q, s)));
   inst.instanceMatrix.needsUpdate = true;
@@ -33,7 +33,7 @@ function nails(ctx, { pos }) {
 // Scalp hair: the upper part of a sphere sitting over the cranium.
 function scalp(ctx, { pos }) {
   const { THREE } = ctx;
-  const m = new THREE.Mesh(ctx.geometry('scalp', () => new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55)), ctx.material());
+  const m = new THREE.Mesh(ctx.geometry('scalp', () => new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.55)), ctx.material());
   m.position.set(pos[0], pos[1], pos[2]);
   m.scale.set(0.95, 1.0, 1.15);
   return m;
@@ -46,8 +46,8 @@ export function build(ctx, item) {
   const { THREE } = ctx;
   const g = new THREE.Group();
   const ghost = ctx.ghost();
-  const sphere = ctx.geometry('sphere', () => new THREE.SphereGeometry(1, 20, 14));
-  const capsule = ctx.geometry('capsule', () => new THREE.CapsuleGeometry(1, 1, 4, 12));   // total height 3 along y
+  const sphere = ctx.sphere();
+  const capsule = ctx.geometry('capsule', () => new THREE.CapsuleGeometry(1, 1, 6, 20));   // total height 3 along y
   const blob = ({ pos, size }, mirror) => {
     const m = new THREE.Mesh(sphere, ghost);
     m.position.set(mirror ? -pos[0] : pos[0], pos[1], pos[2]);
