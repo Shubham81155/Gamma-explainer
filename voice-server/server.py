@@ -5,8 +5,9 @@ Listens on 127.0.0.1 only. Browser origins other than localhost are rejected.
 
 Protocol (browser <-> server)
   browser -> server  binary : PCM16 mono 16 kHz audio of ONE utterance (sent while the user speaks)
-  browser -> server  JSON   : {"type":"utterance.end","selected":"earth"}   process the buffered audio
-                              {"type":"text","text":"...","selected":"earth"} typed input (testing / accessibility)
+  browser -> server  JSON   : {"type":"utterance.end","selected":"earth","topic":"solar-system"}   process the buffered audio
+                              {"type":"text","text":"...","selected":"earth","topic":"solar-system"} typed input (testing / accessibility)
+                              "topic" is optional: missing or unknown means "solar-system".
                               {"type":"interrupt"}                           barge-in: stop everything now
   server -> browser  JSON   : {"type":"ready"} {"type":"state","state":"PROCESSING|SPEAKING|LISTENING"}
                               {"type":"transcript","text":"..."} {"type":"action","name":"select","args":{...}}
@@ -34,6 +35,7 @@ except Exception as _e:
 from websockets.asyncio.server import serve
 
 import lesson
+import topics
 sys.path.insert(0, str(Path(__file__).resolve().parent / "knowledge"))
 
 HERE = Path(__file__).resolve().parent
@@ -88,17 +90,17 @@ try:
     log.info("knowledge base loaded: %d passages", len(KB.passages))
 except Exception as e:
     log.warning("knowledge base unavailable (%s). Run knowledge/fetch_corpus.py and knowledge/build_index.py", e)
-STT_PROMPT = "Solar System. " + ", ".join(b["name"] for b in lesson.LESSON["bodies"]) + ". Moon, orbit, rotation."
+NOT_SURE = topics.get(None).not_sure          # knowledge-base answers are solar-system only
 
 
 # ---------------------------------------------------------------- blocking helpers (run in POOL)
-def stt_blocking(pcm: bytes) -> str:
+def stt_blocking(pcm: bytes, prompt: str) -> str:
     if STT is None:
         raise RuntimeError("Speech recognition is unavailable on this machine right now.")
     if STT_ENGINE == "onnx":
-        return STT.transcribe(pcm, prompt=STT_PROMPT)
+        return STT.transcribe(pcm, prompt=prompt)
     audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-    segs, _ = STT.transcribe(audio, language="en", beam_size=1, vad_filter=False, initial_prompt=STT_PROMPT)
+    segs, _ = STT.transcribe(audio, language="en", beam_size=1, vad_filter=False, initial_prompt=prompt)
     return " ".join(s.text.strip() for s in segs).strip()
 
 
@@ -120,15 +122,10 @@ def _ollama(messages, fmt=None, num_predict=100):
         return json.loads(r.read())["message"]["content"].strip()
 
 
-INTENT_SYS = ("Convert the user request into JSON only. Allowed: "
-              '{"action":"select","id":"<mercury|venus|earth|mars|jupiter|saturn|uranus|neptune|sun>"}; '
-              '{"action":"speed","direction":"up|down"}; {"action":"pause"}; {"action":"play"}; {"action":"reset"}; '
-              '{"action":"none"}. Use none if the request is a question or chat.')
 RAG_SYS = ("You are Gamma, a friendly teaching assistant for a Solar System lesson. Answer the question using ONLY the "
            "numbered passages. Reply in one to three short sentences that sound natural when spoken aloud. No lists, no "
            "citation numbers. Do not add facts that are not in the passages. If the passages do not answer the "
            "question, say you are not sure.")
-NOT_SURE = "I'm not sure about that. I can tell you about the Sun and the eight planets."
 KB_MIN, KB_CONFIDENT, KB_K, PASSAGE_WORDS = 0.40, 0.50, 3, 95
 MORE_WORDS = 80
 STOPW = set("the a an of is are was were to in on and it its this that with for as at be by from or not has have had which "
@@ -184,10 +181,10 @@ MORE_SYS = ("You are Gamma, a friendly teaching assistant. Using ONLY the number
             "no citation numbers. Do not add facts that are not in the passages.")
 
 
-def more_blocking(body, heard):
+def more_blocking(body, heard, topic):
     """'Tell me more': passages about `body` that have not been spoken yet. Returns (sentences, sources, used_ids)."""
-    name = lesson.BODIES[body]["name"] if body in lesson.BODIES else body
-    if KB is None:
+    name = topic.bodies[body]["name"] if body in topic.bodies else body
+    if KB is None or topic.id != topics.DEFAULT_TOPIC_ID:
         return ["I don't have any more details on that."], [], []
     cands = KB.search(f"interesting facts about {name}", body=body, k=8, min_score=0.2, exclude=heard)
     prose = [(sc, p) for sc, p in cands if "Fact Sheet" not in p["title"]]     # table rows are for numeric questions only
@@ -213,28 +210,28 @@ def more_blocking(body, heard):
     return lesson._split_sentences(reply), sources, ids
 
 
-def llm_blocking(text: str, selected, recent=()):
+def llm_blocking(text: str, selected, topic, recent=()):
     """Fallback for requests the scripted rules did not handle. Returns (actions, sentences, sources)."""
-    body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
+    body = lesson.body_in(lesson._norm(text), topic) or (selected if selected in topic.bodies else None)
     results = []
-    if KB is not None:
+    if KB is not None and topic.id == topics.DEFAULT_TOPIC_ID:
         results = KB.search(text, body=body, k=KB_K, min_score=KB_MIN)
         if not results and body:                       # nothing on that body: try the whole corpus
             results = KB.search(text, body=None, k=KB_K, min_score=KB_MIN)
     confident = bool(results) and results[0][0] >= KB_CONFIDENT
     if not confident:                                   # might be a command the rules missed: ask for a JSON action
         try:
-            intent = json.loads(_ollama([{"role": "system", "content": INTENT_SYS}, {"role": "user", "content": text}], fmt="json", num_predict=50))
+            intent = json.loads(_ollama([{"role": "system", "content": lesson.intent_system_prompt(topic)}, {"role": "user", "content": text}], fmt="json", num_predict=50))
         except Exception as e:
             log.warning("intent call failed: %s", e)
             intent = {"action": "none"}
         name = intent.get("action")
         if name and name != "none":
-            act = lesson.validate_action(name, {k: v for k, v in intent.items() if k != "action"})
+            act = lesson.validate_action(name, {k: v for k, v in intent.items() if k != "action"}, topic)
             if act:                                      # only whitelisted, validated actions reach the browser
                 return [act], ["Okay."], []
     if not results:
-        return [], [NOT_SURE], []
+        return [], [topic.not_sure], []
     sentences, sources = kb_answer(text, selected, results, recent)
     return [], sentences, sources
 
@@ -258,7 +255,7 @@ def memory_summary_say(remembering):
     if not s["questions"]:
         say = ["I don't remember anything yet. Ask me about a planet and I'll keep track."]
     else:
-        names = [lesson.BODIES[b]["name"] for b, _ in s["topics"][:3] if b in lesson.BODIES]
+        names = [n for n in (lesson.memory_body_name(b) for b, _ in s["topics"][:3]) if n]
         say = []
         if names:
             say.append("We've covered " + (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]) + ".")
@@ -292,14 +289,14 @@ class Session:
         if self.task and not self.task.done():
             self.task.cancel()
 
-    async def handle(self, source, selected):
+    async def handle(self, source, selected, topic):
         """source: bytes (audio) or str (typed text)."""
         m = {}
         t0 = time.perf_counter()
         try:
             await self.send({"type": "state", "state": "PROCESSING"})
             if isinstance(source, (bytes, bytearray)):
-                text = await self.run(stt_blocking, bytes(source))
+                text = await self.run(stt_blocking, bytes(source), topic.stt_prompt)
                 m["stt_s"] = round(time.perf_counter() - t0, 2)
             else:
                 text = source
@@ -314,17 +311,17 @@ class Session:
                 await self.speak(cmd, m, t0)
                 return
 
-            reply = lesson.interpret(text, selected)
+            reply = lesson.interpret(text, selected, topic)
             m["route"] = reply.matched
-            if reply.matched == "greeting" and MEM and self.last_body in lesson.BODIES and MEM.summary()["questions"]:
-                reply.say = [f"Welcome back. Last time we looked at {lesson.BODIES[self.last_body]['name']}. "
+            if reply.matched == "greeting" and MEM and lesson.memory_body_name(self.last_body) and MEM.summary()["questions"]:
+                reply.say = [f"Welcome back. Last time we looked at {lesson.memory_body_name(self.last_body)}. "
                              "Say tell me more to continue, or ask me anything."]
             if reply.more:                                 # new information about the current topic
-                body = reply.body or self.last_body or (selected if selected in lesson.BODIES else None)
+                body = reply.body or (self.last_body if self.last_body in topic.bodies else None) or (selected if selected in topic.bodies else None)
                 if not body:
-                    reply = lesson.Reply(say=["What would you like to hear more about? Name a planet or click one."], matched="more-no-topic")
+                    reply = lesson.Reply(say=[f"What would you like to hear more about? Name a {topic.noun} or click one."], matched="more-no-topic")
                 else:
-                    say, sources, ids = await self.run(more_blocking, body, self.heard.setdefault(body, set()))
+                    say, sources, ids = await self.run(more_blocking, body, self.heard.setdefault(body, set()), topic)
                     self.heard[body].update(ids)
                     if MEM and self.remembering:
                         MEM.add_heard(body, ids)
@@ -332,14 +329,14 @@ class Session:
                         await self.send({"type": "sources", "items": sources})
                     reply = lesson.Reply(reply.actions, say, matched="more")
                     self.last_body = body
-            if KB is not None and reply.weak:             # canned fact matched: use retrieval if it finds something solid
-                body = lesson._planet_in(lesson._norm(text)) or (selected if selected in lesson.BODIES else None)
+            if KB is not None and topic.id == topics.DEFAULT_TOPIC_ID and reply.weak:   # canned fact matched: use retrieval if it finds something solid
+                body = lesson.body_in(lesson._norm(text), topic) or (selected if selected in topic.bodies else None)
                 hits = KB.search(text, body=body, k=1, min_score=KB_CONFIDENT)
                 if hits:
                     reply.need_llm = True
             t1 = time.perf_counter()
             if reply.need_llm:
-                actions, say, sources = await self.run(llm_blocking, text, selected, tuple(self.recent))
+                actions, say, sources = await self.run(llm_blocking, text, selected, topic, tuple(self.recent))
                 reply = lesson.Reply([a for a in (reply.actions + actions) if a], say, matched="llm+kb" if sources else "llm")
                 if sources:
                     await self.send({"type": "sources", "items": sources})
@@ -350,11 +347,11 @@ class Session:
                     await self.send({"type": "action", "name": a["name"], "args": a["args"]})
                     if a["name"] == "select":
                         self.last_body = a["args"]["id"]
-            if not reply.actions and selected in lesson.BODIES and reply.matched != "more":
+            if not reply.actions and selected in topic.bodies and reply.matched != "more":
                 self.last_body = selected
             self.recent = (self.recent + [text])[-3:]
             if MEM and self.remembering:
-                MEM.record(self.last_body if self.last_body in lesson.BODIES else None, text, reply.matched)
+                MEM.record(self.last_body if lesson.memory_body_name(self.last_body) else None, text, reply.matched)
             await self.speak(reply.say, m, t0)
         except asyncio.CancelledError:
             log.info("interrupted")
@@ -431,10 +428,10 @@ class Session:
                 await self.send({"type": "state", "state": "LISTENING"})
                 return
             self.cancel()
-            self.task = asyncio.create_task(self.handle(data, d.get("selected")))
+            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic"))))
         elif kind == "text":
             self.cancel()
-            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected")))
+            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected"), topics.get(d.get("topic"))))
 
 
 async def handler(ws):
@@ -453,7 +450,7 @@ async def main():
     # warm up so the first real request is not slow
     await asyncio.get_running_loop().run_in_executor(POOL, tts_blocking, "Ready.")
     if STT is not None:
-        await asyncio.get_running_loop().run_in_executor(POOL, stt_blocking, b"\x00\x00" * 16000)
+        await asyncio.get_running_loop().run_in_executor(POOL, stt_blocking, b"\x00\x00" * 16000, topics.get(None).stt_prompt)
     async with serve(handler, HOST, PORT, origins=ALLOWED_ORIGINS + [None], max_size=2 ** 22):
         log.info("Gamma voice server on ws://%s:%d  (STT=%s/%s, LLM=%s)", HOST, PORT, STT_MODEL, STT_ENGINE, LLM_MODEL)
         await asyncio.Future()

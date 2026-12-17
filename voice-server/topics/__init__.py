@@ -10,7 +10,7 @@ def register(topic: Topic) -> None:
 
 
 def get(topic_id=None) -> Topic:
-    return _REGISTRY.get(topic_id) or _REGISTRY[DEFAULT_TOPIC_ID]
+    return (_REGISTRY.get(topic_id) if isinstance(topic_id, str) else None) or _REGISTRY[DEFAULT_TOPIC_ID]
 
 
 def all_topics() -> list:

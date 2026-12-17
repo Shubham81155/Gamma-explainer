@@ -173,3 +173,20 @@ def interpret(text, selected=None, topic=None):
             return Reply(say=_split_sentences(f), matched="fact-lookup", weak=True)
 
     return Reply(need_llm=True, matched="llm")
+
+
+def intent_system_prompt(topic):
+    """System prompt for the LLM intent fallback: only this topic's ids and actions are offered."""
+    ids = "|".join(topic.bodies)
+    parts = [f'{{"action":"select","id":"<{ids}>"}}']
+    if topic.time_controls:
+        parts += ['{"action":"speed","direction":"up|down"}', '{"action":"pause"}', '{"action":"play"}']
+    parts += ['{"action":"reset"}', '{"action":"none"}']
+    return ("Convert the user request into JSON only. Allowed: " + "; ".join(parts) +
+            ". Use none if the request is a question or chat.")
+
+
+def memory_body_name(body_id):
+    """Display name for a remembered body id, whichever topic it belongs to; None if unknown."""
+    body = topics.find_body(body_id) if body_id else None
+    return body["name"] if body else None

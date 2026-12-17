@@ -13,6 +13,7 @@ solar = topics.get(None)
 checks = [
     ("default topic id", topics.get(None).id == "solar-system"),
     ("unknown topic falls back to default", topics.get("nonsense").id == "solar-system"),
+    ("non-string topic ids fall back to default", all(topics.get(x).id == "solar-system" for x in (["x"], {"a": 1}, 5, True))),
     ("stub is registered", topics.get("stub").id == "stub"),
     ("find_body saturn", (topics.find_body("saturn") or {}).get("name") == "Saturn"),
     ("find_body searches other topics", (topics.find_body("foo") or {}).get("name") == "Foo"),
