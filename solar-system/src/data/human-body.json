@@ -170,7 +170,572 @@
    "colour": "#e0b49a"
   }
  ],
- "paths": [],
+ "paths": [
+  {
+   "id": "aorta",
+   "points": [
+    [
+     0.2,
+     14.5,
+     0.4
+    ],
+    [
+     0.15,
+     15.2,
+     0.3
+    ],
+    [
+     0.5,
+     15.5,
+     0.0
+    ],
+    [
+     0.6,
+     15.1,
+     -0.3
+    ],
+    [
+     0.5,
+     13.0,
+     -0.35
+    ],
+    [
+     0.4,
+     11.0,
+     -0.35
+    ],
+    [
+     0.3,
+     10.0,
+     -0.3
+    ]
+   ],
+   "radius": 0.16
+  },
+  {
+   "id": "superior-vena-cava",
+   "points": [
+    [
+     -0.3,
+     16.0,
+     0.0
+    ],
+    [
+     -0.4,
+     15.0,
+     0.1
+    ],
+    [
+     -0.35,
+     14.2,
+     0.2
+    ],
+    [
+     -0.1,
+     13.9,
+     0.35
+    ]
+   ],
+   "radius": 0.14
+  },
+  {
+   "id": "inferior-vena-cava",
+   "points": [
+    [
+     -0.2,
+     9.8,
+     -0.2
+    ],
+    [
+     -0.25,
+     11.0,
+     -0.15
+    ],
+    [
+     -0.3,
+     12.2,
+     0.0
+    ],
+    [
+     -0.1,
+     13.1,
+     0.3
+    ]
+   ],
+   "radius": 0.15
+  },
+  {
+   "id": "pulmonary-arteries",
+   "points": [
+    [
+     0.1,
+     14.7,
+     0.5
+    ],
+    [
+     0.9,
+     14.9,
+     0.2
+    ],
+    [
+     1.5,
+     14.5,
+     0.0
+    ]
+   ],
+   "radius": 0.09
+  },
+  {
+   "id": "pulmonary-veins",
+   "points": [
+    [
+     1.4,
+     14.0,
+     -0.1
+    ],
+    [
+     0.8,
+     14.0,
+     0.0
+    ],
+    [
+     0.3,
+     13.9,
+     0.2
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "coronary-arteries",
+   "points": [
+    [
+     0.2,
+     14.6,
+     0.7
+    ],
+    [
+     0.7,
+     14.2,
+     0.85
+    ],
+    [
+     1.0,
+     13.5,
+     0.8
+    ],
+    [
+     0.9,
+     12.8,
+     0.6
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "carotid-arteries",
+   "points": [
+    [
+     0.45,
+     15.4,
+     0.2
+    ],
+    [
+     0.6,
+     16.4,
+     0.3
+    ],
+    [
+     0.65,
+     17.4,
+     0.4
+    ],
+    [
+     0.7,
+     18.4,
+     0.45
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "jugular-veins",
+   "points": [
+    [
+     0.9,
+     17.8,
+     0.15
+    ],
+    [
+     0.85,
+     16.8,
+     0.15
+    ],
+    [
+     0.7,
+     15.9,
+     0.15
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "subclavian-arteries",
+   "points": [
+    [
+     0.5,
+     15.5,
+     0.1
+    ],
+    [
+     1.5,
+     15.9,
+     0.2
+    ],
+    [
+     2.3,
+     15.9,
+     0.15
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "brachial-artery",
+   "points": [
+    [
+     2.4,
+     15.8,
+     0.1
+    ],
+    [
+     2.6,
+     14.5,
+     0.15
+    ],
+    [
+     2.7,
+     13.0,
+     0.15
+    ]
+   ],
+   "radius": 0.06
+  },
+  {
+   "id": "radial-artery",
+   "points": [
+    [
+     2.75,
+     12.7,
+     0.2
+    ],
+    [
+     2.95,
+     11.2,
+     0.25
+    ],
+    [
+     3.0,
+     9.7,
+     0.25
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "ulnar-artery",
+   "points": [
+    [
+     2.7,
+     12.7,
+     0.0
+    ],
+    [
+     2.78,
+     11.2,
+     0.05
+    ],
+    [
+     2.82,
+     9.7,
+     0.0
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "cephalic-vein",
+   "points": [
+    [
+     3.05,
+     9.8,
+     0.3
+    ],
+    [
+     2.9,
+     11.5,
+     0.35
+    ],
+    [
+     2.8,
+     13.5,
+     0.35
+    ],
+    [
+     2.3,
+     15.7,
+     0.3
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "iliac-arteries",
+   "points": [
+    [
+     0.3,
+     10.0,
+     -0.3
+    ],
+    [
+     0.7,
+     9.4,
+     -0.1
+    ],
+    [
+     1.0,
+     9.0,
+     0.0
+    ]
+   ],
+   "radius": 0.1
+  },
+  {
+   "id": "iliac-veins",
+   "points": [
+    [
+     0.2,
+     10.0,
+     -0.25
+    ],
+    [
+     0.7,
+     9.4,
+     0.0
+    ],
+    [
+     1.05,
+     8.9,
+     0.1
+    ]
+   ],
+   "radius": 0.1
+  },
+  {
+   "id": "femoral-artery",
+   "points": [
+    [
+     1.0,
+     8.9,
+     0.15
+    ],
+    [
+     1.1,
+     7.5,
+     0.2
+    ],
+    [
+     1.15,
+     6.0,
+     0.1
+    ],
+    [
+     1.1,
+     5.2,
+     -0.2
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "femoral-vein",
+   "points": [
+    [
+     0.95,
+     8.9,
+     0.2
+    ],
+    [
+     1.05,
+     7.5,
+     0.25
+    ],
+    [
+     1.1,
+     6.0,
+     0.15
+    ],
+    [
+     1.05,
+     5.2,
+     -0.15
+    ]
+   ],
+   "radius": 0.09
+  },
+  {
+   "id": "tibial-arteries",
+   "points": [
+    [
+     1.1,
+     5.2,
+     -0.2
+    ],
+    [
+     1.15,
+     3.5,
+     0.0
+    ],
+    [
+     1.15,
+     1.5,
+     0.1
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "great-saphenous-vein",
+   "points": [
+    [
+     1.35,
+     1.5,
+     0.3
+    ],
+    [
+     1.4,
+     3.5,
+     0.35
+    ],
+    [
+     1.3,
+     5.5,
+     0.4
+    ],
+    [
+     1.0,
+     8.5,
+     0.5
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "renal-arteries",
+   "points": [
+    [
+     0.3,
+     11.7,
+     -0.3
+    ],
+    [
+     0.7,
+     11.7,
+     -0.4
+    ],
+    [
+     1.0,
+     11.6,
+     -0.5
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "renal-veins",
+   "points": [
+    [
+     1.0,
+     11.5,
+     -0.5
+    ],
+    [
+     0.5,
+     11.8,
+     -0.3
+    ],
+    [
+     0.12,
+     11.9,
+     -0.14
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "hepatic-portal-vein",
+   "points": [
+    [
+     0.0,
+     11.0,
+     0.3
+    ],
+    [
+     -0.5,
+     11.8,
+     0.35
+    ],
+    [
+     -1.0,
+     12.4,
+     0.4
+    ]
+   ],
+   "radius": 0.09
+  },
+  {
+   "id": "superior-mesenteric-artery",
+   "points": [
+    [
+     0.35,
+     11.4,
+     -0.25
+    ],
+    [
+     0.3,
+     10.9,
+     0.1
+    ],
+    [
+     0.2,
+     10.5,
+     0.4
+    ]
+   ],
+   "radius": 0.06
+  },
+  {
+   "id": "vertebral-arteries",
+   "points": [
+    [
+     0.35,
+     16.0,
+     -0.2
+    ],
+    [
+     0.35,
+     17.4,
+     -0.25
+    ],
+    [
+     0.2,
+     18.0,
+     -0.1
+    ]
+   ],
+   "radius": 0.05
+  }
+ ],
  "joints": [
   {
    "id": "shoulder-joint",
@@ -3068,6 +3633,659 @@
      0.4,
      1.2
     ]
+   }
+  },
+  {
+   "id": "heart",
+   "name": "Heart",
+   "type": "Organ",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "cardiac",
+    "ticker"
+   ],
+   "summary": "The muscular pump that pushes blood around the body.",
+   "facts": [
+    "It beats about 100,000 times a day.",
+    "It has four chambers: two atria and two ventricles.",
+    "It is about the size of a fist."
+   ],
+   "stats": {
+    "Location": "Middle of the chest, tilted to the left",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "heart",
+    "pos": [
+     0.3,
+     13.6,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "aorta",
+   "name": "Aorta",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "main artery",
+    "aortic arch"
+   ],
+   "summary": "The largest artery. It carries oxygen-rich blood from the heart to the body.",
+   "facts": [
+    "It is about 2.5 cm wide near the heart.",
+    "It arches over the heart and runs down the front of the spine."
+   ],
+   "stats": {
+    "Location": "From the heart down the chest and abdomen",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "tube",
+    "path": "aorta"
+   }
+  },
+  {
+   "id": "superior-vena-cava",
+   "name": "Superior vena cava",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "svc"
+   ],
+   "summary": "A large vein that carries blood from the head, neck and arms back to the heart.",
+   "facts": [
+    "It empties into the right atrium.",
+    "It is about 7 cm long."
+   ],
+   "stats": {
+    "Location": "Upper chest",
+    "Size": "About 7 cm long"
+   },
+   "sizeCm": 7,
+   "gen": {
+    "shape": "tube",
+    "path": "superior-vena-cava",
+    "tint": "#3d6fd8"
+   }
+  },
+  {
+   "id": "inferior-vena-cava",
+   "name": "Inferior vena cava",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "ivc"
+   ],
+   "summary": "The largest vein, carrying blood from the lower body back to the heart.",
+   "facts": [
+    "It runs up alongside the spine.",
+    "It also empties into the right atrium."
+   ],
+   "stats": {
+    "Location": "Along the spine, abdomen to chest",
+    "Size": "About 22 cm long"
+   },
+   "sizeCm": 22,
+   "gen": {
+    "shape": "tube",
+    "path": "inferior-vena-cava",
+    "tint": "#3d6fd8"
+   }
+  },
+  {
+   "id": "pulmonary-arteries",
+   "name": "Pulmonary arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "lung arteries"
+   ],
+   "summary": "Arteries that carry blood from the heart to the lungs.",
+   "facts": [
+    "They are the only arteries that carry oxygen-poor blood.",
+    "In the lungs the blood picks up oxygen."
+   ],
+   "stats": {
+    "Location": "Chest, between the heart and lungs",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "tube",
+    "path": "pulmonary-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "pulmonary-veins",
+   "name": "Pulmonary veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "lung veins"
+   ],
+   "summary": "Veins that carry oxygen-rich blood from the lungs to the heart.",
+   "facts": [
+    "They are the only veins that carry oxygen-rich blood.",
+    "There are usually four of them."
+   ],
+   "stats": {
+    "Location": "Chest, between the lungs and heart",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "tube",
+    "path": "pulmonary-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "coronary-arteries",
+   "name": "Coronary arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "heart arteries"
+   ],
+   "summary": "Arteries that wrap over the heart and feed the heart muscle.",
+   "facts": [
+    "They branch off the aorta just above the heart.",
+    "The heart muscle needs its own blood supply."
+   ],
+   "stats": {
+    "Location": "Surface of the heart",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "tube",
+    "path": "coronary-arteries"
+   }
+  },
+  {
+   "id": "carotid-arteries",
+   "name": "Carotid arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "carotid",
+    "neck arteries"
+   ],
+   "summary": "Arteries on each side of the neck that carry blood to the head.",
+   "facts": [
+    "You can feel your pulse on them below the jaw.",
+    "They supply the brain and the face."
+   ],
+   "stats": {
+    "Location": "Front and sides of the neck",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "carotid-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "jugular-veins",
+   "name": "Jugular veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "jugular"
+   ],
+   "summary": "Veins on each side of the neck that return blood from the head.",
+   "facts": [
+    "The internal jugular is the largest vein of the neck.",
+    "They run down beside the carotid arteries."
+   ],
+   "stats": {
+    "Location": "Sides of the neck",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "jugular-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "subclavian-arteries",
+   "name": "Subclavian arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "subclavian"
+   ],
+   "summary": "Arteries that carry blood from the aorta to the arms.",
+   "facts": [
+    "They pass under the collarbones.",
+    "They continue as the arteries of the arms."
+   ],
+   "stats": {
+    "Location": "Under the collarbone",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "tube",
+    "path": "subclavian-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "brachial-artery",
+   "name": "Brachial artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "The main artery of the upper arm.",
+   "facts": [
+    "It is where blood pressure is usually measured.",
+    "It splits into the radial and ulnar arteries near the elbow."
+   ],
+   "stats": {
+    "Location": "Inner side of the upper arm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "brachial-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "radial-artery",
+   "name": "Radial artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "wrist pulse"
+   ],
+   "summary": "An artery on the thumb side of the wrist.",
+   "facts": [
+    "It is where you usually feel your pulse at the wrist.",
+    "It supplies the thumb side of the hand."
+   ],
+   "stats": {
+    "Location": "Thumb side of the forearm",
+    "Size": "About 24 cm long"
+   },
+   "sizeCm": 24,
+   "gen": {
+    "shape": "tube",
+    "path": "radial-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "ulnar-artery",
+   "name": "Ulnar artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "An artery on the little-finger side of the forearm.",
+   "facts": [
+    "It supplies the little-finger side of the hand.",
+    "It joins the radial artery in the palm."
+   ],
+   "stats": {
+    "Location": "Little-finger side of the forearm",
+    "Size": "About 24 cm long"
+   },
+   "sizeCm": 24,
+   "gen": {
+    "shape": "tube",
+    "path": "ulnar-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "cephalic-vein",
+   "name": "Cephalic vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "A long vein that runs up the outer side of the arm.",
+   "facts": [
+    "It can be seen under the skin of many people.",
+    "It drains blood from the hand and forearm."
+   ],
+   "stats": {
+    "Location": "Outer side of the arm",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "cephalic-vein",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "iliac-arteries",
+   "name": "Iliac arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "common iliac arteries"
+   ],
+   "summary": "Arteries that split from the aorta at the pelvis and feed the legs.",
+   "facts": [
+    "The aorta divides into two common iliac arteries.",
+    "Each one continues into the leg as the femoral artery."
+   ],
+   "stats": {
+    "Location": "Pelvis",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "tube",
+    "path": "iliac-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "iliac-veins",
+   "name": "Iliac veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "common iliac veins"
+   ],
+   "summary": "Veins that carry blood from the legs up to the inferior vena cava.",
+   "facts": [
+    "The two common iliac veins join to form the inferior vena cava.",
+    "They run beside the iliac arteries."
+   ],
+   "stats": {
+    "Location": "Pelvis",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "tube",
+    "path": "iliac-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "femoral-artery",
+   "name": "Femoral artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "The main artery of the thigh.",
+   "facts": [
+    "It is the largest artery in the leg.",
+    "A pulse can be felt where it crosses the groin."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "femoral-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "femoral-vein",
+   "name": "Femoral vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "The main vein of the thigh.",
+   "facts": [
+    "It runs beside the femoral artery.",
+    "It carries blood from the leg back towards the heart."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "femoral-vein",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibial-arteries",
+   "name": "Tibial arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "leg arteries"
+   ],
+   "summary": "The arteries of the lower leg.",
+   "facts": [
+    "They supply the calf, shin and foot.",
+    "They begin below the knee."
+   ],
+   "stats": {
+    "Location": "Lower leg",
+    "Size": "About 35 cm long"
+   },
+   "sizeCm": 35,
+   "gen": {
+    "shape": "tube",
+    "path": "tibial-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "great-saphenous-vein",
+   "name": "Great saphenous vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "saphenous vein"
+   ],
+   "summary": "A long vein running up the inner side of the leg.",
+   "facts": [
+    "It is the longest vein in the body.",
+    "It runs from the foot to the groin."
+   ],
+   "stats": {
+    "Location": "Inner side of the leg",
+    "Size": "About 80 cm long"
+   },
+   "sizeCm": 80,
+   "gen": {
+    "shape": "tube",
+    "path": "great-saphenous-vein",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "renal-arteries",
+   "name": "Renal arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "urinary"
+   ],
+   "aliases": [
+    "kidney arteries"
+   ],
+   "summary": "Arteries that carry blood from the aorta to the kidneys.",
+   "facts": [
+    "The kidneys receive about a fifth of the blood the heart pumps.",
+    "Each artery branches inside the kidney."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, beside the spine",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "tube",
+    "path": "renal-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "renal-veins",
+   "name": "Renal veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "urinary"
+   ],
+   "aliases": [
+    "kidney veins"
+   ],
+   "summary": "Veins that carry filtered blood away from the kidneys.",
+   "facts": [
+    "They drain into the inferior vena cava.",
+    "They carry blood that has had waste removed."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, beside the spine",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "tube",
+    "path": "renal-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "hepatic-portal-vein",
+   "name": "Hepatic portal vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "digestive"
+   ],
+   "aliases": [
+    "portal vein"
+   ],
+   "summary": "A vein that carries blood from the gut to the liver.",
+   "facts": [
+    "It brings nutrients from digested food to the liver first.",
+    "It is about 8 cm long."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, towards the liver",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "tube",
+    "path": "hepatic-portal-vein",
+    "tint": "#3d6fd8"
+   }
+  },
+  {
+   "id": "superior-mesenteric-artery",
+   "name": "Superior mesenteric artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "digestive"
+   ],
+   "aliases": [
+    "mesenteric artery"
+   ],
+   "summary": "An artery that feeds most of the small intestine.",
+   "facts": [
+    "It branches off the aorta in the abdomen.",
+    "It also supplies the first part of the large intestine."
+   ],
+   "stats": {
+    "Location": "Abdomen, in front of the aorta",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "superior-mesenteric-artery"
+   }
+  },
+  {
+   "id": "vertebral-arteries",
+   "name": "Vertebral arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "Two arteries that run up the neck beside the spine to the brain.",
+   "facts": [
+    "They pass through holes in the neck vertebrae.",
+    "They join to form the basilar artery at the base of the brain."
+   ],
+   "stats": {
+    "Location": "Back of the neck",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "vertebral-arteries",
+    "mirror": true
    }
   }
  ]
