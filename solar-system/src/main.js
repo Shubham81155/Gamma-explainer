@@ -7,6 +7,7 @@ import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
+import { pickBody, showLabel } from './topic-hooks.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = { 'solar-system': createSolarSystemTopic };
@@ -46,7 +47,8 @@ function tex(file, srgb = true) {
   t.anisotropy = maxAniso;
   return t;
 }
-const topicEnv = { THREE, world, scene, camera, renderer, tex };
+const panelEl = document.getElementById('topic-panel');
+const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: { panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; } } };
 
 // ---------- active topic ----------
 let activeTopic = null;
@@ -85,8 +87,7 @@ const lastPos = new THREE.Vector3();
 const tmp = new THREE.Vector3();
 
 const infoEl = document.getElementById('info');
-function fillInfo(b) {
-  const d = b.def;
+function fillInfo(d) {
   document.getElementById('i-name').textContent = d.name;
   document.getElementById('i-type').textContent = d.type;
   document.getElementById('i-summary').textContent = d.summary;
@@ -103,11 +104,12 @@ function fillInfo(b) {
 }
 
 function select(id) {
+  activeTopic?.reveal?.(id);   // a topic with hidden layers turns the part's layer on first
   const b = byId[id];
   if (!b) return false;
   selected = b;
   bodies.forEach((x) => { x.label.classList.toggle('sel', x === b); });
-  fillInfo(b);
+  fillInfo(b.def);
   infoEl.hidden = false;
   intro = null;
   b.mesh.getWorldPosition(lastPos);
@@ -129,6 +131,7 @@ function resetView() {
   if (!activeTopic) return;
   intro = null;
   clearSelection();
+  activeTopic.reset?.();
   camera.position.copy(activeTopic.home.pos);
   controls.target.copy(activeTopic.home.target);
   dirty = true;
@@ -146,6 +149,7 @@ function goHome() {
   intro = null;
   if (activeTopic) activeTopic.dispose();
   activeTopic = null;
+  panelEl.replaceChildren(); panelEl.hidden = true;
   bodies = [];
   byId = {};
   labelsEl.replaceChildren();
@@ -170,8 +174,10 @@ function setTopic(id, { animate = true } = {}) {
   time.reset();
   showPaused();
   if (activeTopic) activeTopic.dispose();
+  panelEl.replaceChildren(); panelEl.hidden = true;
   labelsEl.replaceChildren();
   activeTopic = build(topicEnv);
+  panelEl.hidden = panelEl.childElementCount === 0;
   bodies = activeTopic.bodies;
   byId = Object.fromEntries(bodies.map((b) => [b.def.id, b]));
   bodies.forEach((b) => {
@@ -209,13 +215,13 @@ canvas.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(bodies.map((b) => b.mesh), false)[0];
-  if (hit) { stopTour(); select(hit.object.userData.id); }
+  const id = pickBody(activeTopic, bodies, ray);
+  if (id) { stopTour(); select(id); }
 });
 canvas.addEventListener('pointermove', (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  canvas.style.cursor = ray.intersectObjects(bodies.map((b) => b.mesh), false).length ? 'pointer' : 'default';
+  canvas.style.cursor = pickBody(activeTopic, bodies, ray) ? 'pointer' : 'default';
 });
 
 // Toggles
@@ -294,7 +300,7 @@ function frame(_time, xrFrame) {
         b.mesh.getWorldPosition(vp);
         const dist = vp.distanceTo(camera.position);
         vp.project(camera);
-        const vis = vp.z < 1 && dist > b.radius * 1.5;
+        const vis = vp.z < 1 && dist > b.radius * 1.5 && showLabel(activeTopic, b, selected);
         b.label.style.display = vis ? '' : 'none';
         if (vis) b.label.style.transform = `translate(-50%,-140%) translate(${(vp.x * 0.5 + 0.5) * innerWidth}px, ${(-vp.y * 0.5 + 0.5) * innerHeight - b.radius * 0}px)`;
       }
@@ -307,7 +313,7 @@ renderer.setAnimationLoop(frame);   // required for WebXR; behaves like requestA
 // ---------- AR / mixed reality (WebXR, Android Chrome) ----------
 const ar = createAR({
   renderer, scene, camera, world, THREE,
-  getBodies: () => bodies.map((b) => ({ id: b.def.id, mesh: b.mesh })),
+  pick: (raycaster) => pickBody(activeTopic, bodies, raycaster),
   getConfig: () => activeTopic?.ar ?? { scale: 0.05, lift: 0.1, label: 'it' },
   onSelect: (id) => { stopTour(); select(id); },
   onEnter: () => { activeTopic?.ar.onEnter(); clearSelection(); },
@@ -350,6 +356,8 @@ window.solar = {
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
   setTopic,
+  layer: (id, visible) => !!activeTopic?.setLayer?.(id, !!visible) && ((dirty = true), true),
+  isolate: (id) => !!activeTopic?.isolate?.(id) && ((dirty = true), true),
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------

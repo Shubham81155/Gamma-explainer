@@ -94,3 +94,6 @@ body.landing #sources{order:5;text-align:center}
 @media(max-width:700px){body.landing{--orb-size:220px}body.landing #orb-wrap{transform:translate(calc(-50vw + 14px + 50%),calc(-50vh + 96px + 50%))}body.landing #landing-head h1{font-size:22px}}
 /* Short screens (a phone held sideways): shrink the landing so the title and the topic buttons stay on screen. */
 @media(max-height:520px){body.landing{--orb-size:130px}body.landing #orb-wrap{gap:6px}body.landing #landing-prompt{display:none}body.landing #landing-head h1{font-size:20px}}
+/* Topic panel: a topic's own controls (the body's layer list). Hidden until a topic fills it. */
+#topic-panel{position:fixed;right:14px;top:84px;width:min(250px,80vw);max-height:calc(100vh - 190px);overflow:auto;background:rgba(10,16,32,.88);border:1px solid #2c3d6b;border-radius:12px;padding:10px 12px;z-index:5}
+#topic-panel[hidden]{display:none}
