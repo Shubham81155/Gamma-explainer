@@ -2,7 +2,7 @@
 // `update(dt)` is called by the shell every frame and returns true only while something runs, so an idle body never redraws.
 const TEMPOS = [0.5, 1, 2];
 
-export function createAnimator({ modules, reducedMotion = false, onChange = () => {} }) {
+export function createAnimator({ modules, reducedMotion = false, onChange = () => {}, onStart = () => {}, onStop = () => {} }) {
   const byId = new Map(modules.map((m) => [m.id, m]));
   const running = new Map();               // id -> seconds since it started
   let step = 1;                            // index into TEMPOS
@@ -11,13 +11,14 @@ export function createAnimator({ modules, reducedMotion = false, onChange = () =
   function start(id) {
     const m = byId.get(id);
     if (!m) return false;
-    if (!running.has(id)) { running.set(id, 0); m.start(); onChange(); }
+    if (!running.has(id)) { running.set(id, 0); m.start(); onStart(id); onChange(); }
     return true;
   }
   function stop(id) {
     if (!running.has(id)) return;
     running.delete(id);
     byId.get(id).stop();
+    onStop(id);
     onChange();
   }
   function stopAll() { [...running.keys()].forEach(stop); }

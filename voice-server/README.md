@@ -15,7 +15,7 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
   ready yet" and no action.
   `topics/human_body.py` reads `solar-system/src/data/human-body.json` and adds the topic-only commands through `Topic.rules`
   and `Topic.actions`: `layer {id, visible}` and `isolate {id}` (validated against the ten system ids), the animation actions
-  `animate {id, on}` (`id` is `heartbeat`, `breathing`, `blood-flow`, `nerve-signals`, `joints`, or `all` with `on:false`),
+  `animate {id, on}` (`id` is `living-body`, `heartbeat`, `breathing`, `blood-flow`, `nerve-signals`, `joints`, `walk`, `wave`, or `all` with `on:false`),
   `joint {id, side}` and `tempo {direction}`, "where is / what system is / how big is" part questions, and curated superlatives. `lesson.py` consults them after navigation and before the generic
   rules. Start-to-finish check: `tests/test_human_body.py`. `topic` ids are validated: only `home` or a registered topic.
 - `lesson.py`  rules that answer from the active topic's data (default: `solar-system/src/data/solar-system.json`) (commands, moons/year/day/distance,

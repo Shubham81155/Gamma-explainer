@@ -71,9 +71,13 @@ export function createJointRig(THREE, data, parts) {
 
 // The animation module. `pose` is { enter(), exit() }: the topic shows only the skeleton while the body is posed and restores the
 // layers afterwards. A module started by a single bend() ends itself once the bend is back at rest (done()); the demo loops until stopped.
-export function createJoints({ data, pose }, rig) {
+// A bend's shape over u in 0..1: smootherstep up over the first 35%, held at the peak to 65%, smootherstep back down.
+const smoother = (x) => x * x * x * (x * (x * 6 - 15) + 10);
+export const envelope = (u) => (u <= 0 ? 0 : u >= 1 ? 0 : u < 0.35 ? smoother(u / 0.35) : u <= 0.65 ? 1 : smoother((1 - u) / 0.35));
+
+export function createJoints({ data, pose, controls }, rig) {
   const range = (id) => data.joints.find((j) => j.id === id).rangeDeg;
-  const peakOf = (id) => { const [lo, hi] = range(id); return 0.5 * (hi > 0 ? hi : lo); };
+  const peakOf = (id) => { const [lo, hi] = range(id); const v = 0.7 * (hi > 0 ? hi : lo); return Math.sign(v) * Math.min(90, Math.abs(v)); };
   let tweens = [], demo = false, demoIndex = 0, running = false;
 
   // One tween per side of a joint. It starts from wherever the joint is now and blends back to rest, so a second bend that
@@ -99,7 +103,7 @@ export function createJoints({ data, pose }, rig) {
     for (const tw of tweens) {
       tw.t = Math.min(tw.seconds, tw.t + dt);
       const u = tw.t / tw.seconds;
-      rig.setAngle(tw.id, tw.side, u >= 1 ? 0 : tw.peak * Math.sin(Math.PI * u) + tw.from * (1 - u));
+      rig.setAngle(tw.id, tw.side, u >= 1 ? 0 : tw.peak * envelope(u) + tw.from * (1 - u));
     }
     tweens = tweens.filter((t) => t.t < t.seconds);
   }
@@ -107,7 +111,7 @@ export function createJoints({ data, pose }, rig) {
     id: 'joints',
     bend,
     setDemo(on) { demo = !!on; },
-    start() { running = true; tweens = []; demoIndex = 0; pose.enter(); },
+    start() { controls?.animate('walk', false); controls?.animate('wave', false); running = true; tweens = []; demoIndex = 0; pose.enter(); },
     update(dt, t, tempo) {
       if (demo && !tweens.length) {
         addTween(DEMO_ORDER[demoIndex++ % DEMO_ORDER.length], 'both', DEMO_SECONDS);

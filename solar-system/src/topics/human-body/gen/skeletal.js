@@ -8,7 +8,7 @@ const group = (THREE, ...kids) => { const g = new THREE.Group(); g.add(...kids);
 // A stack of small ellipsoids between two points (vertebrae, discs).
 function stack(ctx, { from, to, count, size }) {
   const { THREE } = ctx;
-  const inst = new THREE.InstancedMesh(ctx.geometry('sphere', () => new THREE.SphereGeometry(1, 20, 14)), ctx.material(), count);
+  const inst = new THREE.InstancedMesh(ctx.dots(), ctx.material(), count);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(size[0] / 2, size[1] / 2, size[2] / 2), p = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
     const t = count > 1 ? i / (count - 1) : 0;
@@ -31,7 +31,7 @@ function ribs(ctx) {
       const t = k / 16, phi = (Math.PI - 0.12) - t * (Math.PI - 0.12 - 0.22);   // from the spine round the side to the front
       pts.push(new THREE.Vector3(sign * Math.sin(phi), -0.25 * t, Math.cos(phi)));
     }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.06, 6, false);
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.06, 12, false);
   };
   const sides = [1, -1].map((sign) => {
     const inst = new THREE.InstancedMesh(ctx.geometry(`rib:${sign}`, arc(sign)), ctx.material(), 12);

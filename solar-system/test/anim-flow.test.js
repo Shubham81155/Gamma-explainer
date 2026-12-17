@@ -166,3 +166,50 @@ test('blood flow and nerve signals stop asking for redraws while their whole lay
   topic.setLayer('nervous', false);
   assert.equal(topic.update(0.05), false);
 });
+
+// ---- round 2: bigger, glowing, trailing ----
+test('streams: with trail 2 every head has two trailing copies behind it, smaller, laid out after all the heads', () => {
+  const s = createStreams(THREE, new THREE.Group(), [line({ trail: 2 })], { name: 't' });
+  assert.equal(s.count, 2); assert.equal(s.mesh.count, 6);
+  s.update(1);
+  const head = state(s.mesh, 0), t1 = state(s.mesh, 2), t2 = state(s.mesh, 4);
+  assert.ok(Math.abs(head.p.x - 5) < 1e-6 && Math.abs(head.s - 0.2) < 1e-6);
+  assert.ok(Math.abs(t1.p.x - (5 - 0.2 * 2.2)) < 1e-6, `first trail at ${t1.p.x}`);
+  assert.ok(Math.abs(t2.p.x - (5 - 0.4 * 2.2)) < 1e-6);
+  assert.ok(t1.s < head.s && t2.s < t1.s && t2.s > 0);
+});
+test('streams: a hidden spec hides its trails, and pulse multiplies every size', () => {
+  const hide = createStreams(THREE, new THREE.Group(), [line({ trail: 2, isVisible: () => false })], { name: 't' });
+  hide.update(1); for (let i = 0; i < hide.mesh.count; i++) assert.equal(state(hide.mesh, i).s, 0);
+  const big = createStreams(THREE, new THREE.Group(), [line({ trail: 1, pulse: () => 2 })], { name: 't' });
+  big.update(1); assert.ok(Math.abs(state(big.mesh, 0).s - 0.4) < 1e-6); assert.ok(Math.abs(state(big.mesh, 2).s - 0.4 * 0.5) < 1e-6);
+});
+test('streams: the material glows (additive, no depth write)', () => {
+  const s = createStreams(THREE, new THREE.Group(), [line()], { name: 't' });
+  assert.equal(s.mesh.material.blending, THREE.AdditiveBlending); assert.equal(s.mesh.material.depthWrite, false);
+});
+test('blood flow and nerve signals together stay within the instance budget and cost under 1 ms a frame', () => {
+  const { topic, world } = open();
+  topic.animate('blood-flow', true); topic.animate('nerve-signals', true);
+  const total = streamMeshes(world).reduce((n, m) => n + m.count, 0);
+  assert.ok(total <= 1500, `${total} instances`);
+  const t0 = performance.now(); for (let i = 0; i < 200; i++) topic.update(0.016);
+  const per = (performance.now() - t0) / 200;
+  assert.ok(per < 1, `${per} ms per frame`);
+});
+test('the blood cells swell with the heartbeat (linked through the heart\'s push)', () => {
+  const { topic, world } = open();
+  topic.animate('heartbeat', true); topic.animate('blood-flow', true);
+  const blood = () => streamMeshes(world).find((m) => m.name === 'stream:blood-flow');
+  const biggestHead = () => { const m = blood(), heads = m.count / 3; let max = 0; for (let i = 0; i < heads; i++) max = Math.max(max, state(m, i).s); return max; };
+  topic.update(0.001); const peak = biggestHead();
+  for (let t = 0; t < 0.4167; t += 0.0167) topic.update(0.0167);
+  const rest = biggestHead();
+  assert.ok(peak > rest * 1.4, `peak ${peak} vs between beats ${rest}`);
+});
+test('the nerve signal is a comet: a bright head with five fading, shrinking trail copies', () => {
+  const { topic, world } = open();
+  topic.animate('nerve-signals', true); topic.update(0.05);
+  const m = streamMeshes(world).find((x) => x.name === 'stream:nerve-signals');
+  assert.equal(m.count % 6, 0, 'six layers: head plus five trails');
+});

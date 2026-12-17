@@ -161,7 +161,7 @@ test('topic: idle on open; unknown animation ids are refused; tempo steps', () =
   assert.equal(topic.tempo('sideways'), 1);
   assert.doesNotThrow(() => topic.stopAnimations());
 });
-test('panel: an animation strip of five toggles and a tempo button, in sync with the animator', () => {
+test('panel: an animation strip of animation toggles (Living body first) and a tempo button, in sync with the animator', () => {
   const doc = fakeDoc(); const calls = [];
   const animations = ANIMATION_META;
   const p = buildPanel(doc, doc.root, real.systems, {
@@ -170,12 +170,12 @@ test('panel: an animation strip of five toggles and a tempo button, in sync with
   });
   const find = (n, o = []) => { for (const k of n.children) { o.push(k); find(k, o); } return o; };
   const btns = find(doc.root).filter((e) => e.className === 'tp-anim');
-  assert.deepEqual(btns.map((b) => b.dataset.animation), ['heartbeat', 'breathing', 'blood-flow', 'nerve-signals', 'joints']);
+  assert.deepEqual(btns.map((b) => b.dataset.animation), ['living-body', 'heartbeat', 'breathing', 'blood-flow', 'nerve-signals', 'joints', 'walk', 'wave']);
   p.syncAnimations((id) => id === 'heartbeat', 2);
-  assert.equal(btns[0].attrs['aria-pressed'], 'true');
-  assert.equal(btns[1].attrs['aria-pressed'], 'false');
-  btns[0].listeners.click(); assert.deepEqual(calls.pop(), ['anim', 'heartbeat', false]);
-  btns[1].listeners.click(); assert.deepEqual(calls.pop(), ['anim', 'breathing', true]);
+  assert.equal(btns[1].attrs['aria-pressed'], 'true');
+  assert.equal(btns[2].attrs['aria-pressed'], 'false');
+  btns[1].listeners.click(); assert.deepEqual(calls.pop(), ['anim', 'heartbeat', false]);
+  btns[2].listeners.click(); assert.deepEqual(calls.pop(), ['anim', 'breathing', true]);
   const tempo = find(doc.root).find((e) => e.className === 'tp-tempo');
   assert.equal(tempo.textContent, '2x');
   tempo.listeners.click(); assert.deepEqual(calls.pop(), ['tempo']);

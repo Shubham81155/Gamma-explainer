@@ -10,6 +10,7 @@ import { createSolarSystemTopic } from './topics/solar-system.js';
 import { createHumanBodyTopic } from './topics/human-body/index.js';
 import humanBodyData from './data/human-body.json';
 import { pickBody, showLabel } from './topic-hooks.js';
+import { createFraming } from './framing.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = {
@@ -53,7 +54,14 @@ function tex(file, srgb = true) {
   return t;
 }
 const panelEl = document.getElementById('topic-panel');
-const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: { panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
+// A topic can ask the camera to frame what it is animating (and to give the view back). Skipped in AR, and while a part is selected
+// (the selection already steers the camera). Anything the user does with the camera cancels it.
+const framing = createFraming({ THREE, camera, controls });
+controls.addEventListener('start', () => framing.cancel());
+const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: {
+  frameView: (t, distance, seconds) => { if (renderer.xr.isPresenting || following) return; intro = null; framing.frameTo({ target: new THREE.Vector3(t.x, t.y, t.z), distance, seconds }); dirty = true; },
+  releaseView: (seconds) => { framing.release(seconds); dirty = true; },
+  panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
   // A topic changed which parts are visible: drop a selection that just disappeared, and redraw.
   layersChanged: () => { if (selected && activeTopic?.isItemVisible && !activeTopic.isItemVisible(selected.def.id)) clearSelection(); dirty = true; } } };
 
@@ -111,6 +119,7 @@ function fillInfo(d) {
 }
 
 function select(id) {
+  framing.cancel();
   activeTopic?.reveal?.(id);   // a topic with hidden layers turns the part's layer on first
   const b = byId[id];
   if (!b) return false;
@@ -137,6 +146,7 @@ document.getElementById('close').onclick = clearSelection;
 function resetView() {
   if (!activeTopic) return;
   intro = null;
+  framing.reset();
   clearSelection();
   activeTopic.reset?.();
   camera.position.copy(activeTopic.home.pos);
@@ -148,6 +158,7 @@ document.getElementById('reset').onclick = () => { stopTour(); resetView(); };
 // Switch the scene to another topic. Safe to call while something is selected or a tour is running.
 // Back to the landing: no topic is open, only Gamma and the topic buttons.
 function goHome() {
+  framing.reset();
   if (renderer.xr.isPresenting) return false;
   stopTour();
   clearSelection();
@@ -176,6 +187,7 @@ function setTopic(id, { animate = true } = {}) {
   if (!build) return false;
   if (renderer.xr.isPresenting) return false;
   if (activeTopic && activeTopic.id === id) { resetView(); return true; }
+  framing.reset();
   stopTour();
   clearSelection();
   time.reset();
@@ -275,6 +287,7 @@ function frame(_time, xrFrame) {
     dirty = true;
   }
 
+  if (!inXR && framing.update(dt)) dirty = true;
   if (activeTopic.update(dt, { paused: time.paused, daysPerSec })) dirty = true;
 
   // Follow the selected body and ease the camera in
@@ -356,6 +369,7 @@ document.getElementById('home-btn').onclick = () => { goHome(); };
 // Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
   select, reset: resetView,
+  cameraPosition: () => camera.position.toArray(),   // read-only: where the camera is (for checks and the voice layer)
   setSpeed: (v) => { if (time.canChangeSpeed()) { speedEl.value = v; updateSpeed(); } },
   pause: (p) => { time.setPaused(p); showPaused(); },
   bodies: () => (activeTopic ? activeTopic.data.bodies.map((b) => ({ id: b.id, name: b.name })) : []),

@@ -6,6 +6,7 @@ import { buildPanel } from './panel.js';
 import { buildGeneric } from './shapes.js';
 import { GENERATORS } from './gen/index.js';
 import { radiusOf } from './validate.js';
+import { createDirector } from './anim/director.js';
 import { createAnimator } from './anim/animator.js';
 import { ANIMATION_META, createAnimations } from './anim/index.js';
 
@@ -87,16 +88,21 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     const [first, ...rest] = p.snapshot.length ? p.snapshot : ['skeletal'];
     layers.isolate(first); rest.forEach((id) => layers.setLayer(id, true));
     if (!p.snapshot.length) layers.setLayer('skeletal', false);
-    for (const id of animator.running()) prerequisites[id]?.();   // an animation started during the pose keeps what it needs
+    for (const id of animator.running()) if (!POSE_ANIMATIONS.includes(id)) prerequisites[id]?.();   // an animation started during the pose keeps what it needs (the poses themselves would restart the demo)
     changed();
   }
+  const POSE_ANIMATIONS = ['joints', 'walk', 'wave'];
   const prerequisites = {};       // animation id -> () => void that shows what the animation needs (filled in by each animation)
   const syncAnimations = () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); };
-  const { modules, rig } = createAnimations({ THREE, root, anchors, parts, layers, data, context, prerequisites, pose: { enter: enterPose, exit: exitPose } });
+  const vitals = { beat: 0 };               // shared between the heart and the blood stream (how hard the heart is pushing, 0..1)
+  const { modules, rig } = createAnimations({ THREE, root, anchors, parts, layers, data, context, prerequisites, vitals, controls: { animate: (id, on) => animate(id, on), isRunning: (id) => animator.isRunning(id) }, pose: { enter: enterPose, exit: exitPose } });
+  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const director = createDirector({ THREE, ui, root, data, anchors, reducedMotion });
   const animator = createAnimator({
-    modules,
-    reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    modules, reducedMotion,
     onChange: syncAnimations,
+    onStart: (id) => director.started(id),
+    onStop: (id) => director.stopped(id, animator.running()),
   });
   function animate(id, on) {
     if (!animator.has(id)) return false;
@@ -115,7 +121,9 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     const id = data.joints.find((j) => j.id === name || j.id === `${name}-joint`)?.id;
     if (!id || !['left', 'right', 'both'].includes(side)) return false;
     if (!animator.isRunning('joints')) { jointsModule.setDemo(false); animator.start('joints'); }
-    return jointsModule.bend(id, side);
+    const ok = jointsModule.bend(id, side);
+    if (ok) director.frameJoint(id, side);
+    return ok;
   }
   const systemDef = (s) => ({
     id: s.id, name: s.name, type: 'System', summary: s.summary, facts: s.facts,
@@ -178,7 +186,10 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     update: (dt) => animator.update(dt),
     animate, tempo, stopAnimations, isAnimating: animator.isRunning, joint, rig,
     poseGroup: (id, side) => parts.get(id)?.[side === 'right' ? 'right' : 'left'] ?? null,   // read access for tests and tools
-    pick, reveal: (id) => { const ok = layers.reveal(id); if (ok) changed(); return ok; },
+    pick, reveal: (id) => {
+      for (const c of ['walk', 'wave']) if (animator.isRunning(c)) animate(c, false);   // a part picked mid-performance would swing the camera with it
+      const ok = layers.reveal(id); if (ok) changed(); return ok;
+    },
     reset, setLayer, isolate,
     isLayerOn: layers.isOn,
     isItemVisible: layers.isItemVisible,

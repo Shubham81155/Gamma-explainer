@@ -4,7 +4,7 @@ import { buildGeneric } from '../shapes.js';
 // Two arches of small teeth, 14 each, on half-ellipses in front of the mouth.
 function teeth(ctx, { pos }) {
   const { THREE } = ctx;
-  const inst = new THREE.InstancedMesh(ctx.geometry('sphere', () => new THREE.SphereGeometry(1, 20, 14)), ctx.material(), 28);
+  const inst = new THREE.InstancedMesh(ctx.dots(), ctx.material(), 28);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(0.055, 0.08, 0.05), p = new THREE.Vector3();
   let k = 0;
   for (const dy of [0.12, -0.12]) {                       // upper arch, lower arch

@@ -172,7 +172,7 @@ test('overlapping bends of one joint blend instead of snapping', () => {
   topic.joint('knee', 'both');
   let worst = 0, last = before;
   for (let t = 0; t < 3; t += 0.016) { topic.update(0.016); const a = topic.rig.angle('knee-joint', 'left'); worst = Math.max(worst, Math.abs(a - last)); last = a; }
-  assert.ok(worst < 3, `largest one-frame change ${worst} degrees`);
+  assert.ok(worst < 5, `largest one-frame change ${worst} degrees`);   // a snap would be tens of degrees; the bigger 90 degree bends move up to ~4 per frame
   run(topic, 3);
   assert.equal(topic.rig.isRest(), true);
 });
@@ -208,4 +208,14 @@ test('revealing a part or starting an animation during a pose keeps the earlier 
   assert.equal(topic.isLayerOn('muscular'), true, 'the muscles come back');
   assert.equal(topic.isItemVisible('heart'), true, 'the heartbeat still has its heart');
   assert.equal(topic.isAnimating('heartbeat'), true);
+});
+
+test('the marrow inside the thigh bone swings with the thigh (it used to stay behind and show through the leg)', () => {
+  const { topic } = open();
+  topic.rig.setAngle('hip-joint', 'left', 60);
+  const g = topic.poseGroup('bone-marrow', 'left');
+  assert.ok(g, 'the marrow has a pose group');
+  assert.equal(g.matrix.equals(new THREE.Matrix4()), false, 'moved with the femur');
+  topic.rig.reset();
+  assert.equal(topic.rig.isRest(), true);
 });

@@ -41,11 +41,13 @@ The voice server only listens on the PC itself; the phone reaches it through the
 - [ ] Say each and note what happens:
   - [ ] "show the nervous system" shows only the nervous layer
   - [ ] "where is the liver" selects the liver and turns its layer on
+  - [ ] "start the living body" (heart, breathing and blood together; the camera should move in, then return when you say "stop")
   - [ ] "start the heartbeat" (the heart pulses), then "faster", then "stop"
   - [ ] "show breathing", then "stop"
   - [ ] "show blood flow" (red and blue cells move, on both arms and both legs)
   - [ ] "show the nerve signals"
   - [ ] "bend the right elbow", "bend the knee", "turn the head left"
+  - [ ] "walk" (the skeleton walks in place), then "wave" (the right arm waves), then "stop"
   - [ ] "stop" returns everything to still
   - [ ] "main menu" returns to the landing
 - [ ] Try it in a **noisy room** or with the phone a little way from you, and note if it mishears often.
