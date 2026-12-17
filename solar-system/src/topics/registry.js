@@ -6,6 +6,8 @@ export const TOPIC_META = [
     aliases: ['solar'],
     bodyIds: ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   },
+  // The body has ~170 part ids that live in human-body.json; only the topic itself is a deep link (#human-body, #body).
+  { id: 'human-body', aliases: ['body', 'human'], bodyIds: [] },
 ];
 
 export function resolveHash(hash, topics = TOPIC_META) {

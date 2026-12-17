@@ -11,7 +11,18 @@ The app opens on a **landing screen**: just Gamma (the orb) in the centre, a pro
 ("Solar System", "Human Body"). Tap Talk (or tap Gamma) and say e.g. "open the solar system"; or use the buttons, which work
 without the voice server or a microphone. The orb then shrinks to its corner and the camera flies in. To return: say
 "main menu" / "start screen" / "back to the start", or press **Home** in the controls bar. ("go home" still just resets the
-camera.) The Human Body button is disabled ("coming soon") until that topic is built.
+camera.) Both buttons are live: "open the human body" / "go to the human body" opens the body.
+
+## The Human Body topic
+Ten systems (skeletal, muscular, nervous, circulatory, respiratory, digestive, urinary, endocrine, lymphatic, integumentary),
+about 170 parts, all drawn in code: no models, textures or credits. Shapes and sizes are schematic, not medical. A panel at the
+right (behind a **Layers** button on phones) switches each system on or off; **Show all** turns everything on. Click a part
+to read about it. Voice: "show the nervous system" (isolates it), "hide the skin", "turn on the muscles", "show all the
+systems", "where is the liver", "what system is the pancreas in", "which bone is the longest". Data lives in
+`src/data/human-body.json` (validated by `src/topics/human-body/validate.js`); each system's drawing code is in
+`src/topics/human-body/gen/`, and parts without a custom shape use the generic shapes in `shapes.js`. A layer is built the
+first time it is shown. Animation (heartbeat, breathing, blood flow, nerve signals, joint movement) is the next phase;
+the data already holds the paths and joints it will use. `window.solar.layer(id, visible)` and `.isolate(id)` are the hooks.
 
 Deep links skip the landing: `/#saturn` (a topic works too: `/#solar-system`, `/#solar`). No hash, or an unknown one, shows the landing.
 

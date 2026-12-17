@@ -1,7 +1,7 @@
 // WebXR "immersive-ar" layer: hit-test a surface, tap to place the solar system, tap planets to select.
 // Needs Android Chrome + ARCore and a secure context (https or localhost). Desktop is unaffected.
 // getConfig() returns the active topic's AR settings: { scale, lift, label } (scale: metres per scene unit, lift: metres above the surface).
-export function createAR({ renderer, scene, camera, world, THREE, getBodies, getConfig, onSelect, onEnter, onExit }) {
+export function createAR({ renderer, scene, camera, world, THREE, pick, getConfig, onSelect, onEnter, onExit }) {
   const enterBtn = document.getElementById('enter-ar');
   const ui = document.getElementById('ar-ui');
   const hint = document.getElementById('ar-hint');
@@ -33,12 +33,12 @@ export function createAR({ renderer, scene, camera, world, THREE, getBodies, get
     m4.identity().extractRotation(controller.matrixWorld);
     ray.ray.origin.setFromMatrixPosition(controller.matrixWorld);
     ray.ray.direction.set(0, 0, -1).applyMatrix4(m4);
-    const hit = ray.intersectObjects(getBodies().map((b) => b.mesh), false)[0];
-    if (hit) onSelect(hit.object.userData.id);
+    const id = pick(ray);
+    if (id) onSelect(id);
   });
 
   // Taps on page buttons/panels must not also count as taps in the 3D scene.
-  for (const id of ['controls', 'info', 'orb-wrap', 'ar-buttons']) {
+  for (const id of ['controls', 'info', 'topic-panel', 'orb-wrap', 'ar-buttons']) {
     document.getElementById(id)?.addEventListener('beforexrselect', (e) => e.preventDefault());
   }
 

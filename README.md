@@ -1,7 +1,7 @@
 # Gamma: a 3D explainer you can talk to
 
 An interactive 3D teaching app with a local voice guide called **Gamma**. You open it, see only Gamma, and ask for a topic
-by voice or with a button. Today the topic is the **Solar System**; the **Human Body** is designed and next on the list.
+by voice or with a button. Two topics: the **Solar System** and the **Human Body** (ten body systems, about 170 parts, all generated in code).
 Everything runs on your own machine: speech recognition, the language model and the voice all stay local.
 
 ## What it does
@@ -93,10 +93,12 @@ open. See the READMEs in each folder for how to add a topic.
 
 ## Status and roadmap
 
-- Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
-- Next: the **Human Body** topic, with all body systems generated in code (skeleton and joints, nervous, circulatory and more) and
-  animations (heartbeat and breathing, blood flow, nerve signals, joint movement). The design is in
-  `docs/superpowers/specs/2026-12-17-human-body-topic-design.md`. Until then its button on the landing is disabled.
+- Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR,
+  and the **Human Body** topic: all ten systems as toggleable layers, click-to-learn, voice ("show the nervous system", "where is the
+  liver").
+- Next: Human Body **animation** (heartbeat and breathing, blood flow, nerve signals, joint movement). The data already carries the
+  waypoint paths and joints it needs. The design is in `docs/superpowers/specs/2026-12-17-human-body-topic-design.md`.
+- Not yet tried on real hardware: a microphone with the body topic, AR placement of the body on a phone or headset.
 
 ## Credits
 

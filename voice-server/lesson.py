@@ -21,6 +21,9 @@ def _topic(topic):
 
 def validate_action(name, args, topic=None):
     topic = _topic(topic)
+    if name in topic.actions:      # a topic's own actions (the body's layer / isolate), validated by the topic
+        clean = topic.actions[name](args or {})
+        return {"name": name, "args": clean} if clean is not None else None
     if name not in ACTIONS or (name in TIME_ACTIONS and not topic.time_controls):
         return None
     args = args or {}
@@ -57,13 +60,18 @@ def _spoken_forms(bid, b):
     return {f for f in forms if f}
 
 
-def body_in(t, topic):
-    """Id of the body named in normalized text t, or None. Longer names win ('foo bar' beats 'foo')."""
+def body_match(t, topic):
+    """(id, matched phrase) of the body named in normalized text t, or (None, None). Longer names win ('foo bar' beats 'foo')."""
     cands = sorted(((f, bid) for bid, b in topic.bodies.items() for f in _spoken_forms(bid, b)), key=lambda c: -len(c[0]))
     for form, bid in cands:
         if re.search(r"\b" + re.escape(form) + r"\b", t):
-            return bid
-    return None
+            return bid, form
+    return None, None
+
+
+def body_in(t, topic):
+    """Id of the body named in normalized text t, or None."""
+    return body_match(t, topic)[0]
 
 
 STOP = set("the a an of is are to in on and it its what which who how why does do did about me tell can you please this that "
@@ -157,7 +165,7 @@ def _interpret(text, selected, topic, home):
     def act(name, args):
         return validate_action(name, args, topic)
 
-    mentioned = body_in(t, topic)
+    mentioned, mentioned_form = body_match(t, topic)
     target = mentioned or (selected if selected in bodies else None)
 
     # --- navigation between topics and the landing (works everywhere) ---
@@ -169,6 +177,13 @@ def _interpret(text, selected, topic, home):
             return Reply([act("topic", {"id": nav})], [f"Opening the {topics.display_name(nav)}."], matched="open-topic")
         built = " and the ".join(topics.display_name(i) for i in topics.registered_ids() if topics.display_name(i))
         return Reply(say=[f"The {topics.display_name(nav)} isn't ready yet. I can open the {built}."], matched="coming-soon")
+
+    # --- the topic's own commands (the body's layers and systems) ---
+    if topic.rules:
+        res = topic.rules(t, topic, mentioned, mentioned_form)
+        if res:
+            actions, say, matched = res
+            return Reply([a for a in (act(n, args) for n, args in actions) if a], say, matched=matched)
 
     # --- playback / speed commands (only topics with time controls) ---
     if topic.time_controls:
@@ -258,6 +273,7 @@ def intent_system_prompt(topic):
     parts = [f'{{"action":"select","id":"<{ids}>"}}']
     if topic.time_controls:
         parts += ['{"action":"speed","direction":"up|down"}', '{"action":"pause"}', '{"action":"play"}']
+    parts += list(topic.intent_hints)
     parts += ['{"action":"reset"}', '{"action":"none"}']
     return ("Convert the user request into JSON only. Allowed: " + "; ".join(parts) +
             ". Use none if the request is a question or chat.")

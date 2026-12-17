@@ -66,6 +66,7 @@ html.xr #top,html.xr #loading,html.xr #labels,html.xr #scene{display:none}
 #ar-buttons{position:absolute;top:14px;right:14px;display:flex;gap:8px;pointer-events:auto}
 html.xr #controls{bottom:8px}
 html.xr #info{top:70px;max-height:calc(100vh - 220px)}
+html.xr #topic-panel{top:70px;max-height:calc(100vh - 220px)}
 
 /* Topic-specific controls (speed, play, orbits) hide for topics without time. display:contents keeps the bar layout. */
 #time-controls { display: contents; }
@@ -94,3 +95,22 @@ body.landing #sources{order:5;text-align:center}
 @media(max-width:700px){body.landing{--orb-size:220px}body.landing #orb-wrap{transform:translate(calc(-50vw + 14px + 50%),calc(-50vh + 96px + 50%))}body.landing #landing-head h1{font-size:22px}}
 /* Short screens (a phone held sideways): shrink the landing so the title and the topic buttons stay on screen. */
 @media(max-height:520px){body.landing{--orb-size:130px}body.landing #orb-wrap{gap:6px}body.landing #landing-prompt{display:none}body.landing #landing-head h1{font-size:20px}}
+/* Topic panel: a topic's own controls (the body's layer list). Hidden until a topic fills it. */
+#topic-panel{position:fixed;right:14px;top:84px;width:min(250px,80vw);max-height:max(160px,calc(100vh - 360px));overflow:auto;background:rgba(10,16,32,.88);border:1px solid #2c3d6b;border-radius:12px;padding:8px 12px;z-index:5}
+#topic-panel[hidden]{display:none}
+#topic-panel .tp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#topic-panel .tp-fold{background:none;border:0;color:#cfe0ff;font:600 14px system-ui;padding:2px 0;cursor:default}
+#topic-panel .tp-row{display:flex;align-items:center;gap:8px;padding:2px 0;cursor:pointer}
+#topic-panel .tp-dot{width:10px;height:10px;border-radius:50%;flex:none}
+#topic-panel .tp-name{flex:1;text-align:left;background:none;border:0;color:#dbe6ff;font:13px system-ui;cursor:pointer;padding:2px 0}
+#topic-panel .tp-name:hover{text-decoration:underline}
+#topic-panel .tp-all{margin-top:6px;width:100%;padding:4px;border-radius:8px;border:1px solid #2c3d6b;background:#121c36;color:#dbe6ff;cursor:pointer}
+/* Phones and short screens: the panel folds behind its "Layers" title (tap to open). */
+@media(max-width:700px),(max-height:520px){
+  #topic-panel{top:56px;width:min(210px,70vw);max-height:calc(100vh - 120px)}
+  #topic-panel .tp-fold{cursor:pointer}
+  #topic-panel .tp-fold::after{content:' ▸'}
+  #topic-panel.open .tp-fold::after{content:' ▾'}
+  #topic-panel:not(.open) .tp-list{display:none}
+  #topic-panel:not(.open) .tp-head{margin-bottom:0}
+}

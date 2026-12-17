@@ -1,0 +1,7576 @@
+{
+ "title": "The Human Body",
+ "notes": "Schematic anatomy for learning. Shapes and sizes are simplified and NOT medically accurate.",
+ "systems": [
+  {
+   "id": "skeletal",
+   "name": "Skeletal system",
+   "aliases": [
+    "skeleton",
+    "bones",
+    "skeletal system"
+   ],
+   "summary": "The bones and joints that support the body, protect organs and let it move.",
+   "facts": [
+    "An adult has 206 bones.",
+    "Bones store calcium and make blood cells in the marrow.",
+    "Joints are where two or more bones meet."
+   ],
+   "colour": "#e8e2d0"
+  },
+  {
+   "id": "muscular",
+   "name": "Muscular system",
+   "aliases": [
+    "muscles",
+    "muscle system",
+    "muscular system"
+   ],
+   "summary": "The muscles that pull on bones to move the body and keep it upright.",
+   "facts": [
+    "The body has more than 600 skeletal muscles.",
+    "Muscles can only pull, so they work in opposing pairs.",
+    "Muscle makes up roughly 40 percent of body weight."
+   ],
+   "colour": "#c0524a"
+  },
+  {
+   "id": "nervous",
+   "name": "Nervous system",
+   "aliases": [
+    "nerves",
+    "nerve system",
+    "nervous system",
+    "brain and nerves"
+   ],
+   "summary": "The brain, spinal cord and nerves that carry signals around the body.",
+   "facts": [
+    "The brain has roughly 86 billion neurons.",
+    "Nerve signals can travel at over 100 metres per second.",
+    "The spinal cord runs inside the backbone."
+   ],
+   "colour": "#f2d34a"
+  },
+  {
+   "id": "circulatory",
+   "name": "Circulatory system",
+   "aliases": [
+    "blood system",
+    "circulation",
+    "circulatory system",
+    "cardiovascular system",
+    "blood vessels"
+   ],
+   "summary": "The heart and blood vessels that carry blood, oxygen and nutrients around the body.",
+   "facts": [
+    "The heart beats about 100,000 times a day.",
+    "Arteries carry blood away from the heart and veins carry it back.",
+    "Adults have about 5 litres of blood."
+   ],
+   "colour": "#d8323c"
+  },
+  {
+   "id": "respiratory",
+   "name": "Respiratory system",
+   "aliases": [
+    "breathing system",
+    "respiratory system",
+    "lungs and airways"
+   ],
+   "summary": "The airways and lungs that bring oxygen in and carry carbon dioxide out.",
+   "facts": [
+    "Adults breathe about 12 to 20 times a minute.",
+    "The lungs hold about 6 litres of air when full.",
+    "Gas swaps happen in tiny air sacs called alveoli."
+   ],
+   "colour": "#6fb7e8"
+  },
+  {
+   "id": "digestive",
+   "name": "Digestive system",
+   "aliases": [
+    "digestion",
+    "gut",
+    "digestive system",
+    "digestive tract"
+   ],
+   "summary": "The organs that break food down and absorb nutrients.",
+   "facts": [
+    "Food takes roughly one to two days to pass through.",
+    "The small intestine is about 6 metres long.",
+    "The liver is the largest internal organ."
+   ],
+   "colour": "#d98f4e"
+  },
+  {
+   "id": "urinary",
+   "name": "Urinary system",
+   "aliases": [
+    "urinary system",
+    "kidneys and bladder",
+    "renal system"
+   ],
+   "summary": "The kidneys and tubes that filter the blood and remove liquid waste.",
+   "facts": [
+    "The kidneys filter about 180 litres of blood a day.",
+    "Urine travels from the kidneys to the bladder through the ureters.",
+    "Each kidney is about the size of a fist."
+   ],
+   "colour": "#d6b84a"
+  },
+  {
+   "id": "endocrine",
+   "name": "Endocrine system",
+   "aliases": [
+    "hormones",
+    "endocrine system",
+    "glands",
+    "hormone system"
+   ],
+   "summary": "The glands that release hormones to control growth, energy and mood.",
+   "facts": [
+    "Hormones are chemical messengers carried in the blood.",
+    "The pituitary gland is about the size of a pea.",
+    "The thyroid helps set how fast the body uses energy."
+   ],
+   "colour": "#a06bd1"
+  },
+  {
+   "id": "lymphatic",
+   "name": "Lymphatic system",
+   "aliases": [
+    "immune system",
+    "lymphatic system",
+    "lymph system",
+    "lymph"
+   ],
+   "summary": "The vessels, nodes and organs that drain fluid and help defend the body.",
+   "facts": [
+    "The body has hundreds of lymph nodes.",
+    "Lymph is a clear fluid that drains from tissues.",
+    "White blood cells mature in lymphatic organs such as the thymus."
+   ],
+   "colour": "#5bc99a"
+  },
+  {
+   "id": "integumentary",
+   "name": "Integumentary system",
+   "aliases": [
+    "skin",
+    "skin system",
+    "integumentary system",
+    "skin hair and nails"
+   ],
+   "summary": "The skin, hair and nails that cover and protect the body.",
+   "facts": [
+    "Skin is the body's largest organ.",
+    "The skin is about 2 millimetres thick on average.",
+    "Skin helps keep body temperature steady."
+   ],
+   "colour": "#e0b49a"
+  }
+ ],
+ "paths": [
+  {
+   "id": "aorta",
+   "points": [
+    [
+     0.2,
+     14.5,
+     0.4
+    ],
+    [
+     0.15,
+     15.2,
+     0.3
+    ],
+    [
+     0.5,
+     15.5,
+     0.0
+    ],
+    [
+     0.6,
+     15.1,
+     -0.3
+    ],
+    [
+     0.5,
+     13.0,
+     -0.35
+    ],
+    [
+     0.4,
+     11.0,
+     -0.35
+    ],
+    [
+     0.3,
+     10.0,
+     -0.3
+    ]
+   ],
+   "radius": 0.16
+  },
+  {
+   "id": "superior-vena-cava",
+   "points": [
+    [
+     -0.3,
+     16.0,
+     0.0
+    ],
+    [
+     -0.4,
+     15.0,
+     0.1
+    ],
+    [
+     -0.35,
+     14.2,
+     0.2
+    ],
+    [
+     -0.1,
+     13.9,
+     0.35
+    ]
+   ],
+   "radius": 0.14
+  },
+  {
+   "id": "inferior-vena-cava",
+   "points": [
+    [
+     -0.2,
+     9.8,
+     -0.2
+    ],
+    [
+     -0.25,
+     11.0,
+     -0.15
+    ],
+    [
+     -0.3,
+     12.2,
+     0.0
+    ],
+    [
+     -0.1,
+     13.1,
+     0.3
+    ]
+   ],
+   "radius": 0.15
+  },
+  {
+   "id": "pulmonary-arteries",
+   "points": [
+    [
+     0.1,
+     14.7,
+     0.5
+    ],
+    [
+     0.9,
+     14.9,
+     0.2
+    ],
+    [
+     1.5,
+     14.5,
+     0.0
+    ]
+   ],
+   "radius": 0.09
+  },
+  {
+   "id": "pulmonary-veins",
+   "points": [
+    [
+     1.4,
+     14.0,
+     -0.1
+    ],
+    [
+     0.8,
+     14.0,
+     0.0
+    ],
+    [
+     0.3,
+     13.9,
+     0.2
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "coronary-arteries",
+   "points": [
+    [
+     0.2,
+     14.6,
+     0.7
+    ],
+    [
+     0.7,
+     14.2,
+     0.85
+    ],
+    [
+     1.0,
+     13.5,
+     0.8
+    ],
+    [
+     0.9,
+     12.8,
+     0.6
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "carotid-arteries",
+   "points": [
+    [
+     0.45,
+     15.4,
+     0.2
+    ],
+    [
+     0.6,
+     16.4,
+     0.3
+    ],
+    [
+     0.65,
+     17.4,
+     0.4
+    ],
+    [
+     0.7,
+     18.4,
+     0.45
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "jugular-veins",
+   "points": [
+    [
+     0.9,
+     17.8,
+     0.15
+    ],
+    [
+     0.85,
+     16.8,
+     0.15
+    ],
+    [
+     0.7,
+     15.9,
+     0.15
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "subclavian-arteries",
+   "points": [
+    [
+     0.5,
+     15.5,
+     0.1
+    ],
+    [
+     1.5,
+     15.9,
+     0.2
+    ],
+    [
+     2.3,
+     15.9,
+     0.15
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "brachial-artery",
+   "points": [
+    [
+     2.4,
+     15.8,
+     0.1
+    ],
+    [
+     2.6,
+     14.5,
+     0.15
+    ],
+    [
+     2.7,
+     13.0,
+     0.15
+    ]
+   ],
+   "radius": 0.06
+  },
+  {
+   "id": "radial-artery",
+   "points": [
+    [
+     2.75,
+     12.7,
+     0.2
+    ],
+    [
+     2.95,
+     11.2,
+     0.25
+    ],
+    [
+     3.0,
+     9.7,
+     0.25
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "ulnar-artery",
+   "points": [
+    [
+     2.7,
+     12.7,
+     0.0
+    ],
+    [
+     2.78,
+     11.2,
+     0.05
+    ],
+    [
+     2.82,
+     9.7,
+     0.0
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "cephalic-vein",
+   "points": [
+    [
+     3.05,
+     9.8,
+     0.3
+    ],
+    [
+     2.9,
+     11.5,
+     0.35
+    ],
+    [
+     2.8,
+     13.5,
+     0.35
+    ],
+    [
+     2.3,
+     15.7,
+     0.3
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "iliac-arteries",
+   "points": [
+    [
+     0.3,
+     10.0,
+     -0.3
+    ],
+    [
+     0.7,
+     9.4,
+     -0.1
+    ],
+    [
+     1.0,
+     9.0,
+     0.0
+    ]
+   ],
+   "radius": 0.1
+  },
+  {
+   "id": "iliac-veins",
+   "points": [
+    [
+     0.2,
+     10.0,
+     -0.25
+    ],
+    [
+     0.7,
+     9.4,
+     0.0
+    ],
+    [
+     1.05,
+     8.9,
+     0.1
+    ]
+   ],
+   "radius": 0.1
+  },
+  {
+   "id": "femoral-artery",
+   "points": [
+    [
+     1.0,
+     8.9,
+     0.15
+    ],
+    [
+     1.1,
+     7.5,
+     0.2
+    ],
+    [
+     1.15,
+     6.0,
+     0.1
+    ],
+    [
+     1.1,
+     5.2,
+     -0.2
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "femoral-vein",
+   "points": [
+    [
+     0.95,
+     8.9,
+     0.2
+    ],
+    [
+     1.05,
+     7.5,
+     0.25
+    ],
+    [
+     1.1,
+     6.0,
+     0.15
+    ],
+    [
+     1.05,
+     5.2,
+     -0.15
+    ]
+   ],
+   "radius": 0.09
+  },
+  {
+   "id": "tibial-arteries",
+   "points": [
+    [
+     1.1,
+     5.2,
+     -0.2
+    ],
+    [
+     1.15,
+     3.5,
+     0.0
+    ],
+    [
+     1.15,
+     1.5,
+     0.1
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "great-saphenous-vein",
+   "points": [
+    [
+     1.35,
+     1.5,
+     0.3
+    ],
+    [
+     1.4,
+     3.5,
+     0.35
+    ],
+    [
+     1.3,
+     5.5,
+     0.4
+    ],
+    [
+     1.0,
+     8.5,
+     0.5
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "renal-arteries",
+   "points": [
+    [
+     0.3,
+     11.7,
+     -0.3
+    ],
+    [
+     0.7,
+     11.7,
+     -0.4
+    ],
+    [
+     1.0,
+     11.6,
+     -0.5
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "renal-veins",
+   "points": [
+    [
+     1.0,
+     11.5,
+     -0.5
+    ],
+    [
+     0.5,
+     11.8,
+     -0.3
+    ],
+    [
+     0.12,
+     11.9,
+     -0.14
+    ]
+   ],
+   "radius": 0.08
+  },
+  {
+   "id": "hepatic-portal-vein",
+   "points": [
+    [
+     0.0,
+     11.0,
+     0.3
+    ],
+    [
+     -0.5,
+     11.8,
+     0.35
+    ],
+    [
+     -1.0,
+     12.4,
+     0.4
+    ]
+   ],
+   "radius": 0.09
+  },
+  {
+   "id": "superior-mesenteric-artery",
+   "points": [
+    [
+     0.35,
+     11.4,
+     -0.25
+    ],
+    [
+     0.3,
+     10.9,
+     0.1
+    ],
+    [
+     0.2,
+     10.5,
+     0.4
+    ]
+   ],
+   "radius": 0.06
+  },
+  {
+   "id": "vertebral-arteries",
+   "points": [
+    [
+     0.35,
+     16.0,
+     -0.2
+    ],
+    [
+     0.35,
+     17.4,
+     -0.25
+    ],
+    [
+     0.2,
+     18.0,
+     -0.1
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "optic-nerves",
+   "points": [
+    [
+     0.38,
+     18.6,
+     0.8
+    ],
+    [
+     0.3,
+     18.7,
+     0.3
+    ],
+    [
+     0.1,
+     18.6,
+     0.0
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "cranial-nerves",
+   "points": [
+    [
+     0.1,
+     17.9,
+     -0.1
+    ],
+    [
+     0.5,
+     18.2,
+     0.3
+    ],
+    [
+     0.9,
+     18.5,
+     0.5
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "vagus-nerve",
+   "points": [
+    [
+     0.2,
+     17.5,
+     -0.1
+    ],
+    [
+     0.55,
+     16.5,
+     0.15
+    ],
+    [
+     0.5,
+     15.0,
+     0.3
+    ],
+    [
+     0.3,
+     13.2,
+     0.2
+    ],
+    [
+     0.2,
+     11.5,
+     0.2
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "phrenic-nerve",
+   "points": [
+    [
+     0.8,
+     16.5,
+     0.0
+    ],
+    [
+     1.1,
+     15.0,
+     0.4
+    ],
+    [
+     0.9,
+     13.4,
+     0.4
+    ],
+    [
+     0.8,
+     12.7,
+     0.3
+    ]
+   ],
+   "radius": 0.025
+  },
+  {
+   "id": "brachial-plexus",
+   "points": [
+    [
+     0.35,
+     16.7,
+     -0.2
+    ],
+    [
+     1.2,
+     16.2,
+     0.0
+    ],
+    [
+     2.0,
+     15.8,
+     0.05
+    ],
+    [
+     2.4,
+     15.6,
+     0.05
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "median-nerve",
+   "points": [
+    [
+     2.45,
+     15.5,
+     0.1
+    ],
+    [
+     2.65,
+     13.5,
+     0.2
+    ],
+    [
+     2.8,
+     11.5,
+     0.25
+    ],
+    [
+     2.95,
+     9.4,
+     0.3
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "ulnar-nerve",
+   "points": [
+    [
+     2.4,
+     15.5,
+     -0.05
+    ],
+    [
+     2.8,
+     13.2,
+     -0.15
+    ],
+    [
+     2.75,
+     11.0,
+     -0.05
+    ],
+    [
+     2.85,
+     9.4,
+     -0.05
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "radial-nerve",
+   "points": [
+    [
+     2.35,
+     15.5,
+     -0.15
+    ],
+    [
+     2.95,
+     14.0,
+     -0.3
+    ],
+    [
+     3.0,
+     12.0,
+     0.15
+    ],
+    [
+     3.1,
+     9.6,
+     0.25
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "intercostal-nerves",
+   "points": [
+    [
+     0.3,
+     14.5,
+     -0.55
+    ],
+    [
+     1.5,
+     14.4,
+     -0.3
+    ],
+    [
+     1.8,
+     14.3,
+     0.3
+    ],
+    [
+     0.9,
+     14.2,
+     0.95
+    ]
+   ],
+   "radius": 0.025
+  },
+  {
+   "id": "lumbar-plexus",
+   "points": [
+    [
+     0.35,
+     11.5,
+     -0.5
+    ],
+    [
+     0.8,
+     10.6,
+     -0.2
+    ],
+    [
+     1.0,
+     9.7,
+     0.0
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "sciatic-nerve",
+   "points": [
+    [
+     0.5,
+     9.4,
+     -0.5
+    ],
+    [
+     0.95,
+     8.0,
+     -0.4
+    ],
+    [
+     1.1,
+     6.3,
+     -0.3
+    ],
+    [
+     1.1,
+     5.4,
+     -0.25
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "femoral-nerve",
+   "points": [
+    [
+     0.7,
+     10.0,
+     0.1
+    ],
+    [
+     0.95,
+     8.6,
+     0.45
+    ],
+    [
+     1.1,
+     7.0,
+     0.45
+    ],
+    [
+     1.2,
+     5.8,
+     0.4
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "tibial-nerve",
+   "points": [
+    [
+     1.1,
+     5.4,
+     -0.25
+    ],
+    [
+     1.15,
+     3.5,
+     -0.25
+    ],
+    [
+     1.15,
+     1.6,
+     -0.1
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "common-peroneal-nerve",
+   "points": [
+    [
+     1.1,
+     5.4,
+     -0.25
+    ],
+    [
+     1.45,
+     5.0,
+     0.0
+    ],
+    [
+     1.5,
+     3.5,
+     0.25
+    ],
+    [
+     1.3,
+     1.6,
+     0.35
+    ]
+   ],
+   "radius": 0.035
+  },
+  {
+   "id": "sympathetic-trunk",
+   "points": [
+    [
+     0.3,
+     16.0,
+     -0.3
+    ],
+    [
+     0.3,
+     13.0,
+     -0.35
+    ],
+    [
+     0.28,
+     10.5,
+     -0.25
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "spinal-cord",
+   "points": [
+    [
+     0,
+     17.9,
+     -0.35
+    ],
+    [
+     0,
+     15.0,
+     -0.5
+    ],
+    [
+     0,
+     12.0,
+     -0.55
+    ],
+    [
+     0,
+     10.3,
+     -0.45
+    ]
+   ],
+   "radius": 0.12
+  },
+  {
+   "id": "trachea",
+   "points": [
+    [
+     0,
+     16.7,
+     0.3
+    ],
+    [
+     0,
+     15.8,
+     0.25
+    ],
+    [
+     0,
+     15.0,
+     0.15
+    ],
+    [
+     0,
+     14.8,
+     0.1
+    ]
+   ],
+   "radius": 0.22
+  },
+  {
+   "id": "bronchi",
+   "points": [
+    [
+     0,
+     14.8,
+     0.1
+    ],
+    [
+     0.6,
+     14.4,
+     0.05
+    ],
+    [
+     1.1,
+     13.7,
+     0.0
+    ]
+   ],
+   "radius": 0.12
+  },
+  {
+   "id": "esophagus",
+   "points": [
+    [
+     0,
+     17.0,
+     0.0
+    ],
+    [
+     0,
+     15.5,
+     -0.05
+    ],
+    [
+     0.1,
+     14.0,
+     0.0
+    ],
+    [
+     0.4,
+     12.8,
+     0.2
+    ]
+   ],
+   "radius": 0.12
+  },
+  {
+   "id": "duodenum",
+   "points": [
+    [
+     0.0,
+     11.9,
+     0.35
+    ],
+    [
+     -0.5,
+     11.6,
+     0.35
+    ],
+    [
+     -0.6,
+     11.0,
+     0.3
+    ],
+    [
+     -0.1,
+     10.8,
+     0.25
+    ]
+   ],
+   "radius": 0.13
+  },
+  {
+   "id": "jejunum",
+   "points": [
+    [
+     0.0,
+     10.7,
+     0.7
+    ],
+    [
+     0.537,
+     10.683,
+     0.677
+    ],
+    [
+     0.906,
+     10.667,
+     0.612
+    ],
+    [
+     0.991,
+     10.65,
+     0.515
+    ],
+    [
+     0.766,
+     10.633,
+     0.4
+    ],
+    [
+     0.301,
+     10.617,
+     0.285
+    ],
+    [
+     -0.259,
+     10.6,
+     0.188
+    ],
+    [
+     -0.737,
+     10.583,
+     0.123
+    ],
+    [
+     -0.985,
+     10.567,
+     0.1
+    ],
+    [
+     -0.924,
+     10.55,
+     0.123
+    ],
+    [
+     -0.574,
+     10.533,
+     0.188
+    ],
+    [
+     -0.044,
+     10.517,
+     0.285
+    ],
+    [
+     0.5,
+     10.5,
+     0.4
+    ],
+    [
+     0.887,
+     10.483,
+     0.515
+    ],
+    [
+     0.996,
+     10.467,
+     0.612
+    ],
+    [
+     0.793,
+     10.45,
+     0.677
+    ],
+    [
+     0.342,
+     10.433,
+     0.7
+    ],
+    [
+     -0.216,
+     10.417,
+     0.677
+    ],
+    [
+     -0.707,
+     10.4,
+     0.612
+    ],
+    [
+     -0.976,
+     10.383,
+     0.515
+    ],
+    [
+     -0.94,
+     10.367,
+     0.4
+    ],
+    [
+     -0.609,
+     10.35,
+     0.285
+    ],
+    [
+     -0.087,
+     10.333,
+     0.188
+    ],
+    [
+     0.462,
+     10.317,
+     0.123
+    ],
+    [
+     0.866,
+     10.3,
+     0.1
+    ],
+    [
+     0.999,
+     10.283,
+     0.123
+    ],
+    [
+     0.819,
+     10.267,
+     0.188
+    ],
+    [
+     0.383,
+     10.25,
+     0.285
+    ],
+    [
+     -0.174,
+     10.233,
+     0.4
+    ],
+    [
+     -0.676,
+     10.217,
+     0.515
+    ],
+    [
+     -0.966,
+     10.2,
+     0.612
+    ],
+    [
+     -0.954,
+     10.183,
+     0.677
+    ],
+    [
+     -0.643,
+     10.167,
+     0.7
+    ],
+    [
+     -0.131,
+     10.15,
+     0.677
+    ],
+    [
+     0.423,
+     10.133,
+     0.612
+    ],
+    [
+     0.843,
+     10.117,
+     0.515
+    ],
+    [
+     1.0,
+     10.1,
+     0.4
+    ]
+   ],
+   "radius": 0.11
+  },
+  {
+   "id": "ileum",
+   "points": [
+    [
+     0.964,
+     10.1,
+     0.48
+    ],
+    [
+     0.956,
+     10.081,
+     0.364
+    ],
+    [
+     0.65,
+     10.061,
+     0.252
+    ],
+    [
+     0.139,
+     10.042,
+     0.164
+    ],
+    [
+     -0.414,
+     10.022,
+     0.111
+    ],
+    [
+     -0.839,
+     10.003,
+     0.102
+    ],
+    [
+     -1.0,
+     9.983,
+     0.139
+    ],
+    [
+     -0.848,
+     9.964,
+     0.215
+    ],
+    [
+     -0.431,
+     9.944,
+     0.32
+    ],
+    [
+     0.122,
+     9.925,
+     0.436
+    ],
+    [
+     0.636,
+     9.906,
+     0.548
+    ],
+    [
+     0.951,
+     9.886,
+     0.636
+    ],
+    [
+     0.968,
+     9.867,
+     0.689
+    ],
+    [
+     0.682,
+     9.847,
+     0.698
+    ],
+    [
+     0.183,
+     9.828,
+     0.661
+    ],
+    [
+     -0.374,
+     9.808,
+     0.585
+    ],
+    [
+     -0.814,
+     9.789,
+     0.48
+    ],
+    [
+     -0.999,
+     9.769,
+     0.364
+    ],
+    [
+     -0.87,
+     9.75,
+     0.252
+    ],
+    [
+     -0.47,
+     9.731,
+     0.164
+    ],
+    [
+     0.078,
+     9.711,
+     0.111
+    ],
+    [
+     0.602,
+     9.692,
+     0.102
+    ],
+    [
+     0.937,
+     9.672,
+     0.139
+    ],
+    [
+     0.978,
+     9.653,
+     0.215
+    ],
+    [
+     0.713,
+     9.633,
+     0.32
+    ],
+    [
+     0.225,
+     9.614,
+     0.436
+    ],
+    [
+     -0.334,
+     9.594,
+     0.548
+    ],
+    [
+     -0.788,
+     9.575,
+     0.636
+    ],
+    [
+     -0.995,
+     9.556,
+     0.689
+    ],
+    [
+     -0.891,
+     9.536,
+     0.698
+    ],
+    [
+     -0.508,
+     9.517,
+     0.661
+    ],
+    [
+     0.035,
+     9.497,
+     0.585
+    ],
+    [
+     0.566,
+     9.478,
+     0.48
+    ],
+    [
+     0.92,
+     9.458,
+     0.364
+    ],
+    [
+     0.986,
+     9.439,
+     0.252
+    ],
+    [
+     0.743,
+     9.419,
+     0.164
+    ],
+    [
+     0.267,
+     9.4,
+     0.111
+    ]
+   ],
+   "radius": 0.11
+  },
+  {
+   "id": "ascending-colon",
+   "points": [
+    [
+     -1.15,
+     9.8,
+     0.45
+    ],
+    [
+     -1.35,
+     11.0,
+     0.4
+    ],
+    [
+     -1.3,
+     12.0,
+     0.35
+    ]
+   ],
+   "radius": 0.22
+  },
+  {
+   "id": "transverse-colon",
+   "points": [
+    [
+     -1.3,
+     12.0,
+     0.45
+    ],
+    [
+     -0.5,
+     11.5,
+     0.8
+    ],
+    [
+     0.5,
+     11.6,
+     0.8
+    ],
+    [
+     1.3,
+     12.0,
+     0.45
+    ]
+   ],
+   "radius": 0.2
+  },
+  {
+   "id": "descending-colon",
+   "points": [
+    [
+     1.3,
+     12.0,
+     0.35
+    ],
+    [
+     1.4,
+     10.8,
+     0.3
+    ],
+    [
+     1.2,
+     9.6,
+     0.25
+    ]
+   ],
+   "radius": 0.2
+  },
+  {
+   "id": "sigmoid-colon",
+   "points": [
+    [
+     1.2,
+     9.6,
+     0.25
+    ],
+    [
+     0.9,
+     9.3,
+     0.4
+    ],
+    [
+     0.4,
+     9.5,
+     0.3
+    ],
+    [
+     0.2,
+     9.2,
+     0.1
+    ]
+   ],
+   "radius": 0.18
+  },
+  {
+   "id": "ureters",
+   "points": [
+    [
+     1.05,
+     10.9,
+     -0.5
+    ],
+    [
+     0.9,
+     10.0,
+     -0.35
+    ],
+    [
+     0.55,
+     9.2,
+     -0.1
+    ],
+    [
+     0.25,
+     8.95,
+     0.2
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "urethra",
+   "points": [
+    [
+     0,
+     8.7,
+     0.3
+    ],
+    [
+     0,
+     8.3,
+     0.45
+    ],
+    [
+     0,
+     7.9,
+     0.5
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "thoracic-duct",
+   "points": [
+    [
+     0,
+     10.8,
+     -0.3
+    ],
+    [
+     -0.1,
+     12.5,
+     -0.3
+    ],
+    [
+     -0.05,
+     14.5,
+     -0.25
+    ],
+    [
+     0.2,
+     15.9,
+     -0.1
+    ],
+    [
+     0.55,
+     16.4,
+     0.0
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "lymphatic-vessels",
+   "points": [
+    [
+     1.45,
+     2.0,
+     0.4
+    ],
+    [
+     1.5,
+     4.0,
+     0.45
+    ],
+    [
+     1.4,
+     6.0,
+     0.5
+    ],
+    [
+     1.2,
+     8.0,
+     0.55
+    ],
+    [
+     0.9,
+     9.0,
+     0.5
+    ]
+   ],
+   "radius": 0.025
+  }
+ ],
+ "joints": [
+  {
+   "id": "shoulder-joint",
+   "kind": "ball-and-socket",
+   "bones": [
+    "scapula",
+    "humerus"
+   ],
+   "pivot": [
+    2.45,
+    15.8,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -60,
+    180
+   ]
+  },
+  {
+   "id": "elbow-joint",
+   "kind": "hinge",
+   "bones": [
+    "humerus",
+    "ulna"
+   ],
+   "pivot": [
+    2.75,
+    12.6,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    0,
+    145
+   ]
+  },
+  {
+   "id": "wrist-joint",
+   "kind": "condyloid",
+   "bones": [
+    "radius",
+    "carpals"
+   ],
+   "pivot": [
+    2.9,
+    9.5,
+    0.15
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -70,
+    80
+   ]
+  },
+  {
+   "id": "hip-joint",
+   "kind": "ball-and-socket",
+   "bones": [
+    "pelvis",
+    "femur"
+   ],
+   "pivot": [
+    1.0,
+    10.0,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -30,
+    120
+   ]
+  },
+  {
+   "id": "knee-joint",
+   "kind": "hinge",
+   "bones": [
+    "femur",
+    "tibia"
+   ],
+   "pivot": [
+    1.1,
+    5.4,
+    0.1
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    0,
+    135
+   ]
+  },
+  {
+   "id": "ankle-joint",
+   "kind": "hinge",
+   "bones": [
+    "tibia",
+    "tarsals"
+   ],
+   "pivot": [
+    1.1,
+    1.2,
+    0.05
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -20,
+    50
+   ]
+  },
+  {
+   "id": "neck-joint",
+   "kind": "pivot",
+   "bones": [
+    "skull",
+    "cervical-vertebrae"
+   ],
+   "pivot": [
+    0,
+    17.3,
+    -0.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "rangeDeg": [
+    -80,
+    80
+   ]
+  },
+  {
+   "id": "spine-joint",
+   "kind": "gliding",
+   "bones": [
+    "thoracic-vertebrae",
+    "lumbar-vertebrae"
+   ],
+   "pivot": [
+    0,
+    11.0,
+    -0.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -30,
+    80
+   ]
+  },
+  {
+   "id": "jaw-joint",
+   "kind": "hinge",
+   "bones": [
+    "skull",
+    "mandible"
+   ],
+   "pivot": [
+    0.8,
+    18.3,
+    0.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    0,
+    35
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "id": "skull",
+   "name": "Skull",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "head bones",
+    "cranium"
+   ],
+   "summary": "The bony frame of the head. It protects the brain and shapes the face.",
+   "facts": [
+    "The adult skull has 22 bones, not counting the tiny ear bones.",
+    "Most skull bones are joined by fixed joints called sutures."
+   ],
+   "stats": {
+    "Location": "Head",
+    "Size": "About 20 cm from front to back"
+   },
+   "sizeCm": 21,
+   "gen": {
+    "shape": "skull",
+    "pos": [
+     0,
+     18.8,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "mandible",
+   "name": "Mandible",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "lower jaw",
+    "jaw bone",
+    "jawbone"
+   ],
+   "summary": "The lower jaw, the only skull bone that can move.",
+   "facts": [
+    "It holds the lower teeth.",
+    "It hinges on the skull at the temporomandibular joint."
+   ],
+   "stats": {
+    "Location": "Lower part of the face",
+    "Size": "About 12 cm wide"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     0.85,
+     18.2,
+     0.05
+    ],
+    "to": [
+     0,
+     17.6,
+     0.95
+    ],
+    "r": 0.13,
+    "mirror": true
+   }
+  },
+  {
+   "id": "hyoid",
+   "name": "Hyoid bone",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "hyoid"
+   ],
+   "summary": "A small U-shaped bone in the neck that supports the tongue.",
+   "facts": [
+    "It is the only bone that does not join directly to another bone.",
+    "Muscles of the tongue and throat attach to it."
+   ],
+   "stats": {
+    "Location": "Front of the neck, below the jaw",
+    "Size": "About 4 cm wide"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.55,
+     0.4
+    ],
+    "size": [
+     0.5,
+     0.12,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "zygomatic",
+   "name": "Cheekbone",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "zygomatic bone",
+    "zygomatic",
+    "cheek bone"
+   ],
+   "summary": "The bone that forms the prominence of the cheek and part of the eye socket.",
+   "facts": [
+    "There is one on each side of the face.",
+    "The chewing muscle called the masseter attaches to it."
+   ],
+   "stats": {
+    "Location": "Cheek",
+    "Size": "About 6 cm wide"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.75,
+     18.55,
+     0.8
+    ],
+    "size": [
+     0.45,
+     0.22,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "maxilla",
+   "name": "Maxilla",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "upper jaw",
+    "upper jaw bone"
+   ],
+   "summary": "The upper jaw bone, which holds the upper teeth.",
+   "facts": [
+    "The two maxillae join in the middle of the face.",
+    "It forms part of the nose, the eye sockets and the roof of the mouth."
+   ],
+   "stats": {
+    "Location": "Middle of the face",
+    "Size": "About 8 cm wide"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.2,
+     0.85
+    ],
+    "size": [
+     0.9,
+     0.45,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "ear-ossicles",
+   "name": "Ear bones",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "ossicles",
+    "ear ossicles",
+    "malleus",
+    "incus",
+    "stapes",
+    "middle ear bones"
+   ],
+   "summary": "Three tiny bones in each middle ear that carry sound to the inner ear.",
+   "facts": [
+    "They are the malleus, incus and stapes.",
+    "The stapes is the smallest bone in the body."
+   ],
+   "stats": {
+    "Location": "Middle ear, inside the skull",
+    "Size": "About 2 cm in total"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.9,
+     18.9,
+     0.05
+    ],
+    "size": [
+     0.25,
+     0.18,
+     0.18
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "atlas-axis",
+   "name": "Atlas and axis",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "atlas",
+    "axis",
+    "c1",
+    "c2"
+   ],
+   "summary": "The top two neck vertebrae. The atlas holds up the skull and the axis lets it turn.",
+   "facts": [
+    "The atlas is named after the Greek god who held up the sky.",
+    "Nodding happens at the atlas and turning at the axis."
+   ],
+   "stats": {
+    "Location": "Top of the neck",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.45,
+     -0.3
+    ],
+    "size": [
+     0.6,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "cervical-vertebrae",
+   "name": "Cervical vertebrae",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "neck bones",
+    "neck vertebrae",
+    "cervical spine"
+   ],
+   "summary": "The seven vertebrae of the neck, which support the head.",
+   "facts": [
+    "They are the smallest vertebrae of the spine.",
+    "They are numbered C1 to C7."
+   ],
+   "stats": {
+    "Location": "Neck",
+    "Size": "About 12 cm long in total"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "vertebrae",
+    "from": [
+     0,
+     17.1,
+     -0.35
+    ],
+    "to": [
+     0,
+     15.95,
+     -0.45
+    ],
+    "count": 7,
+    "size": [
+     0.55,
+     0.17,
+     0.48
+    ]
+   }
+  },
+  {
+   "id": "thoracic-vertebrae",
+   "name": "Thoracic vertebrae",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "upper back bones",
+    "thoracic spine",
+    "mid back bones"
+   ],
+   "summary": "The twelve vertebrae of the upper and middle back, each joined to a pair of ribs.",
+   "facts": [
+    "They are numbered T1 to T12.",
+    "Together with the ribs they form the rib cage."
+   ],
+   "stats": {
+    "Location": "Upper and middle back",
+    "Size": "About 28 cm long in total"
+   },
+   "sizeCm": 28,
+   "gen": {
+    "shape": "vertebrae",
+    "from": [
+     0,
+     15.8,
+     -0.5
+    ],
+    "to": [
+     0,
+     12.1,
+     -0.58
+    ],
+    "count": 12,
+    "size": [
+     0.75,
+     0.28,
+     0.62
+    ]
+   }
+  },
+  {
+   "id": "lumbar-vertebrae",
+   "name": "Lumbar vertebrae",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "lower back bones",
+    "lumbar spine"
+   ],
+   "summary": "Five large vertebrae in the lower back that carry most of the upper body's weight.",
+   "facts": [
+    "They are the largest vertebrae.",
+    "They let the body bend forward and backward."
+   ],
+   "stats": {
+    "Location": "Lower back",
+    "Size": "About 18 cm long in total"
+   },
+   "sizeCm": 18,
+   "gen": {
+    "shape": "vertebrae",
+    "from": [
+     0,
+     11.75,
+     -0.55
+    ],
+    "to": [
+     0,
+     10.2,
+     -0.45
+    ],
+    "count": 5,
+    "size": [
+     0.95,
+     0.34,
+     0.75
+    ]
+   }
+  },
+  {
+   "id": "sacrum",
+   "name": "Sacrum",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "sacral bone"
+   ],
+   "summary": "A triangular bone at the base of the spine, made of five fused vertebrae.",
+   "facts": [
+    "It joins the two hip bones to form the back of the pelvis.",
+    "Its five vertebrae finish fusing in early adulthood."
+   ],
+   "stats": {
+    "Location": "Base of the spine",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     9.6,
+     -0.45
+    ],
+    "size": [
+     1.3,
+     1.4,
+     0.7
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "coccyx",
+   "name": "Coccyx",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "tailbone",
+    "tail bone"
+   ],
+   "summary": "The tailbone, a few small fused vertebrae at the bottom of the spine.",
+   "facts": [
+    "It is made of three to five fused bones.",
+    "It is what is left of the tail that other mammals have."
+   ],
+   "stats": {
+    "Location": "Bottom of the spine",
+    "Size": "About 4 cm long"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     8.75,
+     -0.4
+    ],
+    "size": [
+     0.3,
+     0.6,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "intervertebral-discs",
+   "name": "Intervertebral discs",
+   "type": "Cartilage",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "spinal discs",
+    "discs",
+    "spine discs"
+   ],
+   "summary": "Tough pads between the vertebrae that act as cushions.",
+   "facts": [
+    "A disc has a firm outer ring and a soft jelly-like centre.",
+    "The discs make up about a quarter of the spine's length."
+   ],
+   "stats": {
+    "Location": "Between the vertebrae",
+    "Size": "About 1 cm thick each"
+   },
+   "sizeCm": 60,
+   "gen": {
+    "shape": "discs",
+    "from": [
+     0,
+     17.25,
+     -0.4
+    ],
+    "to": [
+     0,
+     10.4,
+     -0.45
+    ],
+    "count": 23,
+    "size": [
+     0.7,
+     0.1,
+     0.55
+    ]
+   }
+  },
+  {
+   "id": "sternum",
+   "name": "Sternum",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "breastbone",
+    "breast bone"
+   ],
+   "summary": "The breastbone, a flat bone in the middle of the chest.",
+   "facts": [
+    "Most ribs connect to it through cartilage.",
+    "It has three parts: the manubrium, the body and the xiphoid process."
+   ],
+   "stats": {
+    "Location": "Middle of the chest",
+    "Size": "About 17 cm long"
+   },
+   "sizeCm": 17,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     14.8,
+     0.95
+    ],
+    "size": [
+     0.55,
+     2.4,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "ribs",
+   "name": "Ribs",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "rib cage",
+    "ribcage",
+    "rib"
+   ],
+   "summary": "Twelve pairs of curved bones that form the rib cage and protect the heart and lungs.",
+   "facts": [
+    "The rib cage moves up and out when we breathe in.",
+    "Ribs 1 to 7 are the true ribs, joined to the breastbone.",
+    "The lowest two pairs are called floating ribs."
+   ],
+   "stats": {
+    "Location": "Chest",
+    "Size": "About 25 cm across"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ribs",
+    "pos": [
+     0,
+     14.1,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "costal-cartilage",
+   "name": "Costal cartilage",
+   "type": "Cartilage",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "rib cartilage"
+   ],
+   "summary": "Bars of flexible cartilage that join the ribs to the breastbone.",
+   "facts": [
+    "They let the rib cage expand when you breathe.",
+    "Cartilage is more flexible than bone."
+   ],
+   "stats": {
+    "Location": "Front of the chest",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "costal",
+    "pos": [
+     0.2,
+     14.5,
+     0.98
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "clavicle",
+   "name": "Clavicle",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "collarbone",
+    "collar bone"
+   ],
+   "summary": "The collarbone, a long thin bone linking the breastbone to the shoulder.",
+   "facts": [
+    "It holds the shoulder out to the side so the arm can swing freely.",
+    "It connects the breastbone to the shoulder blade."
+   ],
+   "stats": {
+    "Location": "Top of the chest, below the neck",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     0.35,
+     15.95,
+     0.7
+    ],
+    "to": [
+     2.2,
+     15.85,
+     0.2
+    ],
+    "r": 0.09,
+    "mirror": true
+   }
+  },
+  {
+   "id": "scapula",
+   "name": "Scapula",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "shoulder blade",
+    "shoulder bone"
+   ],
+   "summary": "The shoulder blade, a flat triangular bone on the upper back.",
+   "facts": [
+    "It forms the socket of the shoulder joint.",
+    "It glides over the back of the rib cage when the arm moves."
+   ],
+   "stats": {
+    "Location": "Upper back",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.5,
+     15.0,
+     -0.85
+    ],
+    "size": [
+     1.4,
+     1.7,
+     0.18
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "humerus",
+   "name": "Humerus",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "upper arm bone",
+    "upper arm"
+   ],
+   "summary": "The upper-arm bone, running from the shoulder to the elbow.",
+   "facts": [
+    "It is the longest bone of the arm.",
+    "Its rounded top fits into the shoulder socket."
+   ],
+   "stats": {
+    "Location": "Upper arm",
+    "Size": "About 31 cm long"
+   },
+   "sizeCm": 31,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     2.5,
+     15.7,
+     0
+    ],
+    "to": [
+     2.75,
+     12.7,
+     0
+    ],
+    "r": 0.2,
+    "mirror": true
+   }
+  },
+  {
+   "id": "radius",
+   "name": "Radius",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "forearm bone",
+    "radius bone"
+   ],
+   "summary": "The forearm bone on the thumb side.",
+   "facts": [
+    "It turns around the ulna so the palm can face up or down.",
+    "At the wrist it is the larger of the two forearm bones."
+   ],
+   "stats": {
+    "Location": "Forearm, thumb side",
+    "Size": "About 24 cm long"
+   },
+   "sizeCm": 24,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     2.85,
+     12.5,
+     0.12
+    ],
+    "to": [
+     3.0,
+     9.6,
+     0.2
+    ],
+    "r": 0.1,
+    "mirror": true
+   }
+  },
+  {
+   "id": "ulna",
+   "name": "Ulna",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "elbow bone"
+   ],
+   "summary": "The forearm bone on the little-finger side.",
+   "facts": [
+    "Its top end forms the point of the elbow.",
+    "It is the longer of the two forearm bones."
+   ],
+   "stats": {
+    "Location": "Forearm, little-finger side",
+    "Size": "About 26 cm long"
+   },
+   "sizeCm": 26,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     2.65,
+     12.5,
+     -0.08
+    ],
+    "to": [
+     2.75,
+     9.6,
+     -0.05
+    ],
+    "r": 0.1,
+    "mirror": true
+   }
+  },
+  {
+   "id": "carpals",
+   "name": "Carpals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "wrist bones",
+    "wrist bone"
+   ],
+   "summary": "Eight small bones that make up the wrist.",
+   "facts": [
+    "They are arranged in two rows of four.",
+    "They let the hand bend and twist."
+   ],
+   "stats": {
+    "Location": "Wrist",
+    "Size": "About 5 cm across"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.95,
+     9.3,
+     0.2
+    ],
+    "size": [
+     0.45,
+     0.3,
+     0.3
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "metacarpals",
+   "name": "Metacarpals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "palm bones",
+    "hand bones"
+   ],
+   "summary": "Five long bones in the palm of the hand.",
+   "facts": [
+    "Each one lines up with a finger or the thumb.",
+    "The knuckles are where they meet the finger bones."
+   ],
+   "stats": {
+    "Location": "Palm of the hand",
+    "Size": "About 7 cm long"
+   },
+   "sizeCm": 7,
+   "gen": {
+    "shape": "hand",
+    "pos": [
+     2.95,
+     9.2,
+     0.2
+    ],
+    "part": "metacarpals",
+    "mirror": true
+   }
+  },
+  {
+   "id": "finger-bones",
+   "name": "Finger bones",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "phalanges of the hand",
+    "fingers",
+    "finger",
+    "thumb"
+   ],
+   "summary": "The phalanges, the bones of the fingers and thumb.",
+   "facts": [
+    "Each finger has three phalanges and the thumb has two.",
+    "Each hand has 14 phalanges."
+   ],
+   "stats": {
+    "Location": "Fingers",
+    "Size": "About 9 cm long (the middle finger)"
+   },
+   "sizeCm": 9,
+   "gen": {
+    "shape": "hand",
+    "pos": [
+     2.95,
+     9.2,
+     0.2
+    ],
+    "part": "phalanges",
+    "mirror": true
+   }
+  },
+  {
+   "id": "pelvis",
+   "name": "Pelvis",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "hip bone",
+    "hip bones",
+    "pelvic bones"
+   ],
+   "summary": "The two hip bones and the sacrum, a bony ring that supports the spine and the organs below it.",
+   "facts": [
+    "Each hip bone forms from three bones that fuse in the teenage years.",
+    "The pelvis is wider in women, which helps with childbirth."
+   ],
+   "stats": {
+    "Location": "Between the spine and the legs",
+    "Size": "About 30 cm wide"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "pelvis",
+    "pos": [
+     0,
+     9.8,
+     0
+    ]
+   }
+  },
+  {
+   "id": "femur",
+   "name": "Femur",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "thigh bone",
+    "thighbone",
+    "thigh"
+   ],
+   "summary": "The thigh bone, the longest and strongest bone in the body.",
+   "facts": [
+    "It is about a quarter of a person's height.",
+    "Its rounded top fits into the hip socket."
+   ],
+   "stats": {
+    "Location": "Thigh",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     1.0,
+     10.1,
+     0
+    ],
+    "to": [
+     1.1,
+     5.3,
+     0.05
+    ],
+    "r": 0.3,
+    "mirror": true
+   }
+  },
+  {
+   "id": "patella",
+   "name": "Patella",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "kneecap",
+    "knee cap"
+   ],
+   "summary": "The kneecap, a small triangular bone in front of the knee.",
+   "facts": [
+    "It protects the knee joint.",
+    "It sits inside the tendon of the big thigh muscle."
+   ],
+   "stats": {
+    "Location": "Front of the knee",
+    "Size": "About 5 cm across"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     5.4,
+     0.38
+    ],
+    "size": [
+     0.5,
+     0.55,
+     0.2
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibia",
+   "name": "Tibia",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "shin bone",
+    "shinbone",
+    "shin"
+   ],
+   "summary": "The shin bone, the larger of the two lower-leg bones.",
+   "facts": [
+    "It carries most of the body's weight below the knee.",
+    "It is the second longest bone in the body."
+   ],
+   "stats": {
+    "Location": "Lower leg, front",
+    "Size": "About 36 cm long"
+   },
+   "sizeCm": 36,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     1.1,
+     5.3,
+     0.05
+    ],
+    "to": [
+     1.15,
+     1.4,
+     0
+    ],
+    "r": 0.17,
+    "mirror": true
+   }
+  },
+  {
+   "id": "fibula",
+   "name": "Fibula",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "calf bone"
+   ],
+   "summary": "A thin bone alongside the tibia on the outer side of the lower leg.",
+   "facts": [
+    "It carries little weight.",
+    "Its lower end forms the bump on the outside of the ankle."
+   ],
+   "stats": {
+    "Location": "Lower leg, outer side",
+    "Size": "About 35 cm long"
+   },
+   "sizeCm": 35,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     1.4,
+     5.1,
+     -0.08
+    ],
+    "to": [
+     1.35,
+     1.3,
+     -0.08
+    ],
+    "r": 0.1,
+    "mirror": true
+   }
+  },
+  {
+   "id": "tarsals",
+   "name": "Tarsals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "ankle bones",
+    "talus"
+   ],
+   "summary": "Seven bones in the ankle and back of the foot, including the heel bone.",
+   "facts": [
+    "The talus sits under the shin bone and passes weight into the foot.",
+    "They help the foot take weight and push off."
+   ],
+   "stats": {
+    "Location": "Ankle and back of the foot",
+    "Size": "About 12 cm long in total"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.15,
+     1.0,
+     0.0
+    ],
+    "size": [
+     0.8,
+     0.5,
+     0.9
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "calcaneus",
+   "name": "Calcaneus",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "heel bone",
+    "heel"
+   ],
+   "summary": "The heel bone, the largest bone of the foot.",
+   "facts": [
+    "It is the largest of the tarsal bones.",
+    "The Achilles tendon attaches to it."
+   ],
+   "stats": {
+    "Location": "Back of the foot",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.15,
+     0.5,
+     -0.35
+    ],
+    "size": [
+     0.6,
+     0.55,
+     0.8
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "metatarsals",
+   "name": "Metatarsals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "foot bones",
+    "mid foot bones"
+   ],
+   "summary": "Five long bones in the middle of the foot.",
+   "facts": [
+    "They form the ball of the foot.",
+    "The first one, behind the big toe, is the thickest."
+   ],
+   "stats": {
+    "Location": "Middle of the foot",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "foot",
+    "pos": [
+     1.1,
+     0.45,
+     0.35
+    ],
+    "part": "metatarsals",
+    "mirror": true
+   }
+  },
+  {
+   "id": "toe-bones",
+   "name": "Toe bones",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "phalanges of the foot",
+    "toes",
+    "toe"
+   ],
+   "summary": "The phalanges of the toes.",
+   "facts": [
+    "Each toe has three phalanges, except the big toe which has two.",
+    "Each foot has 14 phalanges."
+   ],
+   "stats": {
+    "Location": "Toes",
+    "Size": "About 6 cm long (the big toe)"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "foot",
+    "pos": [
+     1.1,
+     0.45,
+     0.35
+    ],
+    "part": "phalanges",
+    "mirror": true
+   }
+  },
+  {
+   "id": "shoulder-joint",
+   "name": "Shoulder joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "shoulder"
+   ],
+   "summary": "A ball-and-socket joint where the humerus meets the shoulder blade.",
+   "facts": [
+    "It is the most mobile joint in the body.",
+    "The arm can swing in almost any direction."
+   ],
+   "stats": {
+    "Location": "Top of the arm",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.45,
+     15.8,
+     0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "elbow-joint",
+   "name": "Elbow joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "elbow"
+   ],
+   "summary": "A hinge joint where the humerus meets the forearm bones.",
+   "facts": [
+    "It mainly bends and straightens the arm.",
+    "A pivot between the radius and ulna also turns the forearm."
+   ],
+   "stats": {
+    "Location": "Middle of the arm",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.75,
+     12.6,
+     0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "wrist-joint",
+   "name": "Wrist joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "wrist"
+   ],
+   "summary": "A joint between the forearm bones and the carpal bones.",
+   "facts": [
+    "It lets the hand bend, straighten and tilt side to side.",
+    "It is a condyloid joint, which moves in two directions."
+   ],
+   "stats": {
+    "Location": "Between forearm and hand",
+    "Size": "About 5 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.9,
+     9.5,
+     0.15
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "hip-joint",
+   "name": "Hip joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "hip"
+   ],
+   "summary": "A ball-and-socket joint where the femur meets the pelvis.",
+   "facts": [
+    "The socket is deep, which makes the hip stable.",
+    "It carries the weight of the upper body when you walk."
+   ],
+   "stats": {
+    "Location": "Where the thigh meets the pelvis",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.0,
+     10.0,
+     0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "knee-joint",
+   "name": "Knee joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "knee"
+   ],
+   "summary": "A hinge joint between the femur and tibia, protected by the kneecap.",
+   "facts": [
+    "It is the largest joint in the body.",
+    "It mainly bends and straightens the leg."
+   ],
+   "stats": {
+    "Location": "Middle of the leg",
+    "Size": "About 8 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     5.4,
+     0.1
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "ankle-joint",
+   "name": "Ankle joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "ankle"
+   ],
+   "summary": "A hinge joint where the tibia and fibula meet the talus.",
+   "facts": [
+    "It lets the foot point down and pull up.",
+    "It takes several times the body's weight when you run."
+   ],
+   "stats": {
+    "Location": "Between leg and foot",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     1.2,
+     0.05
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "neck-joint",
+   "name": "Neck joints",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "neck"
+   ],
+   "summary": "The joints between the skull and the top neck vertebrae, which nod and turn the head.",
+   "facts": [
+    "The joint between the skull and the atlas lets you nod yes.",
+    "The joint between the atlas and axis lets you shake your head no."
+   ],
+   "stats": {
+    "Location": "Top of the neck",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.3,
+     -0.2
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ]
+   }
+  },
+  {
+   "id": "spine-joint",
+   "name": "Spine joints",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "spine",
+    "backbone",
+    "back joints"
+   ],
+   "summary": "Small gliding joints between the vertebrae that let the back bend and twist.",
+   "facts": [
+    "The spine has 24 movable vertebrae.",
+    "Each vertebra joins the next at several points."
+   ],
+   "stats": {
+    "Location": "Along the back",
+    "Size": "About 60 cm long in total"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     11.0,
+     -0.5
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ]
+   }
+  },
+  {
+   "id": "jaw-joint",
+   "name": "Jaw joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "temporomandibular joint",
+    "tmj"
+   ],
+   "summary": "A hinge joint on each side of the head where the lower jaw meets the skull.",
+   "facts": [
+    "It lets the mouth open, close and slide side to side.",
+    "It is also called the temporomandibular joint."
+   ],
+   "stats": {
+    "Location": "In front of each ear",
+    "Size": "About 2 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.8,
+     18.3,
+     0.0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "deltoid",
+   "name": "Deltoid",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "shoulder muscle"
+   ],
+   "summary": "The rounded muscle that caps the shoulder.",
+   "facts": [
+    "It lifts the arm out to the side, forward and back.",
+    "It has three parts: front, middle and back."
+   ],
+   "stats": {
+    "Location": "Shoulder",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.55,
+     15.8,
+     0.0
+    ],
+    "size": [
+     1.0,
+     1.3,
+     1.1
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "pectoralis-major",
+   "name": "Pectoralis major",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "chest muscle",
+    "pecs",
+    "pectorals"
+   ],
+   "summary": "A large fan-shaped muscle across the upper chest.",
+   "facts": [
+    "It pulls the arm across the body and turns it inward.",
+    "It attaches to the breastbone, collarbone and upper arm."
+   ],
+   "stats": {
+    "Location": "Upper chest",
+    "Size": "About 25 cm wide"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.0,
+     14.9,
+     0.95
+    ],
+    "size": [
+     2.0,
+     1.6,
+     0.45
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "biceps",
+   "name": "Biceps",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "biceps brachii",
+    "front of the upper arm"
+   ],
+   "summary": "The muscle on the front of the upper arm.",
+   "facts": [
+    "It bends the elbow and turns the forearm palm-up.",
+    "Its name means two heads."
+   ],
+   "stats": {
+    "Location": "Front of the upper arm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     2.65,
+     15.0,
+     0.35
+    ],
+    "to": [
+     2.8,
+     12.9,
+     0.3
+    ],
+    "r": 0.34,
+    "mirror": true
+   }
+  },
+  {
+   "id": "triceps",
+   "name": "Triceps",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "triceps brachii",
+    "back of the upper arm"
+   ],
+   "summary": "The muscle on the back of the upper arm.",
+   "facts": [
+    "It straightens the elbow.",
+    "Its name means three heads."
+   ],
+   "stats": {
+    "Location": "Back of the upper arm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     2.65,
+     15.0,
+     -0.35
+    ],
+    "to": [
+     2.75,
+     12.8,
+     -0.3
+    ],
+    "r": 0.33,
+    "mirror": true
+   }
+  },
+  {
+   "id": "brachialis",
+   "name": "Brachialis",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [],
+   "summary": "A muscle under the biceps that bends the elbow.",
+   "facts": [
+    "It is the main muscle that bends the elbow.",
+    "It lies deep under the biceps."
+   ],
+   "stats": {
+    "Location": "Front of the upper arm, deep",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     2.6,
+     14.0,
+     0.2
+    ],
+    "to": [
+     2.78,
+     12.8,
+     0.25
+    ],
+    "r": 0.22,
+    "mirror": true
+   }
+  },
+  {
+   "id": "brachioradialis",
+   "name": "Brachioradialis",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [],
+   "summary": "A forearm muscle that helps bend the elbow.",
+   "facts": [
+    "It runs along the thumb side of the forearm.",
+    "It shows most when you bend the elbow with the thumb up."
+   ],
+   "stats": {
+    "Location": "Thumb side of the forearm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     2.75,
+     12.8,
+     0.25
+    ],
+    "to": [
+     2.95,
+     10.5,
+     0.3
+    ],
+    "r": 0.15,
+    "mirror": true
+   }
+  },
+  {
+   "id": "forearm-flexors",
+   "name": "Forearm flexors",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "wrist flexors",
+    "flexor muscles"
+   ],
+   "summary": "The muscles on the palm side of the forearm that bend the wrist and fingers.",
+   "facts": [
+    "They pull the fingers into a grip.",
+    "Their tendons pass through the wrist into the hand."
+   ],
+   "stats": {
+    "Location": "Palm side of the forearm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     2.7,
+     12.5,
+     0.2
+    ],
+    "to": [
+     2.88,
+     9.9,
+     0.2
+    ],
+    "r": 0.26,
+    "mirror": true
+   }
+  },
+  {
+   "id": "forearm-extensors",
+   "name": "Forearm extensors",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "wrist extensors",
+    "extensor muscles"
+   ],
+   "summary": "The muscles on the back of the forearm that straighten the wrist and fingers.",
+   "facts": [
+    "They work against the flexors to open the hand.",
+    "They start near the outer side of the elbow."
+   ],
+   "stats": {
+    "Location": "Back of the forearm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     2.8,
+     12.4,
+     -0.2
+    ],
+    "to": [
+     2.9,
+     9.9,
+     -0.15
+    ],
+    "r": 0.24,
+    "mirror": true
+   }
+  },
+  {
+   "id": "trapezius",
+   "name": "Trapezius",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "traps",
+    "upper back muscle"
+   ],
+   "summary": "A large diamond-shaped muscle across the upper back and neck.",
+   "facts": [
+    "It moves and steadies the shoulder blades.",
+    "It lets you shrug your shoulders."
+   ],
+   "stats": {
+    "Location": "Upper back and neck",
+    "Size": "About 40 cm tall"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.9,
+     15.6,
+     -0.85
+    ],
+    "size": [
+     2.4,
+     2.8,
+     0.4
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "latissimus-dorsi",
+   "name": "Latissimus dorsi",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "lats",
+    "lat muscle"
+   ],
+   "summary": "A broad muscle that covers much of the lower back.",
+   "facts": [
+    "It pulls the arm down and back.",
+    "It is the widest muscle of the back."
+   ],
+   "stats": {
+    "Location": "Lower and middle back",
+    "Size": "About 30 cm long"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.3,
+     13.4,
+     -0.85
+    ],
+    "size": [
+     2.2,
+     3.0,
+     0.4
+    ],
+    "rot": [
+     0,
+     0,
+     15
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "rhomboids",
+   "name": "Rhomboids",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "rhomboid muscles"
+   ],
+   "summary": "Two muscles between the shoulder blades and the spine.",
+   "facts": [
+    "They pull the shoulder blades together.",
+    "They sit under the trapezius."
+   ],
+   "stats": {
+    "Location": "Between the shoulder blades",
+    "Size": "About 14 cm long"
+   },
+   "sizeCm": 14,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.6,
+     14.8,
+     -0.7
+    ],
+    "size": [
+     0.9,
+     1.6,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "rectus-abdominis",
+   "name": "Rectus abdominis",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "abs",
+    "six pack",
+    "abdominal muscles",
+    "stomach muscles"
+   ],
+   "summary": "The muscle down the front of the abdomen, often called the six-pack.",
+   "facts": [
+    "It bends the trunk forward.",
+    "Bands of tissue divide it into sections."
+   ],
+   "stats": {
+    "Location": "Front of the abdomen",
+    "Size": "About 30 cm long"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.35,
+     12.9,
+     1.0
+    ],
+    "to": [
+     0.4,
+     9.9,
+     0.95
+    ],
+    "r": 0.3,
+    "mirror": true
+   }
+  },
+  {
+   "id": "external-obliques",
+   "name": "External obliques",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "obliques",
+    "side abdominal muscles"
+   ],
+   "summary": "Muscles on the sides of the abdomen.",
+   "facts": [
+    "They twist and bend the trunk.",
+    "They also help push air out when you breathe out hard."
+   ],
+   "stats": {
+    "Location": "Sides of the abdomen",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.55,
+     11.8,
+     0.55
+    ],
+    "size": [
+     1.2,
+     2.4,
+     0.6
+    ],
+    "rot": [
+     0,
+     0,
+     -10
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "intercostals",
+   "name": "Intercostal muscles",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "rib muscles",
+    "intercostal muscles"
+   ],
+   "summary": "Thin muscles between the ribs.",
+   "facts": [
+    "They move the ribs when you breathe.",
+    "There are three layers on each side."
+   ],
+   "stats": {
+    "Location": "Between the ribs",
+    "Size": "About 25 cm tall"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.75,
+     14.0,
+     0.1
+    ],
+    "size": [
+     0.25,
+     3.0,
+     1.7
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "serratus-anterior",
+   "name": "Serratus anterior",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "serratus"
+   ],
+   "summary": "A muscle along the side of the chest that holds the shoulder blade against the ribs.",
+   "facts": [
+    "It helps push the arm forward, as in a punch.",
+    "Its finger-like points look like the teeth of a saw."
+   ],
+   "stats": {
+    "Location": "Side of the chest",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.85,
+     14.0,
+     0.1
+    ],
+    "size": [
+     0.5,
+     2.0,
+     1.1
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "rotator-cuff",
+   "name": "Rotator cuff",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "rotator cuff muscles"
+   ],
+   "summary": "Four small muscles that hold the arm in the shoulder socket.",
+   "facts": [
+    "Their tendons form a cuff around the top of the humerus.",
+    "They help turn the arm in and out."
+   ],
+   "stats": {
+    "Location": "Around the shoulder joint",
+    "Size": "About 10 cm across"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.9,
+     15.2,
+     -0.6
+    ],
+    "size": [
+     1.0,
+     0.9,
+     0.5
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "erector-spinae",
+   "name": "Erector spinae",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "back muscles",
+    "spinal muscles"
+   ],
+   "summary": "Long muscles along each side of the spine.",
+   "facts": [
+    "They keep the back straight and upright.",
+    "They also help bend the spine backward."
+   ],
+   "stats": {
+    "Location": "Either side of the spine",
+    "Size": "About 35 cm long"
+   },
+   "sizeCm": 35,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.45,
+     14.5,
+     -0.85
+    ],
+    "to": [
+     0.45,
+     10.5,
+     -0.75
+    ],
+    "r": 0.28,
+    "mirror": true
+   }
+  },
+  {
+   "id": "gluteus-maximus",
+   "name": "Gluteus maximus",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "glutes",
+    "buttock muscle",
+    "buttocks"
+   ],
+   "summary": "The large muscle of the buttock.",
+   "facts": [
+    "It is the largest muscle in the body.",
+    "It straightens the hip when you climb or stand up."
+   ],
+   "stats": {
+    "Location": "Buttock",
+    "Size": "About 18 cm wide"
+   },
+   "sizeCm": 18,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.85,
+     9.4,
+     -0.7
+    ],
+    "size": [
+     1.6,
+     1.6,
+     0.9
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "gluteus-medius",
+   "name": "Gluteus medius",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [],
+   "summary": "A muscle on the side of the hip.",
+   "facts": [
+    "It lifts the leg out to the side.",
+    "It keeps the pelvis level when you walk on one leg."
+   ],
+   "stats": {
+    "Location": "Side of the hip",
+    "Size": "About 12 cm across"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.5,
+     10.4,
+     -0.5
+    ],
+    "size": [
+     1.0,
+     1.0,
+     0.5
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "iliopsoas",
+   "name": "Iliopsoas",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "hip flexor",
+    "hip flexors",
+    "psoas"
+   ],
+   "summary": "A deep muscle that runs from the lower back to the thigh.",
+   "facts": [
+    "It is the main muscle that lifts the thigh.",
+    "It lies deep inside the abdomen."
+   ],
+   "stats": {
+    "Location": "Deep in the lower abdomen and hip",
+    "Size": "About 16 cm long"
+   },
+   "sizeCm": 16,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.6,
+     10.8,
+     0.1
+    ],
+    "to": [
+     1.0,
+     9.0,
+     0.3
+    ],
+    "r": 0.22,
+    "mirror": true
+   }
+  },
+  {
+   "id": "quadriceps",
+   "name": "Quadriceps",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "quads",
+    "front thigh muscle",
+    "thigh muscle"
+   ],
+   "summary": "The four muscles on the front of the thigh.",
+   "facts": [
+    "They straighten the knee.",
+    "They are among the strongest muscles in the body."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     1.15,
+     10.0,
+     0.5
+    ],
+    "to": [
+     1.15,
+     5.6,
+     0.55
+    ],
+    "r": 0.55,
+    "mirror": true
+   }
+  },
+  {
+   "id": "hamstrings",
+   "name": "Hamstrings",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "back of the thigh",
+    "hamstring"
+   ],
+   "summary": "The three muscles on the back of the thigh.",
+   "facts": [
+    "They bend the knee.",
+    "They also help straighten the hip."
+   ],
+   "stats": {
+    "Location": "Back of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     1.05,
+     9.6,
+     -0.5
+    ],
+    "to": [
+     1.15,
+     5.6,
+     -0.45
+    ],
+    "r": 0.5,
+    "mirror": true
+   }
+  },
+  {
+   "id": "adductors",
+   "name": "Adductors",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "inner thigh muscles",
+    "adductor muscles",
+    "groin muscles"
+   ],
+   "summary": "A group of muscles on the inner thigh.",
+   "facts": [
+    "They pull the legs together.",
+    "They steady the pelvis when you walk."
+   ],
+   "stats": {
+    "Location": "Inner thigh",
+    "Size": "About 30 cm long"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.55,
+     9.6,
+     0.1
+    ],
+    "to": [
+     0.85,
+     6.4,
+     0.1
+    ],
+    "r": 0.38,
+    "mirror": true
+   }
+  },
+  {
+   "id": "sartorius",
+   "name": "Sartorius",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [],
+   "summary": "A long thin muscle that crosses the thigh diagonally.",
+   "facts": [
+    "It is the longest muscle in the body.",
+    "It helps you sit cross-legged."
+   ],
+   "stats": {
+    "Location": "Front of the thigh, running diagonally",
+    "Size": "About 50 cm long"
+   },
+   "sizeCm": 50,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     1.5,
+     10.2,
+     0.7
+    ],
+    "to": [
+     0.9,
+     5.6,
+     0.35
+    ],
+    "r": 0.13,
+    "mirror": true
+   }
+  },
+  {
+   "id": "gastrocnemius",
+   "name": "Gastrocnemius",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "calf muscle",
+    "calf"
+   ],
+   "summary": "The large muscle that forms the bulge of the calf.",
+   "facts": [
+    "It points the foot down, as when you stand on tiptoe.",
+    "It joins the heel bone through the Achilles tendon."
+   ],
+   "stats": {
+    "Location": "Back of the lower leg",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     1.1,
+     5.4,
+     -0.5
+    ],
+    "to": [
+     1.15,
+     2.8,
+     -0.4
+    ],
+    "r": 0.4,
+    "mirror": true
+   }
+  },
+  {
+   "id": "soleus",
+   "name": "Soleus",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [],
+   "summary": "A flat muscle under the gastrocnemius in the calf.",
+   "facts": [
+    "It helps keep you standing upright.",
+    "It works whenever you stand or walk."
+   ],
+   "stats": {
+    "Location": "Back of the lower leg, deep",
+    "Size": "About 30 cm long"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     1.1,
+     4.6,
+     -0.35
+    ],
+    "to": [
+     1.15,
+     2.2,
+     -0.3
+    ],
+    "r": 0.3,
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibialis-anterior",
+   "name": "Tibialis anterior",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "shin muscle"
+   ],
+   "summary": "A muscle on the front of the shin.",
+   "facts": [
+    "It lifts the front of the foot.",
+    "It lets the foot clear the ground when you step."
+   ],
+   "stats": {
+    "Location": "Front of the lower leg",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     1.2,
+     5.0,
+     0.45
+    ],
+    "to": [
+     1.15,
+     1.8,
+     0.4
+    ],
+    "r": 0.2,
+    "mirror": true
+   }
+  },
+  {
+   "id": "sternocleidomastoid",
+   "name": "Sternocleidomastoid",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "neck muscle",
+    "neck muscles"
+   ],
+   "summary": "A muscle on each side of the neck that turns and tilts the head.",
+   "facts": [
+    "It runs from behind the ear to the breastbone and collarbone.",
+    "It is easy to see when you turn your head hard."
+   ],
+   "stats": {
+    "Location": "Side of the neck",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.65,
+     18.0,
+     -0.1
+    ],
+    "to": [
+     0.25,
+     16.0,
+     0.7
+    ],
+    "r": 0.16,
+    "mirror": true
+   }
+  },
+  {
+   "id": "masseter",
+   "name": "Masseter",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "chewing muscle",
+    "jaw muscle"
+   ],
+   "summary": "The main chewing muscle, in the cheek.",
+   "facts": [
+    "It closes the jaw.",
+    "It is one of the strongest muscles for its size."
+   ],
+   "stats": {
+    "Location": "Cheek, over the jaw",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.85,
+     18.3,
+     0.6
+    ],
+    "size": [
+     0.35,
+     0.8,
+     0.5
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "temporalis",
+   "name": "Temporalis",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [],
+   "summary": "A fan-shaped chewing muscle on the side of the head.",
+   "facts": [
+    "It helps close the jaw.",
+    "You can feel it move at your temple when you chew."
+   ],
+   "stats": {
+    "Location": "Side of the head",
+    "Size": "About 8 cm across"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.85,
+     19.1,
+     0.4
+    ],
+    "size": [
+     0.3,
+     0.9,
+     0.9
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "diaphragm",
+   "name": "Diaphragm",
+   "type": "Muscle",
+   "systems": [
+    "muscular",
+    "respiratory"
+   ],
+   "aliases": [
+    "breathing muscle"
+   ],
+   "summary": "A dome-shaped muscle under the lungs. It is the main muscle of breathing.",
+   "facts": [
+    "It flattens when you breathe in and relaxes when you breathe out.",
+    "It separates the chest from the abdomen."
+   ],
+   "stats": {
+    "Location": "Between the chest and the abdomen",
+    "Size": "About 30 cm across"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     12.5,
+     0.0
+    ],
+    "size": [
+     3.3,
+     0.9,
+     2.0
+    ]
+   }
+  },
+  {
+   "id": "pelvic-floor",
+   "name": "Pelvic floor",
+   "type": "Muscle",
+   "systems": [
+    "muscular"
+   ],
+   "aliases": [
+    "pelvic floor muscles"
+   ],
+   "summary": "A sling of muscles that supports the organs in the pelvis.",
+   "facts": [
+    "It helps control the bladder and bowel.",
+    "It stretches from the pubic bone to the tailbone."
+   ],
+   "stats": {
+    "Location": "Base of the pelvis",
+    "Size": "About 12 cm across"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     8.9,
+     0.0
+    ],
+    "size": [
+     1.5,
+     0.4,
+     1.2
+    ]
+   }
+  },
+  {
+   "id": "heart",
+   "name": "Heart",
+   "type": "Organ",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "cardiac",
+    "ticker"
+   ],
+   "summary": "The muscular pump that pushes blood around the body.",
+   "facts": [
+    "It beats about 100,000 times a day.",
+    "It has four chambers: two atria and two ventricles.",
+    "It is about the size of a fist."
+   ],
+   "stats": {
+    "Location": "Middle of the chest, tilted to the left",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "heart",
+    "pos": [
+     0.3,
+     13.6,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "aorta",
+   "name": "Aorta",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "main artery",
+    "aortic arch"
+   ],
+   "summary": "The largest artery. It carries oxygen-rich blood from the heart to the body.",
+   "facts": [
+    "It is about 2.5 cm wide near the heart.",
+    "It arches over the heart and runs down the front of the spine."
+   ],
+   "stats": {
+    "Location": "From the heart down the chest and abdomen",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "tube",
+    "path": "aorta"
+   }
+  },
+  {
+   "id": "superior-vena-cava",
+   "name": "Superior vena cava",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "svc"
+   ],
+   "summary": "A large vein that carries blood from the head, neck and arms back to the heart.",
+   "facts": [
+    "It empties into the right atrium.",
+    "It is about 7 cm long."
+   ],
+   "stats": {
+    "Location": "Upper chest",
+    "Size": "About 7 cm long"
+   },
+   "sizeCm": 7,
+   "gen": {
+    "shape": "tube",
+    "path": "superior-vena-cava",
+    "tint": "#3d6fd8"
+   }
+  },
+  {
+   "id": "inferior-vena-cava",
+   "name": "Inferior vena cava",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "ivc"
+   ],
+   "summary": "The largest vein, carrying blood from the lower body back to the heart.",
+   "facts": [
+    "It runs up alongside the spine.",
+    "It also empties into the right atrium."
+   ],
+   "stats": {
+    "Location": "Along the spine, abdomen to chest",
+    "Size": "About 22 cm long"
+   },
+   "sizeCm": 22,
+   "gen": {
+    "shape": "tube",
+    "path": "inferior-vena-cava",
+    "tint": "#3d6fd8"
+   }
+  },
+  {
+   "id": "pulmonary-arteries",
+   "name": "Pulmonary arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "lung arteries"
+   ],
+   "summary": "Arteries that carry blood from the heart to the lungs.",
+   "facts": [
+    "They are the only arteries that carry oxygen-poor blood.",
+    "In the lungs the blood picks up oxygen."
+   ],
+   "stats": {
+    "Location": "Chest, between the heart and lungs",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "tube",
+    "path": "pulmonary-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "pulmonary-veins",
+   "name": "Pulmonary veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "lung veins"
+   ],
+   "summary": "Veins that carry oxygen-rich blood from the lungs to the heart.",
+   "facts": [
+    "They are the only veins that carry oxygen-rich blood.",
+    "There are usually four of them."
+   ],
+   "stats": {
+    "Location": "Chest, between the lungs and heart",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "tube",
+    "path": "pulmonary-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "coronary-arteries",
+   "name": "Coronary arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "heart arteries"
+   ],
+   "summary": "Arteries that wrap over the heart and feed the heart muscle.",
+   "facts": [
+    "They branch off the aorta just above the heart.",
+    "The heart muscle needs its own blood supply."
+   ],
+   "stats": {
+    "Location": "Surface of the heart",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "tube",
+    "path": "coronary-arteries"
+   }
+  },
+  {
+   "id": "carotid-arteries",
+   "name": "Carotid arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "carotid",
+    "neck arteries"
+   ],
+   "summary": "Arteries on each side of the neck that carry blood to the head.",
+   "facts": [
+    "You can feel your pulse on them below the jaw.",
+    "They supply the brain and the face."
+   ],
+   "stats": {
+    "Location": "Front and sides of the neck",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "carotid-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "jugular-veins",
+   "name": "Jugular veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "jugular"
+   ],
+   "summary": "Veins on each side of the neck that return blood from the head.",
+   "facts": [
+    "The internal jugular is the largest vein of the neck.",
+    "They run down beside the carotid arteries."
+   ],
+   "stats": {
+    "Location": "Sides of the neck",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "jugular-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "subclavian-arteries",
+   "name": "Subclavian arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "subclavian"
+   ],
+   "summary": "Arteries that carry blood from the aorta to the arms.",
+   "facts": [
+    "They pass under the collarbones.",
+    "They continue as the arteries of the arms."
+   ],
+   "stats": {
+    "Location": "Under the collarbone",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "tube",
+    "path": "subclavian-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "brachial-artery",
+   "name": "Brachial artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "The main artery of the upper arm.",
+   "facts": [
+    "It is where blood pressure is usually measured.",
+    "It splits into the radial and ulnar arteries near the elbow."
+   ],
+   "stats": {
+    "Location": "Inner side of the upper arm",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "brachial-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "radial-artery",
+   "name": "Radial artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "wrist pulse"
+   ],
+   "summary": "An artery on the thumb side of the wrist.",
+   "facts": [
+    "It is where you usually feel your pulse at the wrist.",
+    "It supplies the thumb side of the hand."
+   ],
+   "stats": {
+    "Location": "Thumb side of the forearm",
+    "Size": "About 24 cm long"
+   },
+   "sizeCm": 24,
+   "gen": {
+    "shape": "tube",
+    "path": "radial-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "ulnar-artery",
+   "name": "Ulnar artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "An artery on the little-finger side of the forearm.",
+   "facts": [
+    "It supplies the little-finger side of the hand.",
+    "It joins the radial artery in the palm."
+   ],
+   "stats": {
+    "Location": "Little-finger side of the forearm",
+    "Size": "About 24 cm long"
+   },
+   "sizeCm": 24,
+   "gen": {
+    "shape": "tube",
+    "path": "ulnar-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "cephalic-vein",
+   "name": "Cephalic vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "A long vein that runs up the outer side of the arm.",
+   "facts": [
+    "It can be seen under the skin of many people.",
+    "It drains blood from the hand and forearm."
+   ],
+   "stats": {
+    "Location": "Outer side of the arm",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "cephalic-vein",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "iliac-arteries",
+   "name": "Iliac arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "common iliac arteries"
+   ],
+   "summary": "Arteries that split from the aorta at the pelvis and feed the legs.",
+   "facts": [
+    "The aorta divides into two common iliac arteries.",
+    "Each one continues into the leg as the femoral artery."
+   ],
+   "stats": {
+    "Location": "Pelvis",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "tube",
+    "path": "iliac-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "iliac-veins",
+   "name": "Iliac veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "common iliac veins"
+   ],
+   "summary": "Veins that carry blood from the legs up to the inferior vena cava.",
+   "facts": [
+    "The two common iliac veins join to form the inferior vena cava.",
+    "They run beside the iliac arteries."
+   ],
+   "stats": {
+    "Location": "Pelvis",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "tube",
+    "path": "iliac-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "femoral-artery",
+   "name": "Femoral artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "The main artery of the thigh.",
+   "facts": [
+    "It is the largest artery in the leg.",
+    "A pulse can be felt where it crosses the groin."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "femoral-artery",
+    "mirror": true
+   }
+  },
+  {
+   "id": "femoral-vein",
+   "name": "Femoral vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "The main vein of the thigh.",
+   "facts": [
+    "It runs beside the femoral artery.",
+    "It carries blood from the leg back towards the heart."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "femoral-vein",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibial-arteries",
+   "name": "Tibial arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "leg arteries"
+   ],
+   "summary": "The arteries of the lower leg.",
+   "facts": [
+    "They supply the calf, shin and foot.",
+    "They begin below the knee."
+   ],
+   "stats": {
+    "Location": "Lower leg",
+    "Size": "About 35 cm long"
+   },
+   "sizeCm": 35,
+   "gen": {
+    "shape": "tube",
+    "path": "tibial-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "great-saphenous-vein",
+   "name": "Great saphenous vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [
+    "saphenous vein"
+   ],
+   "summary": "A long vein running up the inner side of the leg.",
+   "facts": [
+    "It is the longest vein in the body.",
+    "It runs from the foot to the groin."
+   ],
+   "stats": {
+    "Location": "Inner side of the leg",
+    "Size": "About 80 cm long"
+   },
+   "sizeCm": 80,
+   "gen": {
+    "shape": "tube",
+    "path": "great-saphenous-vein",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "renal-arteries",
+   "name": "Renal arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "urinary"
+   ],
+   "aliases": [
+    "kidney arteries"
+   ],
+   "summary": "Arteries that carry blood from the aorta to the kidneys.",
+   "facts": [
+    "The kidneys receive about a fifth of the blood the heart pumps.",
+    "Each artery branches inside the kidney."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, beside the spine",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "tube",
+    "path": "renal-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "renal-veins",
+   "name": "Renal veins",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "urinary"
+   ],
+   "aliases": [
+    "kidney veins"
+   ],
+   "summary": "Veins that carry filtered blood away from the kidneys.",
+   "facts": [
+    "They drain into the inferior vena cava.",
+    "They carry blood that has had waste removed."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, beside the spine",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "tube",
+    "path": "renal-veins",
+    "tint": "#3d6fd8",
+    "mirror": true
+   }
+  },
+  {
+   "id": "hepatic-portal-vein",
+   "name": "Hepatic portal vein",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "digestive"
+   ],
+   "aliases": [
+    "portal vein"
+   ],
+   "summary": "A vein that carries blood from the gut to the liver.",
+   "facts": [
+    "It brings nutrients from digested food to the liver first.",
+    "It is about 8 cm long."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, towards the liver",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "tube",
+    "path": "hepatic-portal-vein",
+    "tint": "#3d6fd8"
+   }
+  },
+  {
+   "id": "superior-mesenteric-artery",
+   "name": "Superior mesenteric artery",
+   "type": "Vessel",
+   "systems": [
+    "circulatory",
+    "digestive"
+   ],
+   "aliases": [
+    "mesenteric artery"
+   ],
+   "summary": "An artery that feeds most of the small intestine.",
+   "facts": [
+    "It branches off the aorta in the abdomen.",
+    "It also supplies the first part of the large intestine."
+   ],
+   "stats": {
+    "Location": "Abdomen, in front of the aorta",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "superior-mesenteric-artery"
+   }
+  },
+  {
+   "id": "vertebral-arteries",
+   "name": "Vertebral arteries",
+   "type": "Vessel",
+   "systems": [
+    "circulatory"
+   ],
+   "aliases": [],
+   "summary": "Two arteries that run up the neck beside the spine to the brain.",
+   "facts": [
+    "They pass through holes in the neck vertebrae.",
+    "They join to form the basilar artery at the base of the brain."
+   ],
+   "stats": {
+    "Location": "Back of the neck",
+    "Size": "About 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "vertebral-arteries",
+    "mirror": true
+   }
+  },
+  {
+   "id": "cerebrum",
+   "name": "Cerebrum",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "brain",
+    "cerebral cortex",
+    "cortex",
+    "cerebral hemispheres"
+   ],
+   "summary": "The largest part of the brain, used for thinking, memory and voluntary movement.",
+   "facts": [
+    "It is split into left and right halves called hemispheres.",
+    "Its wrinkled surface is called the cortex."
+   ],
+   "stats": {
+    "Location": "Top and front of the head",
+    "Size": "About 17 cm long"
+   },
+   "sizeCm": 17,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     19.2,
+     0.05
+    ],
+    "size": [
+     1.45,
+     1.3,
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "cerebellum",
+   "name": "Cerebellum",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "little brain"
+   ],
+   "summary": "A part of the brain at the back that coordinates balance and movement.",
+   "facts": [
+    "Its name means little brain.",
+    "It holds more than half of the brain's nerve cells."
+   ],
+   "stats": {
+    "Location": "Back of the head, under the cerebrum",
+    "Size": "About 10 cm wide"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.45,
+     -0.6
+    ],
+    "size": [
+     0.95,
+     0.55,
+     0.7
+    ]
+   }
+  },
+  {
+   "id": "brainstem",
+   "name": "Brainstem",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "brain stem"
+   ],
+   "summary": "The stalk that joins the brain to the spinal cord.",
+   "facts": [
+    "It controls breathing, heart rate and swallowing.",
+    "It has three parts: the midbrain, pons and medulla."
+   ],
+   "stats": {
+    "Location": "Base of the brain",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0,
+     18.3,
+     -0.2
+    ],
+    "to": [
+     0,
+     17.2,
+     -0.35
+    ],
+    "r": 0.18
+   }
+  },
+  {
+   "id": "eyes",
+   "name": "Eyes",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "eye",
+    "eyeball",
+    "eyeballs"
+   ],
+   "summary": "The organs of sight.",
+   "facts": [
+    "Each eye is about 2.5 cm across.",
+    "They send signals to the brain along the optic nerves."
+   ],
+   "stats": {
+    "Location": "Front of the head, in the eye sockets",
+    "Size": "About 2.5 cm across"
+   },
+   "sizeCm": 2.5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.38,
+     18.6,
+     0.95
+    ],
+    "size": [
+     0.4,
+     0.4,
+     0.4
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "optic-nerves",
+   "name": "Optic nerves",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "optic nerve"
+   ],
+   "summary": "Nerves that carry signals from the eyes to the brain.",
+   "facts": [
+    "Each one has about a million nerve fibres.",
+    "They cross over partway to the brain at the optic chiasm."
+   ],
+   "stats": {
+    "Location": "Behind the eyes",
+    "Size": "About 5 cm long"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "tube",
+    "path": "optic-nerves",
+    "mirror": true
+   }
+  },
+  {
+   "id": "cranial-nerves",
+   "name": "Cranial nerves",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "facial nerve",
+    "nerves of the head"
+   ],
+   "summary": "Twelve pairs of nerves that connect the brain to the head, neck and organs.",
+   "facts": [
+    "They carry senses such as sight, smell and hearing.",
+    "Most of them leave the brain through holes in the skull."
+   ],
+   "stats": {
+    "Location": "Base of the brain and head",
+    "Size": "Up to about 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "tube",
+    "path": "cranial-nerves",
+    "mirror": true
+   }
+  },
+  {
+   "id": "vagus-nerve",
+   "name": "Vagus nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "vagus"
+   ],
+   "summary": "A long nerve from the brainstem to the chest and abdomen.",
+   "facts": [
+    "Its name means wandering.",
+    "It helps control heart rate and digestion."
+   ],
+   "stats": {
+    "Location": "Neck, chest and abdomen",
+    "Size": "Runs from the head to the abdomen"
+   },
+   "sizeCm": 50,
+   "gen": {
+    "shape": "tube",
+    "path": "vagus-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "phrenic-nerve",
+   "name": "Phrenic nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A nerve that controls the diaphragm.",
+   "facts": [
+    "It starts in the neck and runs down through the chest.",
+    "Each side of the diaphragm has its own phrenic nerve."
+   ],
+   "stats": {
+    "Location": "Neck and chest",
+    "Size": "About 30 cm long"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "tube",
+    "path": "phrenic-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "brachial-plexus",
+   "name": "Brachial plexus",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A network of nerves at the shoulder that supplies the arm.",
+   "facts": [
+    "It forms from nerves of the lower neck and upper chest.",
+    "The main arm nerves branch from it."
+   ],
+   "stats": {
+    "Location": "Between the neck and the shoulder",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "tube",
+    "path": "brachial-plexus",
+    "mirror": true
+   }
+  },
+  {
+   "id": "median-nerve",
+   "name": "Median nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A main nerve of the arm that passes through the wrist to the hand.",
+   "facts": [
+    "It supplies the thumb, index and middle fingers.",
+    "It runs through the carpal tunnel at the wrist."
+   ],
+   "stats": {
+    "Location": "Front of the arm",
+    "Size": "About 65 cm long"
+   },
+   "sizeCm": 65,
+   "gen": {
+    "shape": "tube",
+    "path": "median-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "ulnar-nerve",
+   "name": "Ulnar nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "funny bone nerve"
+   ],
+   "summary": "A nerve that runs behind the elbow to the little-finger side of the hand.",
+   "facts": [
+    "It passes behind the bony point of the inner elbow, the funny bone.",
+    "It supplies the little finger and half the ring finger."
+   ],
+   "stats": {
+    "Location": "Inner side of the arm",
+    "Size": "About 60 cm long"
+   },
+   "sizeCm": 60,
+   "gen": {
+    "shape": "tube",
+    "path": "ulnar-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "radial-nerve",
+   "name": "Radial nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A nerve that runs down the back of the arm and straightens the elbow, wrist and fingers.",
+   "facts": [
+    "It supplies the triceps and the muscles at the back of the forearm.",
+    "It winds around the humerus."
+   ],
+   "stats": {
+    "Location": "Back and outer side of the arm",
+    "Size": "About 60 cm long"
+   },
+   "sizeCm": 60,
+   "gen": {
+    "shape": "tube",
+    "path": "radial-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "intercostal-nerves",
+   "name": "Intercostal nerves",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "Nerves that run along the underside of each rib.",
+   "facts": [
+    "They control the muscles between the ribs.",
+    "There are 11 pairs."
+   ],
+   "stats": {
+    "Location": "Along the ribs",
+    "Size": "About 20 cm long each"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "intercostal-nerves",
+    "mirror": true
+   }
+  },
+  {
+   "id": "lumbar-plexus",
+   "name": "Lumbar plexus",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A network of nerves in the lower back that supplies the front of the thigh.",
+   "facts": [
+    "It forms inside the psoas muscle.",
+    "The femoral nerve is its largest branch."
+   ],
+   "stats": {
+    "Location": "Lower back",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "tube",
+    "path": "lumbar-plexus",
+    "mirror": true
+   }
+  },
+  {
+   "id": "sciatic-nerve",
+   "name": "Sciatic nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "sciatic"
+   ],
+   "summary": "The longest and thickest nerve in the body. It runs from the lower back down the back of the leg.",
+   "facts": [
+    "It is about as wide as a thumb.",
+    "It splits into the tibial and common peroneal nerves behind the knee."
+   ],
+   "stats": {
+    "Location": "Buttock and back of the thigh",
+    "Size": "About 90 cm long"
+   },
+   "sizeCm": 90,
+   "gen": {
+    "shape": "tube",
+    "path": "sciatic-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "femoral-nerve",
+   "name": "Femoral nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "The main nerve of the front of the thigh.",
+   "facts": [
+    "It makes the quadriceps work.",
+    "It continues below the knee as the saphenous nerve."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "femoral-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibial-nerve",
+   "name": "Tibial nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A branch of the sciatic nerve that runs down the back of the calf to the sole of the foot.",
+   "facts": [
+    "It supplies the calf muscles.",
+    "It runs behind the inner ankle."
+   ],
+   "stats": {
+    "Location": "Back of the lower leg",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "tube",
+    "path": "tibial-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "common-peroneal-nerve",
+   "name": "Common peroneal nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "peroneal nerve",
+    "fibular nerve"
+   ],
+   "summary": "A branch of the sciatic nerve that winds around the outside of the knee.",
+   "facts": [
+    "It lifts the foot and toes.",
+    "It lies close to the skin at the outer knee."
+   ],
+   "stats": {
+    "Location": "Outer side of the knee and lower leg",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "common-peroneal-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "sympathetic-trunk",
+   "name": "Sympathetic trunk",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "sympathetic chain",
+    "sympathetic nerves"
+   ],
+   "summary": "Two chains of nerve cells beside the spine that prepare the body for action.",
+   "facts": [
+    "They are part of the autonomic nervous system.",
+    "They speed up the heart and widen the airways."
+   ],
+   "stats": {
+    "Location": "Either side of the spine",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "sympathetic-trunk",
+    "mirror": true
+   }
+  },
+  {
+   "id": "spinal-cord",
+   "name": "Spinal cord",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "cord"
+   ],
+   "summary": "A bundle of nerves inside the backbone that carries signals between the brain and the body.",
+   "facts": [
+    "It is about 45 cm long in adults.",
+    "It is protected by the vertebrae."
+   ],
+   "stats": {
+    "Location": "Inside the spine",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "tube",
+    "path": "spinal-cord"
+   }
+  },
+  {
+   "id": "nasal-cavity",
+   "name": "Nasal cavity",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "nose",
+    "nasal passages"
+   ],
+   "summary": "The space behind the nose that warms, moistens and filters the air we breathe in.",
+   "facts": [
+    "Tiny hairs and mucus trap dust and germs.",
+    "It is also where we smell."
+   ],
+   "stats": {
+    "Location": "Behind the nose",
+    "Size": "About 7 cm long"
+   },
+   "sizeCm": 7,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.35,
+     0.95
+    ],
+    "size": [
+     0.5,
+     0.7,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "sinuses",
+   "name": "Sinuses",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "paranasal sinuses",
+    "sinus"
+   ],
+   "summary": "Air-filled spaces in the bones of the face and skull.",
+   "facts": [
+    "There are four pairs.",
+    "They make the skull lighter and add resonance to the voice."
+   ],
+   "stats": {
+    "Location": "Forehead, cheeks and around the nose",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.35,
+     19.0,
+     0.9
+    ],
+    "size": [
+     0.35,
+     0.3,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "pharynx",
+   "name": "Pharynx",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "throat"
+   ],
+   "summary": "The throat, a muscular tube behind the nose and mouth.",
+   "facts": [
+    "Both air and food pass through it.",
+    "It is about 12 cm long."
+   ],
+   "stats": {
+    "Location": "Back of the nose, mouth and larynx",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0,
+     18.2,
+     0.15
+    ],
+    "to": [
+     0,
+     17.3,
+     0.12
+    ],
+    "r": 0.28
+   }
+  },
+  {
+   "id": "epiglottis",
+   "name": "Epiglottis",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [],
+   "summary": "A leaf-shaped flap that covers the windpipe when you swallow.",
+   "facts": [
+    "It stops food going into the lungs.",
+    "It stands upright when you breathe."
+   ],
+   "stats": {
+    "Location": "Top of the larynx",
+    "Size": "About 3 cm long"
+   },
+   "sizeCm": 3,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.3,
+     0.45
+    ],
+    "size": [
+     0.3,
+     0.25,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "larynx",
+   "name": "Larynx",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "voice box",
+    "vocal cords"
+   ],
+   "summary": "The voice box, between the throat and the windpipe.",
+   "facts": [
+    "It holds the vocal cords.",
+    "Air passing over the vocal cords makes sound."
+   ],
+   "stats": {
+    "Location": "Front of the neck",
+    "Size": "About 5 cm tall"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.0,
+     0.35
+    ],
+    "size": [
+     0.6,
+     0.7,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "trachea",
+   "name": "Trachea",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "windpipe"
+   ],
+   "summary": "The windpipe, a tube that carries air from the throat to the lungs.",
+   "facts": [
+    "It is about 11 cm long.",
+    "C-shaped rings of cartilage keep it open."
+   ],
+   "stats": {
+    "Location": "Neck and upper chest, in front of the esophagus",
+    "Size": "About 11 cm long"
+   },
+   "sizeCm": 11,
+   "gen": {
+    "shape": "tube",
+    "path": "trachea"
+   }
+  },
+  {
+   "id": "bronchi",
+   "name": "Bronchi",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "bronchus",
+    "bronchial tubes",
+    "airways"
+   ],
+   "summary": "The two airways that branch from the windpipe into the lungs.",
+   "facts": [
+    "They keep splitting into smaller and smaller tubes.",
+    "The right bronchus is wider and more vertical than the left."
+   ],
+   "stats": {
+    "Location": "Upper chest, inside the lungs",
+    "Size": "About 5 cm long (main bronchi)"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "tube",
+    "path": "bronchi",
+    "mirror": true
+   }
+  },
+  {
+   "id": "right-lung",
+   "name": "Right lung",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "lungs",
+    "lung"
+   ],
+   "summary": "The right lung, which has three lobes.",
+   "facts": [
+    "It is slightly larger than the left lung.",
+    "Tiny air sacs called alveoli fill the lung."
+   ],
+   "stats": {
+    "Location": "Right side of the chest",
+    "Size": "About 25 cm tall"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -1.1,
+     14.2,
+     0.0
+    ],
+    "size": [
+     1.5,
+     3.0,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "left-lung",
+   "name": "Left lung",
+   "type": "Organ",
+   "systems": [
+    "respiratory"
+   ],
+   "aliases": [
+    "lungs",
+    "lung"
+   ],
+   "summary": "The left lung, which has two lobes.",
+   "facts": [
+    "It is slightly smaller than the right to leave room for the heart.",
+    "It has a notch where the heart sits."
+   ],
+   "stats": {
+    "Location": "Left side of the chest",
+    "Size": "About 25 cm tall"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.35,
+     14.2,
+     0.0
+    ],
+    "size": [
+     1.05,
+     3.0,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "mouth",
+   "name": "Mouth",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "oral cavity"
+   ],
+   "summary": "Where food enters the body and digestion begins.",
+   "facts": [
+    "Chewing breaks food into smaller pieces.",
+    "Saliva starts breaking down starch."
+   ],
+   "stats": {
+    "Location": "Lower front of the face",
+    "Size": "About 10 cm deep"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.0,
+     0.8
+    ],
+    "size": [
+     0.5,
+     0.25,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "teeth",
+   "name": "Teeth",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "tooth",
+    "molars",
+    "incisors"
+   ],
+   "summary": "Hard structures used to bite and chew food.",
+   "facts": [
+    "Adults normally have 32 teeth.",
+    "Enamel, the outer layer, is the hardest substance in the body."
+   ],
+   "stats": {
+    "Location": "Upper and lower jaws",
+    "Size": "About 1 cm each"
+   },
+   "sizeCm": 3,
+   "gen": {
+    "shape": "teeth",
+    "pos": [
+     0,
+     18.05,
+     0.95
+    ]
+   }
+  },
+  {
+   "id": "tongue",
+   "name": "Tongue",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "A muscular organ that moves food around the mouth and helps with taste and speech.",
+   "facts": [
+    "Taste buds on its surface detect sweet, sour, salty, bitter and savoury tastes.",
+    "It is made of several muscles."
+   ],
+   "stats": {
+    "Location": "Floor of the mouth",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.95,
+     0.6
+    ],
+    "size": [
+     0.4,
+     0.2,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "salivary-glands",
+   "name": "Salivary glands",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "parotid gland",
+    "saliva glands"
+   ],
+   "summary": "Glands that make saliva to moisten food.",
+   "facts": [
+    "There are three main pairs: the parotid, submandibular and sublingual glands.",
+    "The body makes about a litre of saliva a day."
+   ],
+   "stats": {
+    "Location": "Cheeks and under the jaw",
+    "Size": "About 5 cm each"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.75,
+     18.0,
+     0.45
+    ],
+    "size": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "esophagus",
+   "name": "Esophagus",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "oesophagus",
+    "gullet",
+    "food pipe"
+   ],
+   "summary": "The tube that carries swallowed food from the throat to the stomach.",
+   "facts": [
+    "It is about 25 cm long.",
+    "Muscles squeeze food down in waves called peristalsis."
+   ],
+   "stats": {
+    "Location": "Neck and chest, behind the windpipe",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "esophagus"
+   }
+  },
+  {
+   "id": "stomach",
+   "name": "Stomach",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "A stretchy bag that mixes food with acid and enzymes.",
+   "facts": [
+    "It holds about a litre when comfortably full.",
+    "Stomach acid helps kill germs in food."
+   ],
+   "stats": {
+    "Location": "Upper left abdomen",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.85,
+     12.0,
+     0.45
+    ],
+    "size": [
+     1.1,
+     1.4,
+     0.9
+    ],
+    "rot": [
+     0,
+     0,
+     -30
+    ]
+   }
+  },
+  {
+   "id": "liver",
+   "name": "Liver",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The largest internal organ. It processes nutrients, stores energy and cleans the blood.",
+   "facts": [
+    "It weighs about 1.5 kilograms.",
+    "It makes bile, which helps digest fats."
+   ],
+   "stats": {
+    "Location": "Upper right abdomen",
+    "Size": "About 20 cm wide"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -1.0,
+     11.9,
+     0.4
+    ],
+    "size": [
+     2.3,
+     1.2,
+     1.4
+    ]
+   }
+  },
+  {
+   "id": "gallbladder",
+   "name": "Gallbladder",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "gall bladder"
+   ],
+   "summary": "A small pouch that stores bile from the liver.",
+   "facts": [
+    "It is about 8 cm long.",
+    "It releases bile into the small intestine after fatty meals."
+   ],
+   "stats": {
+    "Location": "Under the liver",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -0.75,
+     11.2,
+     0.7
+    ],
+    "size": [
+     0.28,
+     0.5,
+     0.28
+    ]
+   }
+  },
+  {
+   "id": "pancreas",
+   "name": "Pancreas",
+   "type": "Organ",
+   "systems": [
+    "digestive",
+    "endocrine"
+   ],
+   "aliases": [],
+   "summary": "A gland that makes digestive juices and the hormone insulin.",
+   "facts": [
+    "Its enzymes help digest fats, proteins and carbohydrates.",
+    "Insulin controls blood sugar.",
+    "It lies behind the stomach."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, behind the stomach",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.2,
+     11.3,
+     0.1
+    ],
+    "size": [
+     1.7,
+     0.35,
+     0.4
+    ],
+    "rot": [
+     0,
+     0,
+     8
+    ]
+   }
+  },
+  {
+   "id": "duodenum",
+   "name": "Duodenum",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The first part of the small intestine, where food mixes with bile and pancreatic juices.",
+   "facts": [
+    "Its name means twelve fingers, from its length.",
+    "It is about 25 cm long."
+   ],
+   "stats": {
+    "Location": "Upper abdomen, curving round the pancreas",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "duodenum"
+   }
+  },
+  {
+   "id": "jejunum",
+   "name": "Jejunum",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The middle part of the small intestine, where most nutrients are absorbed.",
+   "facts": [
+    "It is about 2.5 metres long.",
+    "Its lining is folded into tiny finger-like villi."
+   ],
+   "stats": {
+    "Location": "Upper left of the lower abdomen",
+    "Size": "About 2.5 m long"
+   },
+   "sizeCm": 250,
+   "gen": {
+    "shape": "tube",
+    "path": "jejunum"
+   }
+  },
+  {
+   "id": "ileum",
+   "name": "Ileum",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The last part of the small intestine, which absorbs vitamin B12 and bile salts.",
+   "facts": [
+    "It is about 3.5 metres long.",
+    "It ends at the large intestine."
+   ],
+   "stats": {
+    "Location": "Lower right of the abdomen",
+    "Size": "About 3.5 m long"
+   },
+   "sizeCm": 350,
+   "gen": {
+    "shape": "tube",
+    "path": "ileum"
+   }
+  },
+  {
+   "id": "caecum",
+   "name": "Caecum",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [
+    "cecum"
+   ],
+   "summary": "A pouch at the start of the large intestine.",
+   "facts": [
+    "It receives leftovers from the small intestine.",
+    "The appendix hangs from it."
+   ],
+   "stats": {
+    "Location": "Lower right abdomen",
+    "Size": "About 6 cm long"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     -1.1,
+     9.5,
+     0.5
+    ],
+    "size": [
+     0.55,
+     0.6,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "appendix",
+   "name": "Appendix",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "A small finger-shaped tube attached to the caecum.",
+   "facts": [
+    "It is about 9 cm long on average.",
+    "It sits in the lower right of the abdomen."
+   ],
+   "stats": {
+    "Location": "Lower right abdomen",
+    "Size": "About 9 cm long"
+   },
+   "sizeCm": 9,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     -1.15,
+     9.2,
+     0.55
+    ],
+    "to": [
+     -1.0,
+     8.7,
+     0.5
+    ],
+    "r": 0.05
+   }
+  },
+  {
+   "id": "ascending-colon",
+   "name": "Ascending colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The part of the large intestine that climbs up the right side of the abdomen.",
+   "facts": [
+    "It absorbs water from waste.",
+    "It is about 15 cm long."
+   ],
+   "stats": {
+    "Location": "Right side of the abdomen",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "tube",
+    "path": "ascending-colon"
+   }
+  },
+  {
+   "id": "transverse-colon",
+   "name": "Transverse colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The part of the large intestine that crosses the abdomen from right to left.",
+   "facts": [
+    "It is the longest and most mobile part of the colon.",
+    "It is about 50 cm long."
+   ],
+   "stats": {
+    "Location": "Across the upper abdomen",
+    "Size": "About 50 cm long"
+   },
+   "sizeCm": 50,
+   "gen": {
+    "shape": "tube",
+    "path": "transverse-colon"
+   }
+  },
+  {
+   "id": "descending-colon",
+   "name": "Descending colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The part of the large intestine that runs down the left side of the abdomen.",
+   "facts": [
+    "It stores waste until it passes on.",
+    "It is about 25 cm long."
+   ],
+   "stats": {
+    "Location": "Left side of the abdomen",
+    "Size": "About 25 cm long"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "descending-colon"
+   }
+  },
+  {
+   "id": "sigmoid-colon",
+   "name": "Sigmoid colon",
+   "type": "Tract",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "An S-shaped bend of the large intestine before the rectum.",
+   "facts": [
+    "Its name comes from the Greek letter sigma.",
+    "It is about 40 cm long."
+   ],
+   "stats": {
+    "Location": "Lower left abdomen",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "sigmoid-colon"
+   }
+  },
+  {
+   "id": "rectum",
+   "name": "Rectum",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The final part of the large intestine, where waste is held before it leaves the body.",
+   "facts": [
+    "It is about 12 cm long.",
+    "It stretches as it fills."
+   ],
+   "stats": {
+    "Location": "Base of the pelvis",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0.1,
+     9.4,
+     0.0
+    ],
+    "to": [
+     0,
+     8.7,
+     -0.2
+    ],
+    "r": 0.16
+   }
+  },
+  {
+   "id": "anus",
+   "name": "Anus",
+   "type": "Organ",
+   "systems": [
+    "digestive"
+   ],
+   "aliases": [],
+   "summary": "The opening at the end of the digestive tract.",
+   "facts": [
+    "Two rings of muscle called sphincters control it.",
+    "It is about 4 cm long."
+   ],
+   "stats": {
+    "Location": "Bottom of the pelvis",
+    "Size": "About 4 cm long"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     8.5,
+     -0.25
+    ],
+    "size": [
+     0.3,
+     0.2,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "kidneys",
+   "name": "Kidneys",
+   "type": "Organ",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [
+    "kidney"
+   ],
+   "summary": "Two bean-shaped organs that filter the blood and make urine.",
+   "facts": [
+    "Together they filter about 180 litres of blood a day.",
+    "Each kidney is about the size of a fist."
+   ],
+   "stats": {
+    "Location": "Either side of the spine, under the ribs",
+    "Size": "About 11 cm long each"
+   },
+   "sizeCm": 11,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.15,
+     11.6,
+     -0.55
+    ],
+    "size": [
+     0.7,
+     1.3,
+     0.55
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "ureters",
+   "name": "Ureters",
+   "type": "Tract",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [
+    "ureter"
+   ],
+   "summary": "Two thin tubes that carry urine from the kidneys to the bladder.",
+   "facts": [
+    "Each is about 25 cm long.",
+    "Muscles in their walls push the urine along."
+   ],
+   "stats": {
+    "Location": "Back of the abdomen and pelvis",
+    "Size": "About 25 cm long each"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "ureters",
+    "mirror": true
+   }
+  },
+  {
+   "id": "bladder",
+   "name": "Bladder",
+   "type": "Organ",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [
+    "urinary bladder"
+   ],
+   "summary": "A stretchy bag that stores urine.",
+   "facts": [
+    "An adult bladder holds about 400 to 600 millilitres.",
+    "Its muscular wall squeezes to empty it."
+   ],
+   "stats": {
+    "Location": "Front of the pelvis",
+    "Size": "About 12 cm across when full"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     9.0,
+     0.35
+    ],
+    "size": [
+     0.9,
+     0.7,
+     0.7
+    ]
+   }
+  },
+  {
+   "id": "urethra",
+   "name": "Urethra",
+   "type": "Tract",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [],
+   "summary": "The tube that carries urine out of the body.",
+   "facts": [
+    "It is about 4 cm long in women and 20 cm in men.",
+    "A ring of muscle controls when it opens."
+   ],
+   "stats": {
+    "Location": "From the bladder to the outside",
+    "Size": "About 4 to 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "urethra"
+   }
+  },
+  {
+   "id": "pituitary",
+   "name": "Pituitary gland",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "pituitary",
+    "master gland"
+   ],
+   "summary": "A pea-sized gland at the base of the brain that controls other glands.",
+   "facts": [
+    "It is called the master gland.",
+    "It makes growth hormone."
+   ],
+   "stats": {
+    "Location": "Base of the brain",
+    "Size": "About 1 cm across"
+   },
+   "sizeCm": 1,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.5,
+     0.25
+    ],
+    "size": [
+     0.15,
+     0.15,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "pineal",
+   "name": "Pineal gland",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "pineal"
+   ],
+   "summary": "A tiny gland deep in the brain that makes melatonin.",
+   "facts": [
+    "Melatonin helps control the sleep cycle.",
+    "It is about the size of a grain of rice."
+   ],
+   "stats": {
+    "Location": "Deep in the brain",
+    "Size": "About 0.8 cm long"
+   },
+   "sizeCm": 0.8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.8,
+     -0.2
+    ],
+    "size": [
+     0.12,
+     0.12,
+     0.12
+    ]
+   }
+  },
+  {
+   "id": "hypothalamus",
+   "name": "Hypothalamus",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [],
+   "summary": "A small part of the brain that links the nervous system to the endocrine system.",
+   "facts": [
+    "It controls the pituitary gland.",
+    "It helps regulate body temperature, hunger and thirst."
+   ],
+   "stats": {
+    "Location": "Base of the brain",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.7,
+     0.2
+    ],
+    "size": [
+     0.35,
+     0.2,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "thyroid",
+   "name": "Thyroid gland",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "thyroid"
+   ],
+   "summary": "A butterfly-shaped gland in the neck that controls how the body uses energy.",
+   "facts": [
+    "It makes thyroid hormones.",
+    "It wraps around the front of the windpipe."
+   ],
+   "stats": {
+    "Location": "Front of the neck",
+    "Size": "About 5 cm wide"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.3,
+     16.5,
+     0.4
+    ],
+    "size": [
+     0.4,
+     0.8,
+     0.35
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "parathyroids",
+   "name": "Parathyroid glands",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "parathyroid"
+   ],
+   "summary": "Four tiny glands behind the thyroid that control calcium levels.",
+   "facts": [
+    "They make parathyroid hormone.",
+    "Each is about the size of a grain of rice."
+   ],
+   "stats": {
+    "Location": "Behind the thyroid",
+    "Size": "About 0.6 cm each"
+   },
+   "sizeCm": 0.6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.35,
+     16.5,
+     0.2
+    ],
+    "size": [
+     0.1,
+     0.2,
+     0.1
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "adrenal-glands",
+   "name": "Adrenal glands",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "adrenals",
+    "adrenal gland"
+   ],
+   "summary": "Two small glands on top of the kidneys that make stress hormones.",
+   "facts": [
+    "They make adrenaline.",
+    "They sit on top of the kidneys like caps."
+   ],
+   "stats": {
+    "Location": "On top of each kidney",
+    "Size": "About 5 cm long each"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     12.35,
+     -0.5
+    ],
+    "size": [
+     0.5,
+     0.35,
+     0.3
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "thymus",
+   "name": "Thymus",
+   "type": "Gland",
+   "systems": [
+    "lymphatic",
+    "endocrine"
+   ],
+   "aliases": [],
+   "summary": "A gland behind the breastbone where T cells mature.",
+   "facts": [
+    "T cells are white blood cells that fight infection.",
+    "It is largest in childhood and shrinks with age."
+   ],
+   "stats": {
+    "Location": "Upper chest, behind the breastbone",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     15.4,
+     0.6
+    ],
+    "size": [
+     0.9,
+     1.0,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "spleen",
+   "name": "Spleen",
+   "type": "Organ",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [],
+   "summary": "An organ on the left side of the abdomen that filters the blood and helps fight infection.",
+   "facts": [
+    "It is about the size of a fist.",
+    "It removes old red blood cells."
+   ],
+   "stats": {
+    "Location": "Upper left abdomen",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.55,
+     12.1,
+     -0.25
+    ],
+    "size": [
+     0.6,
+     1.1,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "tonsils",
+   "name": "Tonsils",
+   "type": "Organ",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "tonsil"
+   ],
+   "summary": "Two lumps of lymph tissue at the back of the throat that help catch germs.",
+   "facts": [
+    "They trap germs that come in through the mouth and nose.",
+    "They are largest in childhood."
+   ],
+   "stats": {
+    "Location": "Back of the throat",
+    "Size": "About 3 cm long"
+   },
+   "sizeCm": 3,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.3,
+     17.9,
+     0.35
+    ],
+    "size": [
+     0.25,
+     0.3,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "cervical-lymph-nodes",
+   "name": "Cervical lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "neck lymph nodes",
+    "neck glands"
+   ],
+   "summary": "Small bean-shaped glands in the neck that filter lymph.",
+   "facts": [
+    "They often swell when the body fights an infection.",
+    "The body has hundreds of lymph nodes."
+   ],
+   "stats": {
+    "Location": "Sides of the neck",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      0.75,
+      17.6,
+      0.2
+     ],
+     [
+      0.8,
+      17.2,
+      0.15
+     ],
+     [
+      0.85,
+      16.8,
+      0.15
+     ],
+     [
+      0.7,
+      17.9,
+      0.0
+     ],
+     [
+      0.9,
+      17.5,
+      -0.1
+     ]
+    ],
+    "size": 0.18,
+    "mirror": true
+   }
+  },
+  {
+   "id": "axillary-lymph-nodes",
+   "name": "Axillary lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "armpit lymph nodes"
+   ],
+   "summary": "Lymph nodes in the armpit that drain the arm and the side of the chest.",
+   "facts": [
+    "There are about 20 to 40 in each armpit.",
+    "They filter germs and waste from lymph."
+   ],
+   "stats": {
+    "Location": "Armpit",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      2.2,
+      15.2,
+      0.2
+     ],
+     [
+      2.3,
+      14.9,
+      0.0
+     ],
+     [
+      2.1,
+      14.6,
+      0.15
+     ],
+     [
+      2.35,
+      15.1,
+      -0.2
+     ]
+    ],
+    "size": 0.18,
+    "mirror": true
+   }
+  },
+  {
+   "id": "inguinal-lymph-nodes",
+   "name": "Inguinal lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "groin lymph nodes"
+   ],
+   "summary": "Lymph nodes in the groin that drain the leg and the lower abdomen.",
+   "facts": [
+    "They can be felt just below the crease of the groin.",
+    "They filter lymph from the leg."
+   ],
+   "stats": {
+    "Location": "Groin",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      0.7,
+      9.0,
+      0.4
+     ],
+     [
+      0.9,
+      8.8,
+      0.5
+     ],
+     [
+      0.55,
+      8.9,
+      0.5
+     ],
+     [
+      0.8,
+      9.2,
+      0.45
+     ]
+    ],
+    "size": 0.18,
+    "mirror": true
+   }
+  },
+  {
+   "id": "mesenteric-lymph-nodes",
+   "name": "Mesenteric lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [],
+   "summary": "Lymph nodes in the tissue that holds the intestines, filtering fluid from the gut.",
+   "facts": [
+    "They help guard against germs that enter through food.",
+    "They collect fat absorbed from the small intestine."
+   ],
+   "stats": {
+    "Location": "Middle of the abdomen",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      0.2,
+      10.6,
+      0.3
+     ],
+     [
+      -0.3,
+      10.4,
+      0.35
+     ],
+     [
+      0.5,
+      10.2,
+      0.35
+     ],
+     [
+      0.0,
+      10.0,
+      0.4
+     ]
+    ],
+    "size": 0.18
+   }
+  },
+  {
+   "id": "thoracic-duct",
+   "name": "Thoracic duct",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [],
+   "summary": "The main lymph vessel, which returns lymph to the blood near the left collarbone.",
+   "facts": [
+    "It is about 40 cm long.",
+    "It collects lymph from most of the body."
+   ],
+   "stats": {
+    "Location": "Along the spine, from the abdomen to the neck",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "thoracic-duct"
+   }
+  },
+  {
+   "id": "lymphatic-vessels",
+   "name": "Lymphatic vessels",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "lymph vessels",
+    "lymph"
+   ],
+   "summary": "Thin tubes that carry lymph, the clear fluid that drains from tissues.",
+   "facts": [
+    "Lymph moves when muscles squeeze the vessels.",
+    "One-way valves keep it flowing towards the heart."
+   ],
+   "stats": {
+    "Location": "Throughout the body",
+    "Size": "About 90 cm long in the leg"
+   },
+   "sizeCm": 90,
+   "gen": {
+    "shape": "tube",
+    "path": "lymphatic-vessels",
+    "mirror": true
+   }
+  },
+  {
+   "id": "bone-marrow",
+   "name": "Bone marrow",
+   "type": "Tissue",
+   "systems": [
+    "lymphatic",
+    "skeletal"
+   ],
+   "aliases": [
+    "marrow"
+   ],
+   "summary": "Soft tissue inside bones that makes blood cells.",
+   "facts": [
+    "It makes red cells, white cells and platelets.",
+    "Red marrow is found mainly in flat bones such as the hip."
+   ],
+   "stats": {
+    "Location": "Inside the bones",
+    "Size": "About 40 cm in the thigh bone"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.03,
+     8.2,
+     0.0
+    ],
+    "size": [
+     0.35,
+     2.0,
+     0.35
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "skin",
+   "name": "Skin",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "skin layer",
+    "body surface"
+   ],
+   "summary": "The body's outer covering. It protects, keeps in water and helps control temperature.",
+   "facts": [
+    "Skin is the body's largest organ.",
+    "Sunlight on the skin helps the body make vitamin D.",
+    "The outer layer of skin renews itself about every month."
+   ],
+   "stats": {
+    "Location": "Covers the whole body",
+    "Size": "About 2 square metres in an adult"
+   },
+   "sizeCm": 175,
+   "pickable": false,
+   "gen": {
+    "shape": "skin",
+    "pos": [
+     0,
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "id": "nails",
+   "name": "Nails",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "fingernails",
+    "nail",
+    "toenails"
+   ],
+   "summary": "Hard plates of keratin that protect the ends of the fingers and toes.",
+   "facts": [
+    "They grow about 3 millimetres a month.",
+    "They are made of the same protein as hair."
+   ],
+   "stats": {
+    "Location": "Tips of the fingers and toes",
+    "Size": "About 1 cm wide"
+   },
+   "sizeCm": 1,
+   "gen": {
+    "shape": "nails",
+    "pos": [
+     2.95,
+     9.2,
+     0.2
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "hair",
+   "name": "Hair",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "scalp hair"
+   ],
+   "summary": "Thin strands of keratin that grow from follicles in the skin.",
+   "facts": [
+    "Hair grows about a centimetre a month.",
+    "The scalp has about 100,000 hairs."
+   ],
+   "stats": {
+    "Location": "Scalp and body",
+    "Size": "About 20 cm across (the scalp)"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "scalp",
+    "pos": [
+     0,
+     19.0,
+     -0.05
+    ],
+    "tint": "#4a3524"
+   }
+  }
+ ]
+}

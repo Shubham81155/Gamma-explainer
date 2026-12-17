@@ -25,11 +25,21 @@ checks = []
 for text in ("open the solar system", "take me to the solar system", "solar system", "the solar system", "switch to the solar system"):
     r = lesson.interpret(text, None, solar)
     checks.append((f"{text!r} opens the solar system", (r.matched, first(r)) == ("open-topic", ("topic", "solar-system"))))
-for text in ("go to the human body", "show me anatomy", "human body"):
+for text in ("go to the human body", "show me anatomy", "human body", "open the human body please"):
+    r = lesson.interpret(text, None, solar)
+    checks.append((f"{text!r} opens the human body", (r.matched, first(r)) == ("open-topic", ("topic", "human-body"))))
+checks.append(("opening the body says its name", "opening the human body" in says(lesson.interpret("human body", None, solar)).lower()))
+# A topic that is listed but has no scene yet is never opened. Phase B built the body, so a stand-in plays that role here.
+topics.COMING_SOON["stub-soon"] = "Stub Soon"
+topics.NAV["stub-soon"] = ("stub soon",)
+topics.NAMES["stub-soon"] = "Stub Soon"
+for text in ("open stub soon", "go to the stub soon", "stub soon"):
     r = lesson.interpret(text, None, solar)
     checks.append((f"{text!r} is coming soon, no navigation", r.matched == "coming-soon" and not r.actions and "isn't ready" in says(r)))
-r = lesson.interpret("go to the human body", None, solar)
+r = lesson.interpret("open stub soon", None, solar)
 checks.append(("coming-soon reply offers what exists", "Solar System" in says(r) and "Human Body" in says(r)))
+checks.append(("an unbuilt topic is not a valid action", lesson.validate_action("topic", {"id": "stub-soon"}, solar) is None))
+del topics.COMING_SOON["stub-soon"], topics.NAV["stub-soon"], topics.NAMES["stub-soon"]
 for text in ("main menu", "back to the start", "home screen", "take me to the start screen"):
     r = lesson.interpret(text, None, solar)
     checks.append((f"{text!r} goes home", (r.matched, first(r)) == ("go-home", ("topic", "home"))))
@@ -52,7 +62,9 @@ v = lambda args: lesson.validate_action("topic", args, solar)
 checks += [
     ("topic home is valid", v({"id": "home"}) == {"name": "topic", "args": {"id": "home"}}),
     ("topic solar-system is valid", v({"id": "solar-system"}) is not None),
-    ("unbuilt human-body is not a valid action", v({"id": "human-body"}) is None),
+    ("human-body is a valid action now that it is built", v({"id": "human-body"}) == {"name": "topic", "args": {"id": "human-body"}}),
+    ("registered ids include human-body", "human-body" in topics.registered_ids()),
+    ("the landing greeting names both topics", "Solar System" in says(lesson.interpret("hello", None, solar, home=True)) and "Human Body" in says(lesson.interpret("hello", None, solar, home=True))),
     ("unknown topic id is invalid", v({"id": "zzz"}) is None),
     ("non-string id is invalid and does not raise", v({"id": ["x"]}) is None),
     ("missing args is invalid", lesson.validate_action("topic", None, solar) is None),
