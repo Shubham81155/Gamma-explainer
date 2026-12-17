@@ -70,7 +70,7 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
   });
   function animate(id, on) {
     if (!animator.has(id)) return false;
-    if (on) { prerequisites[id]?.(); return animator.start(id); }
+    if (on) { prerequisites[id]?.(); changed(); return animator.start(id); }
     animator.stop(id);
     return true;
   }

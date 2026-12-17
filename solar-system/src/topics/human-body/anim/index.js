@@ -1,3 +1,5 @@
+import { createHeartbeat, createBreathing } from './pulse.js';
+
 // The body's animations. ANIMATION_META feeds the panel strip; createAnimationModules builds the modules a topic runs.
 export const ANIMATION_META = [
   { id: 'heartbeat', label: 'Heartbeat' },
@@ -8,6 +10,9 @@ export const ANIMATION_META = [
 ];
 
 // env: { THREE, root, anchors, parts, layers, data, context }
-export function createAnimationModules(env) { // eslint-disable-line no-unused-vars
-  return [];
+export function createAnimationModules(env) {
+  const { layers, prerequisites } = env;
+  prerequisites.heartbeat = () => layers.reveal('heart');
+  prerequisites.breathing = () => ['right-lung', 'left-lung', 'diaphragm'].forEach((id) => layers.reveal(id));
+  return [createHeartbeat(env), createBreathing(env)];
 }
