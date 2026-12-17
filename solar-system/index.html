@@ -13,7 +13,7 @@
   <div id="loading"><div>Loading solar system…</div><div id="bar"><i></i></div></div>
 
   <header id="top">
-    <h1>The Solar System</h1>
+    <h1 id="topic-title">The Solar System</h1>
     <p id="scale-note"></p>
   </header>
 
@@ -39,10 +39,12 @@
   <footer id="controls">
     <button id="controls-toggle" aria-expanded="true" aria-controls="controls-body" title="Hide controls" aria-label="Hide controls">&#9660;</button>
     <div id="controls-body">
-      <button id="play">Pause</button>
-      <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
-      <span id="speed-val"></span>
-      <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
+      <span id="time-controls">
+        <button id="play">Pause</button>
+        <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
+        <span id="speed-val"></span>
+        <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
+      </span>
       <label><input id="t-labels" type="checkbox" checked /> Labels</label>
       <button id="tour">Tour</button>
       <button id="reset">Reset view</button>
