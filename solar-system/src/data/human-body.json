@@ -734,6 +734,402 @@
     ]
    ],
    "radius": 0.05
+  },
+  {
+   "id": "optic-nerves",
+   "points": [
+    [
+     0.38,
+     18.6,
+     0.8
+    ],
+    [
+     0.3,
+     18.7,
+     0.3
+    ],
+    [
+     0.1,
+     18.6,
+     0.0
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "cranial-nerves",
+   "points": [
+    [
+     0.1,
+     17.9,
+     -0.1
+    ],
+    [
+     0.5,
+     18.2,
+     0.3
+    ],
+    [
+     0.9,
+     18.5,
+     0.5
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "vagus-nerve",
+   "points": [
+    [
+     0.2,
+     17.5,
+     -0.1
+    ],
+    [
+     0.55,
+     16.5,
+     0.15
+    ],
+    [
+     0.5,
+     15.0,
+     0.3
+    ],
+    [
+     0.3,
+     13.2,
+     0.2
+    ],
+    [
+     0.2,
+     11.5,
+     0.2
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "phrenic-nerve",
+   "points": [
+    [
+     0.8,
+     16.5,
+     0.0
+    ],
+    [
+     1.1,
+     15.0,
+     0.4
+    ],
+    [
+     0.9,
+     13.4,
+     0.4
+    ],
+    [
+     0.8,
+     12.7,
+     0.3
+    ]
+   ],
+   "radius": 0.025
+  },
+  {
+   "id": "brachial-plexus",
+   "points": [
+    [
+     0.35,
+     16.7,
+     -0.2
+    ],
+    [
+     1.2,
+     16.2,
+     0.0
+    ],
+    [
+     2.0,
+     15.8,
+     0.05
+    ],
+    [
+     2.4,
+     15.6,
+     0.05
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "median-nerve",
+   "points": [
+    [
+     2.45,
+     15.5,
+     0.1
+    ],
+    [
+     2.65,
+     13.5,
+     0.2
+    ],
+    [
+     2.8,
+     11.5,
+     0.25
+    ],
+    [
+     2.95,
+     9.4,
+     0.3
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "ulnar-nerve",
+   "points": [
+    [
+     2.4,
+     15.5,
+     -0.05
+    ],
+    [
+     2.8,
+     13.2,
+     -0.15
+    ],
+    [
+     2.75,
+     11.0,
+     -0.05
+    ],
+    [
+     2.85,
+     9.4,
+     -0.05
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "radial-nerve",
+   "points": [
+    [
+     2.35,
+     15.5,
+     -0.15
+    ],
+    [
+     2.95,
+     14.0,
+     -0.3
+    ],
+    [
+     3.0,
+     12.0,
+     0.15
+    ],
+    [
+     3.1,
+     9.6,
+     0.25
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "intercostal-nerves",
+   "points": [
+    [
+     0.3,
+     14.5,
+     -0.55
+    ],
+    [
+     1.5,
+     14.4,
+     -0.3
+    ],
+    [
+     1.8,
+     14.3,
+     0.3
+    ],
+    [
+     0.9,
+     14.2,
+     0.95
+    ]
+   ],
+   "radius": 0.025
+  },
+  {
+   "id": "lumbar-plexus",
+   "points": [
+    [
+     0.35,
+     11.5,
+     -0.5
+    ],
+    [
+     0.8,
+     10.6,
+     -0.2
+    ],
+    [
+     1.0,
+     9.7,
+     0.0
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "sciatic-nerve",
+   "points": [
+    [
+     0.5,
+     9.4,
+     -0.5
+    ],
+    [
+     0.95,
+     8.0,
+     -0.4
+    ],
+    [
+     1.1,
+     6.3,
+     -0.3
+    ],
+    [
+     1.1,
+     5.4,
+     -0.25
+    ]
+   ],
+   "radius": 0.07
+  },
+  {
+   "id": "femoral-nerve",
+   "points": [
+    [
+     0.7,
+     10.0,
+     0.1
+    ],
+    [
+     0.95,
+     8.6,
+     0.45
+    ],
+    [
+     1.1,
+     7.0,
+     0.45
+    ],
+    [
+     1.2,
+     5.8,
+     0.4
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "tibial-nerve",
+   "points": [
+    [
+     1.1,
+     5.4,
+     -0.25
+    ],
+    [
+     1.15,
+     3.5,
+     -0.25
+    ],
+    [
+     1.15,
+     1.6,
+     -0.1
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "common-peroneal-nerve",
+   "points": [
+    [
+     1.1,
+     5.4,
+     -0.25
+    ],
+    [
+     1.45,
+     5.0,
+     0.0
+    ],
+    [
+     1.5,
+     3.5,
+     0.25
+    ],
+    [
+     1.3,
+     1.6,
+     0.35
+    ]
+   ],
+   "radius": 0.035
+  },
+  {
+   "id": "sympathetic-trunk",
+   "points": [
+    [
+     0.3,
+     16.0,
+     -0.3
+    ],
+    [
+     0.3,
+     13.0,
+     -0.35
+    ],
+    [
+     0.28,
+     10.5,
+     -0.25
+    ]
+   ],
+   "radius": 0.03
+  },
+  {
+   "id": "spinal-cord",
+   "points": [
+    [
+     0,
+     17.9,
+     -0.35
+    ],
+    [
+     0,
+     15.0,
+     -0.5
+    ],
+    [
+     0,
+     12.0,
+     -0.55
+    ],
+    [
+     0,
+     10.3,
+     -0.45
+    ]
+   ],
+   "radius": 0.12
   }
  ],
  "joints": [
@@ -4286,6 +4682,551 @@
     "shape": "tube",
     "path": "vertebral-arteries",
     "mirror": true
+   }
+  },
+  {
+   "id": "cerebrum",
+   "name": "Cerebrum",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "brain",
+    "cerebral cortex",
+    "cortex",
+    "cerebral hemispheres"
+   ],
+   "summary": "The largest part of the brain, used for thinking, memory and voluntary movement.",
+   "facts": [
+    "It is split into left and right halves called hemispheres.",
+    "Its wrinkled surface is called the cortex."
+   ],
+   "stats": {
+    "Location": "Top and front of the head",
+    "Size": "About 17 cm long"
+   },
+   "sizeCm": 17,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     19.2,
+     0.05
+    ],
+    "size": [
+     1.45,
+     1.3,
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "cerebellum",
+   "name": "Cerebellum",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "little brain"
+   ],
+   "summary": "A part of the brain at the back that coordinates balance and movement.",
+   "facts": [
+    "Its name means little brain.",
+    "It holds more than half of the brain's nerve cells."
+   ],
+   "stats": {
+    "Location": "Back of the head, under the cerebrum",
+    "Size": "About 10 cm wide"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.45,
+     -0.6
+    ],
+    "size": [
+     0.95,
+     0.55,
+     0.7
+    ]
+   }
+  },
+  {
+   "id": "brainstem",
+   "name": "Brainstem",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "brain stem"
+   ],
+   "summary": "The stalk that joins the brain to the spinal cord.",
+   "facts": [
+    "It controls breathing, heart rate and swallowing.",
+    "It has three parts: the midbrain, pons and medulla."
+   ],
+   "stats": {
+    "Location": "Base of the brain",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "spindle",
+    "from": [
+     0,
+     18.3,
+     -0.2
+    ],
+    "to": [
+     0,
+     17.2,
+     -0.35
+    ],
+    "r": 0.18
+   }
+  },
+  {
+   "id": "eyes",
+   "name": "Eyes",
+   "type": "Organ",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "eye",
+    "eyeball",
+    "eyeballs"
+   ],
+   "summary": "The organs of sight.",
+   "facts": [
+    "Each eye is about 2.5 cm across.",
+    "They send signals to the brain along the optic nerves."
+   ],
+   "stats": {
+    "Location": "Front of the head, in the eye sockets",
+    "Size": "About 2.5 cm across"
+   },
+   "sizeCm": 2.5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.38,
+     18.6,
+     0.95
+    ],
+    "size": [
+     0.4,
+     0.4,
+     0.4
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "optic-nerves",
+   "name": "Optic nerves",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "optic nerve"
+   ],
+   "summary": "Nerves that carry signals from the eyes to the brain.",
+   "facts": [
+    "Each one has about a million nerve fibres.",
+    "They cross over partway to the brain at the optic chiasm."
+   ],
+   "stats": {
+    "Location": "Behind the eyes",
+    "Size": "About 5 cm long"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "tube",
+    "path": "optic-nerves",
+    "mirror": true
+   }
+  },
+  {
+   "id": "cranial-nerves",
+   "name": "Cranial nerves",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "facial nerve",
+    "nerves of the head"
+   ],
+   "summary": "Twelve pairs of nerves that connect the brain to the head, neck and organs.",
+   "facts": [
+    "They carry senses such as sight, smell and hearing.",
+    "Most of them leave the brain through holes in the skull."
+   ],
+   "stats": {
+    "Location": "Base of the brain and head",
+    "Size": "Up to about 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "tube",
+    "path": "cranial-nerves",
+    "mirror": true
+   }
+  },
+  {
+   "id": "vagus-nerve",
+   "name": "Vagus nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "vagus"
+   ],
+   "summary": "A long nerve from the brainstem to the chest and abdomen.",
+   "facts": [
+    "Its name means wandering.",
+    "It helps control heart rate and digestion."
+   ],
+   "stats": {
+    "Location": "Neck, chest and abdomen",
+    "Size": "Runs from the head to the abdomen"
+   },
+   "sizeCm": 50,
+   "gen": {
+    "shape": "tube",
+    "path": "vagus-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "phrenic-nerve",
+   "name": "Phrenic nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A nerve that controls the diaphragm.",
+   "facts": [
+    "It starts in the neck and runs down through the chest.",
+    "Each side of the diaphragm has its own phrenic nerve."
+   ],
+   "stats": {
+    "Location": "Neck and chest",
+    "Size": "About 30 cm long"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "tube",
+    "path": "phrenic-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "brachial-plexus",
+   "name": "Brachial plexus",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A network of nerves at the shoulder that supplies the arm.",
+   "facts": [
+    "It forms from nerves of the lower neck and upper chest.",
+    "The main arm nerves branch from it."
+   ],
+   "stats": {
+    "Location": "Between the neck and the shoulder",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "tube",
+    "path": "brachial-plexus",
+    "mirror": true
+   }
+  },
+  {
+   "id": "median-nerve",
+   "name": "Median nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A main nerve of the arm that passes through the wrist to the hand.",
+   "facts": [
+    "It supplies the thumb, index and middle fingers.",
+    "It runs through the carpal tunnel at the wrist."
+   ],
+   "stats": {
+    "Location": "Front of the arm",
+    "Size": "About 65 cm long"
+   },
+   "sizeCm": 65,
+   "gen": {
+    "shape": "tube",
+    "path": "median-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "ulnar-nerve",
+   "name": "Ulnar nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "funny bone nerve"
+   ],
+   "summary": "A nerve that runs behind the elbow to the little-finger side of the hand.",
+   "facts": [
+    "It passes behind the bony point of the inner elbow, the funny bone.",
+    "It supplies the little finger and half the ring finger."
+   ],
+   "stats": {
+    "Location": "Inner side of the arm",
+    "Size": "About 60 cm long"
+   },
+   "sizeCm": 60,
+   "gen": {
+    "shape": "tube",
+    "path": "ulnar-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "radial-nerve",
+   "name": "Radial nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A nerve that runs down the back of the arm and straightens the elbow, wrist and fingers.",
+   "facts": [
+    "It supplies the triceps and the muscles at the back of the forearm.",
+    "It winds around the humerus."
+   ],
+   "stats": {
+    "Location": "Back and outer side of the arm",
+    "Size": "About 60 cm long"
+   },
+   "sizeCm": 60,
+   "gen": {
+    "shape": "tube",
+    "path": "radial-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "intercostal-nerves",
+   "name": "Intercostal nerves",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "Nerves that run along the underside of each rib.",
+   "facts": [
+    "They control the muscles between the ribs.",
+    "There are 11 pairs."
+   ],
+   "stats": {
+    "Location": "Along the ribs",
+    "Size": "About 20 cm long each"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "intercostal-nerves",
+    "mirror": true
+   }
+  },
+  {
+   "id": "lumbar-plexus",
+   "name": "Lumbar plexus",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A network of nerves in the lower back that supplies the front of the thigh.",
+   "facts": [
+    "It forms inside the psoas muscle.",
+    "The femoral nerve is its largest branch."
+   ],
+   "stats": {
+    "Location": "Lower back",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "tube",
+    "path": "lumbar-plexus",
+    "mirror": true
+   }
+  },
+  {
+   "id": "sciatic-nerve",
+   "name": "Sciatic nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "sciatic"
+   ],
+   "summary": "The longest and thickest nerve in the body. It runs from the lower back down the back of the leg.",
+   "facts": [
+    "It is about as wide as a thumb.",
+    "It splits into the tibial and common peroneal nerves behind the knee."
+   ],
+   "stats": {
+    "Location": "Buttock and back of the thigh",
+    "Size": "About 90 cm long"
+   },
+   "sizeCm": 90,
+   "gen": {
+    "shape": "tube",
+    "path": "sciatic-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "femoral-nerve",
+   "name": "Femoral nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "The main nerve of the front of the thigh.",
+   "facts": [
+    "It makes the quadriceps work.",
+    "It continues below the knee as the saphenous nerve."
+   ],
+   "stats": {
+    "Location": "Front of the thigh",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "femoral-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibial-nerve",
+   "name": "Tibial nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [],
+   "summary": "A branch of the sciatic nerve that runs down the back of the calf to the sole of the foot.",
+   "facts": [
+    "It supplies the calf muscles.",
+    "It runs behind the inner ankle."
+   ],
+   "stats": {
+    "Location": "Back of the lower leg",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "tube",
+    "path": "tibial-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "common-peroneal-nerve",
+   "name": "Common peroneal nerve",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "peroneal nerve",
+    "fibular nerve"
+   ],
+   "summary": "A branch of the sciatic nerve that winds around the outside of the knee.",
+   "facts": [
+    "It lifts the foot and toes.",
+    "It lies close to the skin at the outer knee."
+   ],
+   "stats": {
+    "Location": "Outer side of the knee and lower leg",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "common-peroneal-nerve",
+    "mirror": true
+   }
+  },
+  {
+   "id": "sympathetic-trunk",
+   "name": "Sympathetic trunk",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "sympathetic chain",
+    "sympathetic nerves"
+   ],
+   "summary": "Two chains of nerve cells beside the spine that prepare the body for action.",
+   "facts": [
+    "They are part of the autonomic nervous system.",
+    "They speed up the heart and widen the airways."
+   ],
+   "stats": {
+    "Location": "Either side of the spine",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "sympathetic-trunk",
+    "mirror": true
+   }
+  },
+  {
+   "id": "spinal-cord",
+   "name": "Spinal cord",
+   "type": "Nerve",
+   "systems": [
+    "nervous"
+   ],
+   "aliases": [
+    "cord"
+   ],
+   "summary": "A bundle of nerves inside the backbone that carries signals between the brain and the body.",
+   "facts": [
+    "It is about 45 cm long in adults.",
+    "It is protected by the vertebrae."
+   ],
+   "stats": {
+    "Location": "Inside the spine",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "tube",
+    "path": "spinal-cord"
    }
   }
  ]
