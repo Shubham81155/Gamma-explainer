@@ -1,0 +1,105 @@
+# Gamma: a 3D explainer you can talk to
+
+An interactive 3D teaching app with a local voice guide called **Gamma**. You open it, see only Gamma, and ask for a topic
+by voice or with a button. Today the topic is the **Solar System**; the **Human Body** is designed and next on the list.
+Everything runs on your own machine: speech recognition, the language model and the voice all stay local.
+
+## What it does
+
+- **Landing screen.** The app opens with Gamma (an animated orb) in the centre. Say "open the solar system" or press a button.
+  "Main menu" or the **Home** button brings you back. The buttons also work with no microphone or voice server.
+- **Solar System.** Eight planets, the Sun and the Moon on orbits, with a speed slider, orbit lines, labels and a guided tour.
+  Click a planet for its facts, or ask Gamma: "how many moons does Jupiter have?", "which planet has the shortest day?",
+  "tell me more about Mars".
+- **Voice.** Talk to Gamma by microphone. She answers from the lesson data first (fast), then from a local knowledge base built
+  from NASA and Wikipedia text (with sources shown), and only then from a small local language model.
+- **Memory.** Gamma remembers what you covered so "tell me more" continues across visits. "What do you remember?" and
+  "forget everything" work by voice.
+- **AR / mixed reality.** On an Android phone with Chrome, place the solar system on a table and tap the planets.
+- **Phones and desktops.** The layout adapts, including a phone held sideways.
+
+## Repository layout
+
+| Folder | What it is |
+|---|---|
+| `solar-system/` | The web app (Three.js + Vite): landing page, topics, 3D scenes, AR, the orb and the voice client. |
+| `voice-server/` | The local voice backend (Python): speech to text, scripted lesson rules, knowledge base, local LLM, text to speech, memory. |
+| `docs/superpowers/` | Design documents and implementation plans for the topic system, the Human Body topic and the landing page. |
+| `CREDITS.md` | Licences and credits for textures, text and models. |
+
+Each of the first two folders has its own README with details: [`solar-system/README.md`](solar-system/README.md) and
+[`voice-server/README.md`](voice-server/README.md).
+
+## Quick start
+
+You need Node.js and, for voice, Python 3 and [Ollama](https://ollama.com). The app works without the voice server (you can
+still use the buttons, the 3D scene and click-to-select).
+
+**1. The web app**
+
+    cd solar-system
+    npm install
+    npm run dev          # http://localhost:5173
+
+**2. The voice server (optional, in a second terminal)**
+
+    cd voice-server
+    python -m venv .venv
+    .venv\Scripts\python.exe -m pip install -r requirements.txt
+    .venv\Scripts\python.exe download_models.py        # speech + voice models, roughly 170 MB
+    ollama pull qwen2.5:1.5b                           # the small local language model
+    .venv\Scripts\python.exe knowledge/fetch_corpus.py # optional: NASA + Wikipedia answers
+    .venv\Scripts\python.exe knowledge/build_index.py
+    .venv\Scripts\python.exe server.py
+
+Reload the page and press **Talk** (browsers only allow the microphone after a tap). Headphones are recommended so Gamma does
+not hear herself. The commands above use Windows paths; on macOS or Linux use `.venv/bin/python`.
+
+**3. AR on an Android phone (optional)**
+
+    cd solar-system
+    npm run dev:ar       # serves https on your network; open the address on the phone
+
+## Try saying
+
+- "Open the solar system" / "main menu"
+- "Show me Saturn", "take me to Mars"
+- "How many moons does Jupiter have?", "how long is a year on Neptune?"
+- "Which planet is the biggest?", "why does Venus spin backwards?"
+- "Faster", "slower", "pause", "reset"
+- "Tell me more", "what do you remember about me?", "forget everything"
+
+## Tests
+
+    cd voice-server
+    .venv\Scripts\python.exe -I tests/test_navigation.py
+    .venv\Scripts\python.exe -I tests/test_lesson_rules.py
+    .venv\Scripts\python.exe -I tests/test_topics.py
+    .venv\Scripts\python.exe -I tests/test_topic_routing.py
+    .venv\Scripts\python.exe -I tests/test_memory.py
+
+    cd solar-system
+    npm test             # front-end logic tests
+    npm run build        # production build
+
+The voice tests above need no models. The `tests/e2e*.py` scripts need a running server and the local language model.
+
+## How it is built
+
+The app is organised around **topics**. A topic is a lesson data file, a scene module that draws it in 3D, and a set of voice
+rules. The shared shell (camera, selection, labels, AR, the orb and the voice client) does not know about any one topic, so a
+new topic such as the Human Body can be added without changing it. The landing screen is simply the state where no topic is
+open. See the READMEs in each folder for how to add a topic.
+
+## Status and roadmap
+
+- Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
+- Next: the **Human Body** topic, with all body systems generated in code (skeleton and joints, nervous, circulatory and more) and
+  animations (heartbeat and breathing, blood flow, nerve signals, joint movement). The design is in
+  `docs/superpowers/specs/2026-12-17-human-body-topic-design.md`. Until then its button on the landing is disabled.
+
+## Credits
+
+Planet textures, NASA and Wikipedia text, and the speech and language models are used under their own licences. See
+[`CREDITS.md`](CREDITS.md). Wikipedia text is CC BY-SA 4.0, so the knowledge-base data is regenerated on each machine and is not
+stored in this repository.
