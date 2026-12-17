@@ -80,3 +80,29 @@ test('pulse: a body without a heart or lungs still starts and stops without thro
   assert.doesNotThrow(() => run(topic, 0.5));
   assert.doesNotThrow(() => topic.animate('heartbeat', false));
 });
+
+// ---- polish: no jump when the tempo changes ----
+test('breathing and heartbeat do not jump when the tempo changes mid-run', () => {
+  const { topic, anchor } = open();
+  topic.animate('breathing', true); topic.animate('heartbeat', true);
+  run(topic, 10.3);
+  for (const step of ['up', 'down']) {
+    const lung = anchor('right-lung').scale.x, heart = anchor('heart').scale.x;
+    topic.tempo(step); topic.update(0.016);
+    assert.ok(Math.abs(anchor('right-lung').scale.x - lung) < 0.01, `lung jumped ${lung} -> ${anchor('right-lung').scale.x}`);
+    assert.ok(Math.abs(anchor('heart').scale.x - heart) < 0.03, `heart jumped ${heart} -> ${anchor('heart').scale.x}`);
+  }
+});
+test('a running animation whose parts are all hidden does not keep the scene redrawing', () => {
+  const { topic } = open();
+  topic.animate('heartbeat', true);
+  assert.equal(topic.update(0.05), true);
+  topic.setLayer('circulatory', false);
+  assert.equal(topic.update(0.05), false, 'the heart is hidden: nothing to draw');
+  topic.setLayer('circulatory', true);
+  assert.equal(topic.update(0.05), true);
+  topic.animate('heartbeat', false);
+  topic.animate('breathing', true);
+  topic.isolate('digestive');
+  assert.equal(topic.update(0.05), false, 'lungs and diaphragm are all hidden again');
+});

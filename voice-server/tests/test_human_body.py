@@ -116,10 +116,12 @@ for text in ("stop", "stop everything", "pause", "freeze", "enough", "stop all")
 ok("'faster' is tempo up", act0(ask("faster")) == ("tempo", (("direction", "up"),)) and act0(ask("speed up")) == ("tempo", (("direction", "up"),)))
 ok("'slow down' is tempo down", act0(ask("slow down")) == ("tempo", (("direction", "down"),)) and act0(ask("slower")) == ("tempo", (("direction", "down"),)))
 for text, jid, side in [("bend the right elbow", "elbow-joint", "right"), ("bend the knee", "knee-joint", "both"), ("flex the left wrist", "wrist-joint", "left"),
-                        ("raise the left arm", "shoulder-joint", "left"), ("lift the right leg", "hip-joint", "right"), ("nod", "neck-joint", "both"),
-                        ("turn the head", "neck-joint", "both"), ("open the mouth", "jaw-joint", "both"), ("bend the ankle", "ankle-joint", "both"),
+                        ("raise the left arm", "shoulder-joint", "left"), ("lift the right leg", "hip-joint", "right"), ("turn the head", "neck-joint", "both"), ("shake the head", "neck-joint", "both"),
+                        ("turn the head left", "neck-joint", "left"), ("turn my head to the right", "neck-joint", "right"), ("open the mouth", "jaw-joint", "both"), ("bend the ankle", "ankle-joint", "both"),
                         ("move the left shoulder", "shoulder-joint", "left"), ("bend the back", "spine-joint", "both")]:
     ok(f"{text!r} bends {jid} {side}", act0(ask(text)) == ("joint", (("id", jid), ("side", side))))
+
+ok("'nod' is not offered: the neck joint only turns, so it would not nod", not any(a and a["name"] == "joint" for a in ask("nod").actions))
 
 # ---- collisions with the animation words (final focus 5) ----
 ok("'show the respiratory system' is still the layer", act0(ask("show the respiratory system")) == ("isolate", (("id", "respiratory"),)))

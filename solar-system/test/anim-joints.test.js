@@ -162,3 +162,50 @@ test('pose: starting a pose clears the selection and info card once', () => {
   topic.joint('shoulder', 'left'); topic.joint('elbow', 'left');
   assert.deepEqual(calls, ['clear']);
 });
+
+// ---- polish ----
+test('overlapping bends of one joint blend instead of snapping', () => {
+  const { topic } = open();
+  topic.joint('knee', 'left'); run(topic, 0.8);
+  const before = topic.rig.angle('knee-joint', 'left');
+  assert.ok(before > 20);
+  topic.joint('knee', 'both');
+  let worst = 0, last = before;
+  for (let t = 0; t < 3; t += 0.016) { topic.update(0.016); const a = topic.rig.angle('knee-joint', 'left'); worst = Math.max(worst, Math.abs(a - last)); last = a; }
+  assert.ok(worst < 3, `largest one-frame change ${worst} degrees`);
+  run(topic, 3);
+  assert.equal(topic.rig.isRest(), true);
+});
+test('turning the head left or right turns it that way (toward the body\'s own left is +x)', () => {
+  const { topic, world } = open();
+  const FRONT = [0, 18.8, 1.0];
+  topic.joint('neck', 'left'); run(topic, 1);
+  const left = probe(topic, world, 'skull', 'left', FRONT);
+  run(topic, 3);
+  topic.joint('neck', 'right'); run(topic, 1);
+  const right = probe(topic, world, 'skull', 'left', FRONT);
+  assert.ok(left.x > 0.3 && right.x < -0.3, `front of the skull went to x=${left.x} then x=${right.x}`);
+});
+test('a part\'s focus point follows its pose, so a label and the camera do not stay at the rest position', () => {
+  const { topic, world } = open();
+  const radius = topic.bodies.find((b) => b.def.id === 'radius');
+  const at = (o) => { world.updateMatrixWorld(true); return o.getWorldPosition(new THREE.Vector3()); };
+  assert.ok(radius.focus, 'the built part has a focus point');
+  near(at(radius.focus), at(radius.mesh), 1e-9);
+  topic.rig.setAngle('elbow-joint', 'left', 90);
+  assert.ok(at(radius.focus).distanceTo(at(radius.mesh)) > 1.5, 'the focus point moved with the forearm');
+  topic.rig.reset();
+  near(at(radius.focus), at(radius.mesh), 1e-9);
+});
+test('revealing a part or starting an animation during a pose keeps the earlier layers coming back, and the animation stays visible', () => {
+  const { topic } = open();
+  topic.isolate('muscular');
+  topic.joint('knee', 'left');
+  topic.reveal('heart');
+  topic.animate('heartbeat', true);
+  run(topic, 4);
+  assert.equal(topic.isAnimating('joints'), false);
+  assert.equal(topic.isLayerOn('muscular'), true, 'the muscles come back');
+  assert.equal(topic.isItemVisible('heart'), true, 'the heartbeat still has its heart');
+  assert.equal(topic.isAnimating('heartbeat'), true);
+});

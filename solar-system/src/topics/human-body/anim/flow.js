@@ -28,6 +28,7 @@ export function createBloodFlow({ THREE, root, layers, data }) {
     id: 'blood-flow',
     start() { clock = 0; streams = createStreams(THREE, root, specs, { name: 'blood-flow' }); },
     update(dt, t, tempo) { clock += dt * tempo; streams?.update(clock); },   // own clock: a tempo change never makes the cells jump
+    idle: () => specs.every((sp) => !sp.isVisible()),
     stop() { streams?.dispose(); streams = null; },
     dispose() { this.stop(); },
   };
@@ -59,6 +60,7 @@ export function createNerveSignals({ THREE, root, layers, data }) {
     id: 'nerve-signals',
     start() { clock = 0; streams = createStreams(THREE, root, specs, { name: 'nerve-signals' }); },
     update(dt, t, tempo) { clock += dt * tempo; streams?.update(clock); },
+    idle: () => specs.every((sp) => !sp.isVisible()),
     stop() { streams?.dispose(); streams = null; },
     dispose() { this.stop(); },
   };

@@ -152,3 +152,17 @@ test('a part that exists once (the aorta) is not duplicated onto the other side'
   assert.ok(paired > 5 && single > 5);
   assert.ok(mesh.count > 66, `more than the one-sided 66 particles (${mesh.count})`);
 });
+
+test('blood flow and nerve signals stop asking for redraws while their whole layer is hidden', () => {
+  const { topic } = open();
+  topic.animate('blood-flow', true);
+  assert.equal(topic.update(0.05), true);
+  topic.setLayer('circulatory', false);
+  assert.equal(topic.update(0.05), false);
+  topic.setLayer('circulatory', true);
+  assert.equal(topic.update(0.05), true);
+  topic.animate('blood-flow', false);
+  topic.animate('nerve-signals', true);
+  topic.setLayer('nervous', false);
+  assert.equal(topic.update(0.05), false);
+});

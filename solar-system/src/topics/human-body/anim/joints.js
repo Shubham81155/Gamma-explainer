@@ -76,18 +76,30 @@ export function createJoints({ data, pose }, rig) {
   const peakOf = (id) => { const [lo, hi] = range(id); return 0.5 * (hi > 0 ? hi : lo); };
   let tweens = [], demo = false, demoIndex = 0, running = false;
 
+  // One tween per side of a joint. It starts from wherever the joint is now and blends back to rest, so a second bend that
+  // overlaps the first (or the demo) carries on smoothly instead of snapping. A single-sided turn of a symmetric joint (the neck)
+  // goes toward that side: positive is toward the body's own left (+x).
+  function addTween(id, side, seconds) {
+    const j = data.joints.find((x) => x.id === id);
+    const [lo, hi] = j.rangeDeg;
+    const sides = j.paired ? (side === 'both' ? ['left', 'right'] : [side]) : ['left'];
+    const sign = !j.paired && side === 'right' && lo < 0 && hi > 0 ? -1 : 1;
+    for (const s of sides) {
+      const key = `${id}:${s}`;
+      tweens = tweens.filter((t) => t.key !== key);
+      tweens.push({ key, id, side: s, t: 0, seconds, peak: peakOf(id) * sign, from: rig.angle(id, s) });
+    }
+  }
   function bend(id, side = 'both') {
     if (!data.joints.some((j) => j.id === id)) return false;
-    const key = `${id}:${side}`;
-    tweens = tweens.filter((t) => t.key !== key);
-    tweens.push({ key, id, side, t: 0, seconds: FLEX_SECONDS, peak: peakOf(id) });
+    addTween(id, side, FLEX_SECONDS);
     return true;
   }
   function advance(dt) {
     for (const tw of tweens) {
       tw.t = Math.min(tw.seconds, tw.t + dt);
-      const done = tw.t >= tw.seconds;
-      rig.setAngle(tw.id, tw.side, done ? 0 : tw.peak * Math.sin((Math.PI * tw.t) / tw.seconds));
+      const u = tw.t / tw.seconds;
+      rig.setAngle(tw.id, tw.side, u >= 1 ? 0 : tw.peak * Math.sin(Math.PI * u) + tw.from * (1 - u));
     }
     tweens = tweens.filter((t) => t.t < t.seconds);
   }
@@ -98,8 +110,7 @@ export function createJoints({ data, pose }, rig) {
     start() { running = true; tweens = []; demoIndex = 0; pose.enter(); },
     update(dt, t, tempo) {
       if (demo && !tweens.length) {
-        const id = DEMO_ORDER[demoIndex++ % DEMO_ORDER.length];
-        tweens.push({ key: `demo:${id}`, id, side: 'both', t: 0, seconds: DEMO_SECONDS, peak: peakOf(id) });
+        addTween(DEMO_ORDER[demoIndex++ % DEMO_ORDER.length], 'both', DEMO_SECONDS);
       }
       advance(dt * tempo);
     },
