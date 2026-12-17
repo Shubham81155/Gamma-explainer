@@ -1,11 +1,10 @@
 // WebXR "immersive-ar" layer: hit-test a surface, tap to place the solar system, tap planets to select.
 // Needs Android Chrome + ARCore and a secure context (https or localhost). Desktop is unaffected.
-export function createAR({ renderer, scene, camera, world, THREE, getBodies, onSelect, onEnter, onExit }) {
+// getConfig() returns the active topic's AR settings: { scale, lift, label } (scale: metres per scene unit, lift: metres above the surface).
+export function createAR({ renderer, scene, camera, world, THREE, getBodies, getConfig, onSelect, onEnter, onExit }) {
   const enterBtn = document.getElementById('enter-ar');
   const ui = document.getElementById('ar-ui');
   const hint = document.getElementById('ar-hint');
-  const SCALE = 0.006;           // 1 scene unit = 6 mm  ->  Sun-to-Neptune is about 0.5 m
-  const LIFT = 0.12;             // metres above the tapped surface
   let session = null, hitSource = null, placed = false;
 
   const reticle = new THREE.Mesh(
@@ -24,8 +23,9 @@ export function createAR({ renderer, scene, camera, world, THREE, getBodies, onS
   controller.addEventListener('select', () => {
     if (!placed) {
       if (!reticle.visible) return;
-      world.position.setFromMatrixPosition(reticle.matrix).y += LIFT;
-      world.scale.setScalar(SCALE);
+      const cfg = getConfig();
+      world.position.setFromMatrixPosition(reticle.matrix).y += cfg.lift;
+      world.scale.setScalar(cfg.scale);
       world.visible = true; placed = true; reticle.visible = false;
       hint.hidden = true;
       return;
@@ -44,7 +44,7 @@ export function createAR({ renderer, scene, camera, world, THREE, getBodies, onS
 
   function startPlacing() {
     placed = false; world.visible = false;
-    hint.textContent = 'Move your phone slowly to find a surface, then tap to place the solar system';
+    hint.textContent = `Move your phone slowly to find a surface, then tap to place ${getConfig().label}`;
     hint.hidden = false;
   }
   document.getElementById('ar-move').onclick = startPlacing;

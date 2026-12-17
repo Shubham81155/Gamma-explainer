@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import data from './data/solar-system.json';
 import { createOrb } from './orb.js';
 import { createVoice } from './voice.js';
 import { createAR } from './ar.js';
+import { resolveHash } from './topics/registry.js';
+import { createTimeControl } from './time-control.js';
+import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
+import { createSolarSystemTopic } from './topics/solar-system.js';
 
-// ---------- scale mapping (compressed for visibility, NOT to scale) ----------
-const radiusOf = (km) => 0.8 * Math.sqrt(km / 6371);
-const distanceOf = (au) => (au === 0 ? 0 : 10 + 9 * Math.pow(au, 0.6));
-const SUN_R = 5;
+// Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
+const TOPIC_BUILDERS = { 'solar-system': createSolarSystemTopic };
+const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('scene');
@@ -19,8 +21,6 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
-const HOME = { pos: new THREE.Vector3(0, 70, 120), target: new THREE.Vector3(0, 0, 0) };
-camera.position.copy(HOME.pos);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -28,20 +28,16 @@ controls.dampingFactor = 0.08;
 controls.minDistance = 2;
 controls.maxDistance = 400;
 
-// Everything that belongs to the solar system lives in `world`, so AR can scale and place it as one object.
+// Everything that belongs to the active topic lives in `world`, so AR can scale and place it as one object.
 const world = new THREE.Group();
 scene.add(world);
-
-// Light: the Sun is the only real light source; a faint ambient keeps night sides readable.
-scene.add(new THREE.AmbientLight(0xffffff, 0.12));
-const sunLight = new THREE.PointLight(0xffffff, 3.2, 0, 0);
-world.add(sunLight);
 
 // ---------- loading ----------
 const manager = new THREE.LoadingManager();
 const bar = document.querySelector('#bar i');
+const loadingEl = document.getElementById('loading');
 manager.onProgress = (_u, done, total) => { bar.style.width = `${(done / total) * 100}%`; };
-manager.onLoad = () => document.getElementById('loading').classList.add('done');
+manager.onLoad = () => loadingEl.classList.add('done');
 const loader = new THREE.TextureLoader(manager);
 const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 function tex(file, srgb = true) {
@@ -50,107 +46,25 @@ function tex(file, srgb = true) {
   t.anisotropy = maxAniso;
   return t;
 }
+const topicEnv = { THREE, world, scene, camera, renderer, tex };
 
-// Star background
-const stars = tex(data.stars);
-stars.mapping = THREE.EquirectangularReflectionMapping;
-scene.background = stars;
-scene.backgroundIntensity = 0.5;
-
-// ---------- build bodies ----------
-const bodies = []; // { def, pivot, mesh, orbitAngle, orbitR, radius, label }
-const sphereGeo = new THREE.SphereGeometry(1, 48, 32); // shared geometry for all bodies
-
-function makeBody(def) {
-  const isSun = def.id === 'sun';
-  const radius = isSun ? SUN_R : radiusOf(def.radiusKm);
-  const orbitR = distanceOf(def.distanceAU);
-
-  const orbitGroup = new THREE.Group(); // moves along the orbit
-  const tilt = new THREE.Group();       // axial tilt
-  tilt.rotation.z = THREE.MathUtils.degToRad(def.tiltDeg);
-  orbitGroup.add(tilt);
-
-  const material = isSun
-    ? new THREE.MeshBasicMaterial({ map: tex(def.texture) })
-    : new THREE.MeshStandardMaterial({ map: tex(def.texture), roughness: 1, metalness: 0 });
-  const mesh = new THREE.Mesh(sphereGeo, material);
-  mesh.scale.setScalar(radius);
-  mesh.userData.id = def.id;
-  tilt.add(mesh);
-
-  if (def.ring) {
-    const inner = radius * 1.25, outer = radius * 2.3;
-    const g = new THREE.RingGeometry(inner, outer, 96, 1);
-    const pos = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      uv.setXY(i, (v.length() - inner) / (outer - inner), 0.5);
-    }
-    const ring = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-      map: tex(def.ring), transparent: true, side: THREE.DoubleSide, depthWrite: false,
-    }));
-    ring.rotation.x = Math.PI / 2;
-    tilt.add(ring);
-  }
-
-  world.add(orbitGroup);
-
-  // Orbit line
-  let orbitLine = null;
-  if (orbitR > 0) {
-    const pts = [];
-    for (let i = 0; i <= 128; i++) {
-      const a = (i / 128) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(a) * orbitR, 0, Math.sin(a) * orbitR));
-    }
-    orbitLine = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color: 0x4a6fb5, transparent: true, opacity: 0.35 }),
-    );
-    world.add(orbitLine);
-  }
-
-  const body = {
-    def, radius, orbitR, orbitGroup, tilt, mesh, orbitLine,
-    angle: Math.random() * Math.PI * 2, // spread planets around the Sun at start
-    spin: Math.sign(def.rotationHours) * 0.6 * Math.sqrt(24 / Math.abs(def.rotationHours)),
-  };
-  bodies.push(body);
-  return body;
-}
-data.bodies.forEach(makeBody);
-const byId = Object.fromEntries(bodies.map((b) => [b.def.id, b]));
-
-// Moon (Earth)
-const earth = byId.earth;
-const moonDef = data.moon;
-const moonMesh = new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({ map: tex(moonDef.texture), roughness: 1 }));
-const moonR = 0.22;
-moonMesh.scale.setScalar(moonR);
-const moonOrbitR = earth.radius + 1.6;
-const moonPivot = new THREE.Group();
-moonPivot.add(moonMesh);
-moonMesh.position.x = moonOrbitR;
-earth.orbitGroup.add(moonPivot);
-let moonAngle = 0;
-
-// ---------- labels & buttons ----------
+// ---------- active topic ----------
+let activeTopic = null;
+let bodies = [];   // the active topic's selectable bodies; each gets a `label` element from the shell
+let byId = {};
 const labelsEl = document.getElementById('labels');
-bodies.forEach((b) => {
-  const l = document.createElement('div');
-  l.className = 'label';
-  l.textContent = b.def.name;
-  labelsEl.appendChild(l);
-  b.label = l;
-});
-document.getElementById('scale-note').textContent = data.notes;
+const titleEl = document.getElementById('topic-title');
+const timeControlsEl = document.getElementById('time-controls');
+let dirty = true;
+let intro = null;   // camera fly-in after a topic opens: { t } runs 0 -> 1 over INTRO_SECONDS
+const INTRO_SECONDS = 1.5;
+const isHome = () => document.body.classList.contains('landing');
 
 // ---------- time ----------
 // Speed slider is logarithmic: 0 -> 0.1 days/s ... 100 -> 3000 days/s
 const speedEl = document.getElementById('speed');
 const speedVal = document.getElementById('speed-val');
-let paused = false;
+const time = createTimeControl(() => activeTopic);
 let daysPerSec = 0;
 function updateSpeed() {
   daysPerSec = 0.1 * Math.pow(30000, Number(speedEl.value) / 100);
@@ -160,7 +74,8 @@ function updateSpeed() {
 speedEl.addEventListener('input', updateSpeed);
 updateSpeed();
 const playBtn = document.getElementById('play');
-playBtn.onclick = () => { paused = !paused; playBtn.textContent = paused ? 'Play' : 'Pause'; };
+const showPaused = () => { playBtn.textContent = time.paused ? 'Play' : 'Pause'; };
+playBtn.onclick = () => { time.toggle(); showPaused(); };
 
 // ---------- selection & camera focus ----------
 let selected = null;
@@ -175,16 +90,8 @@ function fillInfo(b) {
   document.getElementById('i-name').textContent = d.name;
   document.getElementById('i-type').textContent = d.type;
   document.getElementById('i-summary').textContent = d.summary;
-  const rows = [
-    ['Radius', `${d.radiusKm.toLocaleString()} km`],
-    d.distanceAU ? ['Distance from Sun', `${d.distanceAU} AU`] : null,
-    d.orbitDays ? ['Year (orbit)', d.orbitDays >= 700 ? `${(d.orbitDays / 365.25).toFixed(1)} Earth years` : `${d.orbitDays} days`] : null,
-    ['Day (rotation)', `${Math.abs(d.rotationHours) >= 48 ? (Math.abs(d.rotationHours) / 24).toFixed(1) + ' days' : Math.abs(d.rotationHours) + ' h'}${d.rotationHours < 0 ? ' (retrograde)' : ''}`],
-    ['Axial tilt', `${d.tiltDeg}°`],
-    ['Moons', d.id === 'sun' ? '—' : String(d.moons)],
-  ].filter(Boolean);
   const table = document.getElementById('i-table');
-  table.replaceChildren(...rows.map(([k, v]) => {
+  table.replaceChildren(...activeTopic.infoRows(d).map(([k, v]) => {
     const tr = document.createElement('tr');
     const a = document.createElement('td'); a.textContent = k;
     const c = document.createElement('td'); c.textContent = v;
@@ -202,6 +109,7 @@ function select(id) {
   bodies.forEach((x) => { x.label.classList.toggle('sel', x === b); });
   fillInfo(b);
   infoEl.hidden = false;
+  intro = null;
   b.mesh.getWorldPosition(lastPos);
   following = b;
   focus = { body: b, t: 0, startDist: camera.position.distanceTo(controls.target) };
@@ -218,18 +126,85 @@ function clearSelection() {
 document.getElementById('close').onclick = clearSelection;
 
 function resetView() {
+  if (!activeTopic) return;
+  intro = null;
   clearSelection();
-  camera.position.copy(HOME.pos);
-  controls.target.copy(HOME.target);
+  camera.position.copy(activeTopic.home.pos);
+  controls.target.copy(activeTopic.home.target);
   dirty = true;
 }
 document.getElementById('reset').onclick = () => { stopTour(); resetView(); };
+
+// Switch the scene to another topic. Safe to call while something is selected or a tour is running.
+// Back to the landing: no topic is open, only Gamma and the topic buttons.
+function goHome() {
+  if (renderer.xr.isPresenting) return false;
+  stopTour();
+  clearSelection();
+  time.reset();
+  showPaused();
+  intro = null;
+  if (activeTopic) activeTopic.dispose();
+  activeTopic = null;
+  bodies = [];
+  byId = {};
+  labelsEl.replaceChildren();
+  document.body.classList.add('landing');
+  loadingEl.classList.add('done');   // also at startup: nothing is loading on the landing
+  // The canvas keeps its last picture while it fades out (CSS); wipe it once it is invisible.
+  setTimeout(() => { if (!activeTopic) renderer.clear(); }, 900);
+  dirty = true;
+  return true;
+}
+
+// Open a topic ('solar-system'), or go back to the landing ('home'). Asking for the open topic just resets its view.
+// `animate` false skips the camera fly-in (deep links).
+function setTopic(id, { animate = true } = {}) {
+  if (id === 'home') return goHome();
+  const build = TOPIC_BUILDERS[id];
+  if (!build) return false;
+  if (renderer.xr.isPresenting) return false;
+  if (activeTopic && activeTopic.id === id) { resetView(); return true; }
+  stopTour();
+  clearSelection();
+  time.reset();
+  showPaused();
+  if (activeTopic) activeTopic.dispose();
+  labelsEl.replaceChildren();
+  activeTopic = build(topicEnv);
+  bodies = activeTopic.bodies;
+  byId = Object.fromEntries(bodies.map((b) => [b.def.id, b]));
+  bodies.forEach((b) => {
+    const l = document.createElement('div');
+    l.className = 'label';
+    l.textContent = b.def.name;
+    labelsEl.appendChild(l);
+    b.label = l;
+  });
+  titleEl.textContent = activeTopic.title;
+  document.getElementById('scale-note').textContent = activeTopic.notes;
+  timeControlsEl.hidden = !activeTopic.timeControls;
+  activeTopic.setOrbitsVisible?.(document.getElementById('t-orbits').checked);
+  camera.position.copy(activeTopic.home.pos);
+  controls.target.copy(activeTopic.home.target);
+  document.body.classList.remove('landing');
+  intro = null;
+  if (animate) {
+    const p = introPosition(activeTopic.home.pos, activeTopic.home.target, 0);
+    camera.position.set(p.x, p.y, p.z);
+    intro = { t: 0 };
+  }
+  // A topic that loads no textures never triggers manager.onLoad, so hide the overlay when nothing is pending.
+  if (manager.itemsLoaded === manager.itemsTotal) loadingEl.classList.add('done');
+  dirty = true;
+  return true;
+}
 
 // Click to select (ignore drags)
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 let downAt = null;
-canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; intro = null; });
 canvas.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -244,7 +219,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 // Toggles
-document.getElementById('t-orbits').onchange = (e) => { bodies.forEach((b) => b.orbitLine && (b.orbitLine.visible = e.target.checked)); dirty = true; };
+document.getElementById('t-orbits').onchange = (e) => { activeTopic?.setOrbitsVisible?.(e.target.checked); dirty = true; };
 document.getElementById('t-labels').onchange = (e) => { labelsEl.style.display = e.target.checked ? '' : 'none'; };
 
 // Tour
@@ -253,6 +228,7 @@ const tourBtn = document.getElementById('tour');
 function stopTour() { clearInterval(tourTimer); tourTimer = null; tourBtn.textContent = 'Tour'; }
 tourBtn.onclick = () => {
   if (tourTimer) { stopTour(); return; }
+  if (!bodies.length) return;
   tourIdx = 0; select(bodies[0].def.id); tourBtn.textContent = 'Stop tour';
   tourTimer = setInterval(() => { tourIdx = (tourIdx + 1) % bodies.length; select(bodies[tourIdx].def.id); }, 7000);
 };
@@ -269,7 +245,6 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------- loop ----------
-let dirty = true;
 controls.addEventListener('change', () => { dirty = true; });
 const clock = new THREE.Clock();
 const vp = new THREE.Vector3();
@@ -277,18 +252,17 @@ const vp = new THREE.Vector3();
 function frame(_time, xrFrame) {
   const inXR = renderer.xr.isPresenting;
   const dt = Math.min(clock.getDelta(), 0.1);
+  if (!activeTopic) return;   // landing: nothing to draw
 
-  if (!paused) {
-    const days = daysPerSec * dt;
-    for (const b of bodies) {
-      if (b.def.orbitDays > 0) b.angle += (days / b.def.orbitDays) * Math.PI * 2;
-      b.orbitGroup.position.set(Math.cos(b.angle) * b.orbitR, 0, Math.sin(b.angle) * b.orbitR);
-      b.mesh.rotation.y += b.spin * dt;
-    }
-    moonAngle += (days / moonDef.orbitDays) * Math.PI * 2;
-    moonPivot.rotation.y = -moonAngle;
+  if (intro && !inXR) {
+    intro.t += dt / INTRO_SECONDS;
+    const p = introPosition(activeTopic.home.pos, activeTopic.home.target, intro.t);
+    camera.position.set(p.x, p.y, p.z);
+    if (intro.t >= 1) intro = null;
     dirty = true;
   }
+
+  if (activeTopic.update(dt, { paused: time.paused, daysPerSec })) dirty = true;
 
   // Follow the selected body and ease the camera in
   if (following && !inXR) {
@@ -299,7 +273,7 @@ function frame(_time, xrFrame) {
     if (focus) {
       focus.t = Math.min(1, focus.t + dt / 1.2);
       const k = 1 - Math.pow(1 - focus.t, 3);
-      const goal = following.radius * 4 + 3;
+      const goal = activeTopic.focusDistance(following);
       const dist = THREE.MathUtils.lerp(focus.startDist, goal, k);
       const dir = camera.position.clone().sub(controls.target).normalize();
       camera.position.copy(controls.target).addScaledVector(dir, dist);
@@ -331,41 +305,55 @@ resize();
 renderer.setAnimationLoop(frame);   // required for WebXR; behaves like requestAnimationFrame on desktop
 
 // ---------- AR / mixed reality (WebXR, Android Chrome) ----------
-const AR_BOOST = 2.5;   // planets are drawn bigger in AR so they are tappable at table scale
 const ar = createAR({
   renderer, scene, camera, world, THREE,
   getBodies: () => bodies.map((b) => ({ id: b.def.id, mesh: b.mesh })),
+  getConfig: () => activeTopic?.ar ?? { scale: 0.05, lift: 0.1, label: 'it' },
   onSelect: (id) => { stopTour(); select(id); },
-  onEnter: () => {
-    scene.background = null;
-    bodies.forEach((b) => { if (b.def.id !== 'sun') b.tilt.scale.setScalar(AR_BOOST); });
-    moonMesh.parent.position.set(0, 0, 0); moonMesh.position.x = earth.radius * AR_BOOST + 1.6;
-    clearSelection();
-  },
-  onExit: () => {
-    scene.background = stars;
-    bodies.forEach((b) => b.tilt.scale.setScalar(1));
-    moonMesh.position.x = moonOrbitR;
-    dirty = true;
-  },
+  onEnter: () => { activeTopic?.ar.onEnter(); clearSelection(); },
+  onExit: () => { activeTopic?.ar.onExit(); dirty = true; },
 });
 
-// Deep link: /#saturn opens with Saturn selected
-const hashId = location.hash.slice(1);
-if (hashId) select(hashId);
+// Deep link: /#saturn opens with Saturn selected; /#solar-system picks a topic
+const hashTarget = resolveHash(location.hash);
+if (hashTarget && BUILDER_IDS.includes(hashTarget.topicId)) {
+  setTopic(hashTarget.topicId, { animate: false });
+  if (hashTarget.bodyId) select(hashTarget.bodyId);
+} else {
+  goHome();   // no topic yet: the page starts on the landing
+}
 
-// Public hook for the future AI orb: window.solar.select('earth'), .setSpeed(0..100) ...
+// Landing buttons (the voice-free way in) and the Home button
+const landingTopicsEl = document.getElementById('landing-topics');
+for (const t of LANDING_TOPICS) {
+  const b = document.createElement('button');
+  b.dataset.topic = t.id;
+  if (canOpen(t.id, BUILDER_IDS)) {
+    b.textContent = t.label;
+    b.onclick = () => setTopic(t.id);
+  } else {
+    b.textContent = `${t.label} (coming soon)`;
+    b.disabled = true;
+    b.title = 'Coming soon';
+  }
+  landingTopicsEl.appendChild(b);
+}
+document.getElementById('home-btn').onclick = () => { goHome(); };
+
+// Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
   select, reset: resetView,
-  setSpeed: (v) => { speedEl.value = v; updateSpeed(); },
-  pause: (p) => { paused = p; playBtn.textContent = paused ? 'Play' : 'Pause'; },
-  bodies: () => data.bodies.map((b) => ({ id: b.id, name: b.name })),
+  setSpeed: (v) => { if (time.canChangeSpeed()) { speedEl.value = v; updateSpeed(); } },
+  pause: (p) => { time.setPaused(p); showPaused(); },
+  bodies: () => (activeTopic ? activeTopic.data.bodies.map((b) => ({ id: b.id, name: b.name })) : []),
   selected: () => (selected ? selected.def.id : null),
-  speedBy: (dir) => { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); },
+  speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
+  topic: () => (activeTopic ? activeTopic.id : 'home'),
+  setTopic,
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------
-const orb = createOrb(document.getElementById('orb'), { size: innerWidth < 700 ? 130 : 190 });
+const orb = createOrb(document.getElementById('orb'), { size: 300 });   // drawn large; CSS (--orb-size) scales it for the corner
 window.orb = orb;   // debugging handle: orb.setState('LISTENING')
 
 // The orb reacts when a planet is chosen (placeholder for "the orb will explain this")
@@ -382,6 +370,7 @@ let captionTimer = null;
 const voice = createVoice({
   orb,
   getSelected: () => window.solar.selected(),
+  getTopic: () => window.solar.topic(),
   ui: {
     setStatus: (t, ok) => { statusEl.textContent = ok ? '' : t; statusEl.hidden = ok; statusEl.classList.toggle('bad', !ok); },   // only show problems
     setMic: (enabled, sttOk, on = false) => {
@@ -418,6 +407,8 @@ const voice = createVoice({
   },
 });
 talkBtn.onclick = () => voice.toggleMic();
+// On the landing, tapping Gamma herself wakes her too.
+document.getElementById('orb').addEventListener('click', () => { if (isHome() && !talkBtn.disabled) voice.toggleMic(); });
 
 // ---------- Collapsible controls bar (state remembered between visits) ----------
 const controlsEl = document.getElementById('controls');

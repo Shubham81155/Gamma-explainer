@@ -6,14 +6,14 @@
   <title>Solar System Explainer</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
-<body>
+<body class="landing">
   <canvas id="scene" aria-label="Interactive 3D solar system"></canvas>
   <div id="labels"></div>
 
-  <div id="loading"><div>Loading solar system…</div><div id="bar"><i></i></div></div>
+  <div id="loading"><div>Loading…</div><div id="bar"><i></i></div></div>
 
   <header id="top">
-    <h1>The Solar System</h1>
+    <h1 id="topic-title">The Solar System</h1>
     <p id="scale-note"></p>
   </header>
 
@@ -27,11 +27,16 @@
   </aside>
 
   <div id="orb-wrap">
+    <div id="landing-head">
+      <h1 id="landing-title">Hi, I'm Gamma</h1>
+      <p id="landing-prompt">Tap me or the Talk button and ask for the solar system or the human body. Or pick one below.</p>
+    </div>
     <div id="caption" hidden aria-live="polite"></div>
     <div id="sources" hidden></div>
     <div id="voice-row">
       <button id="talk" disabled>Talk</button>
     </div>
+    <div id="landing-topics"></div>
     <div id="voice-status" class="bad" role="status">Connecting to voice server…</div>
     <div id="orb"></div>
   </div>
@@ -39,14 +44,17 @@
   <footer id="controls">
     <button id="controls-toggle" aria-expanded="true" aria-controls="controls-body" title="Hide controls" aria-label="Hide controls">&#9660;</button>
     <div id="controls-body">
-      <button id="play">Pause</button>
-      <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
-      <span id="speed-val"></span>
-      <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
+      <span id="time-controls">
+        <button id="play">Pause</button>
+        <label>Speed <input id="speed" type="range" min="0" max="100" value="45" /></label>
+        <span id="speed-val"></span>
+        <label><input id="t-orbits" type="checkbox" checked /> Orbits</label>
+      </span>
       <label><input id="t-labels" type="checkbox" checked /> Labels</label>
       <button id="tour">Tour</button>
       <button id="reset">Reset view</button>
       <button id="enter-ar" hidden>Enter AR</button>
+      <button id="home-btn" title="Back to the start">Home</button>
     </div>
   </footer>
 

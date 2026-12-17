@@ -7,15 +7,40 @@ Interactive 3D solar system (Three.js + Vite). Phase 1 of the lightweight 3D exp
     npm run dev        # http://localhost:5173
     npm run build      # production build in dist/
 
-Deep link to a planet: `/#saturn`
+The app opens on a **landing screen**: just Gamma (the orb) in the centre, a prompt, the Talk button and two quiet buttons
+("Solar System", "Human Body"). Tap Talk (or tap Gamma) and say e.g. "open the solar system"; or use the buttons, which work
+without the voice server or a microphone. The orb then shrinks to its corner and the camera flies in. To return: say
+"main menu" / "start screen" / "back to the start", or press **Home** in the controls bar. ("go home" still just resets the
+camera.) The Human Body button is disabled ("coming soon") until that topic is built.
+
+Deep links skip the landing: `/#saturn` (a topic works too: `/#solar-system`, `/#solar`). No hash, or an unknown one, shows the landing.
+
+    npm test           # pure-logic tests (URL hash routing), node --test
 
 ## Lesson data
 All planet facts live in `src/data/solar-system.json`. Add or edit facts there, no code changes needed.
 Sizes and distances are compressed for visibility (not to scale); orbital periods use real ratios.
 
-## Hook for the future AI orb
-`window.solar.select('earth')`, `.setSpeed(0..100)`, `.pause(true)`, `.reset()`.
-A `planet:selected` event fires on `window` when a planet is chosen.
+## Topics
+The app shows one *topic* at a time. A topic is three things:
+1. a lesson data file in `src/data/<id>.json` (`title`, `notes`, `bodies` with `id`, `name`, `type`, `summary`, `facts`),
+2. a scene module `src/topics/<id>.js` exporting `create<Name>Topic(env)` (see `solar-system.js` for the full shape:
+   `bodies`, `home`, `timeControls`, `infoRows(def)`, `focusDistance(body)`, `update(dt, state)` returning true when a redraw is
+   needed, `setOrbitsVisible(v)`, `ar: { scale, lift, label, onEnter, onExit }`, `dispose()`),
+3. voice rules in `../voice-server/topics/<id>.py`.
+
+To add one: write those three, add the builder to `TOPIC_BUILDERS` in `src/main.js`, add its ids to `TOPIC_META` in
+`src/topics/registry.js`, and register the Python topic in `../voice-server/topics/__init__.py`. `dispose()` must remove
+everything the topic added to `scene` and `world`.
+
+AR placement size comes from the active topic (`topic.ar.scale` metres per scene unit, `topic.ar.lift` metres above the surface).
+
+To add a topic to the landing: add it to `LANDING_TOPICS` in `src/landing.js` (set `available: true` once `TOPIC_BUILDERS` in
+`src/main.js` has a builder for it), and to `NAV` / `NAMES` (and remove it from `COMING_SOON`) in `../voice-server/topics/__init__.py`.
+
+## Hooks for the AI orb and voice actions
+`window.solar.select('earth')`, `.setSpeed(0..100)`, `.pause(true)`, `.reset()`, `.topic()` (active topic id, or `'home'` on the
+landing) and `.setTopic(id)` (`'home'` returns to the landing; asking for the open topic resets its view). A `planet:selected` event fires on `window` when a body is chosen.
 
 ## Texture credits
 Planet, Moon, Sun and star-field textures from Solar System Scope (solarsystemscope.com/textures),
