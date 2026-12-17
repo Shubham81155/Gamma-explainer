@@ -1,0 +1,68 @@
+"""Topic navigation: opening a topic, coming-soon topics, returning to the landing. No models needed.
+Run from voice-server:  .venv\\Scripts\\python.exe -I tests/test_navigation.py"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, HERE)
+import lesson  # noqa: E402
+import topics  # noqa: E402
+from _stub_topic import STUB  # noqa: E402
+
+
+def first(reply):
+    a = reply.actions[0] if reply.actions else None
+    return (a["name"], a["args"].get("id")) if a else None
+
+
+def says(reply):
+    return " ".join(reply.say)
+
+
+solar = topics.get(None)
+checks = []
+for text in ("open the solar system", "take me to the solar system", "solar system", "the solar system", "switch to the solar system"):
+    r = lesson.interpret(text, None, solar)
+    checks.append((f"{text!r} opens the solar system", (r.matched, first(r)) == ("open-topic", ("topic", "solar-system"))))
+for text in ("go to the human body", "show me anatomy", "human body"):
+    r = lesson.interpret(text, None, solar)
+    checks.append((f"{text!r} is coming soon, no navigation", r.matched == "coming-soon" and not r.actions and "isn't ready" in says(r)))
+r = lesson.interpret("go to the human body", None, solar)
+checks.append(("coming-soon reply offers what exists", "Solar System" in says(r) and "Human Body" in says(r)))
+for text in ("main menu", "back to the start", "home screen", "take me to the start screen"):
+    r = lesson.interpret(text, None, solar)
+    checks.append((f"{text!r} goes home", (r.matched, first(r)) == ("go-home", ("topic", "home"))))
+checks.append(("'go home' still resets the view", lesson.interpret("go home", "mars", solar).matched == "reset"))
+checks.append(("'tell me about the solar system' is not navigation", lesson.interpret("tell me about the solar system", None, solar).matched != "open-topic"))
+checks.append(("navigation works in any topic", first(lesson.interpret("open the solar system", None, STUB)) == ("topic", "solar-system")))
+checks.append(("'whole solar system' inside a topic still resets", lesson.interpret("show me the whole solar system", None, solar).matched == "reset"))
+
+# On the landing (home=True)
+r = lesson.interpret("show me the whole solar system", None, solar, home=True)
+checks.append(("landing: 'whole solar system' opens it", (r.matched, first(r)) == ("open-topic", ("topic", "solar-system"))))
+r = lesson.interpret("hello", None, solar, home=True)
+checks.append(("landing greeting names both topics", r.matched == "greeting" and "Solar System" in says(r) and "Human Body" in says(r)))
+r = lesson.interpret("what can you do", None, solar, home=True)
+checks.append(("landing help names both topics", r.matched == "help" and "Solar System" in says(r) and "Human Body" in says(r)))
+checks.append(("greeting inside a topic is unchanged", "any planet" in says(lesson.interpret("hello", None, solar))))
+
+# Action validation
+v = lambda args: lesson.validate_action("topic", args, solar)
+checks += [
+    ("topic home is valid", v({"id": "home"}) == {"name": "topic", "args": {"id": "home"}}),
+    ("topic solar-system is valid", v({"id": "solar-system"}) is not None),
+    ("unbuilt human-body is not a valid action", v({"id": "human-body"}) is None),
+    ("unknown topic id is invalid", v({"id": "zzz"}) is None),
+    ("non-string id is invalid and does not raise", v({"id": ["x"]}) is None),
+    ("missing args is invalid", lesson.validate_action("topic", None, solar) is None),
+    ("select with an unhashable id does not raise", lesson.validate_action("select", {"id": ["x"]}, solar) is None),
+    ("registered ids include solar-system", "solar-system" in topics.registered_ids()),
+    ("display names", topics.display_name("solar-system") == "Solar System" and topics.display_name("human-body") == "Human Body"),
+]
+
+bad = [n for n, ok in checks if not ok]
+if bad:
+    print("FAIL:\n  " + "\n  ".join(bad))
+    sys.exit(1)
+print(f"OK: {len(checks)} checks")

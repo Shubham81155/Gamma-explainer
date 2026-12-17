@@ -11,7 +11,7 @@ import topics
 from topics.base import has as _has
 
 # Actions the server may send to the browser. The time actions only exist for topics with time controls.
-ACTIONS = {"select", "speed", "pause", "play", "reset"}
+ACTIONS = {"select", "speed", "pause", "play", "reset", "topic"}
 TIME_ACTIONS = {"speed", "pause", "play"}
 
 
@@ -24,8 +24,12 @@ def validate_action(name, args, topic=None):
     if name not in ACTIONS or (name in TIME_ACTIONS and not topic.time_controls):
         return None
     args = args or {}
+    if name == "topic":      # navigation: the landing ("home") or a built topic; never a topic that has no scene yet
+        tid = args.get("id")
+        return {"name": name, "args": {"id": tid}} if isinstance(tid, str) and (tid == "home" or tid in topics.registered_ids()) else None
     if name == "select":
-        return {"name": name, "args": {"id": args.get("id")}} if args.get("id") in topic.bodies else None
+        bid = args.get("id")
+        return {"name": name, "args": {"id": bid}} if isinstance(bid, str) and bid in topic.bodies else None
     if name == "speed":
         d = args.get("direction")
         return {"name": name, "args": {"direction": d}} if d in ("up", "down") else None
@@ -93,7 +97,25 @@ def _split_sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(\u201c])", text) if s.strip()]
 
 
-def interpret(text, selected=None, topic=None):
+HOME_PHRASES = ("main menu", "start screen", "back to the start", "landing page", "home screen")
+NAV_VERBS = ("open", "take me to", "go to", "show me", "switch to", "start", "explore", "visit", "launch", "let's see", "lets see")
+
+
+def _nav_target(t):
+    """Topic id the text asks to open ('open the solar system', or just 'solar system'), else None."""
+    for tid, names in topics.NAV.items():
+        for name in names:
+            if _has(t, name) and (t in (name, "the " + name) or _has(t, *NAV_VERBS)):
+                return tid
+    return None
+
+
+def _topic_names():
+    names = [topics.display_name(tid) for tid in topics.NAV]
+    return " or the ".join(n for n in names if n)
+
+
+def interpret(text, selected=None, topic=None, home=False):
     topic = _topic(topic)
     bodies = topic.bodies
     t = _norm(text)
@@ -105,6 +127,16 @@ def interpret(text, selected=None, topic=None):
 
     mentioned = body_in(t, topic)
     target = mentioned or (selected if selected in bodies else None)
+
+    # --- navigation between topics and the landing (works everywhere) ---
+    if _has(t, *HOME_PHRASES):
+        return Reply([act("topic", {"id": "home"})], ["Going back to the start."], matched="go-home")
+    nav = _nav_target(t)
+    if nav and (home or "whole" not in t.split()):
+        if nav in topics.registered_ids():
+            return Reply([act("topic", {"id": nav})], [f"Opening the {topics.display_name(nav)}."], matched="open-topic")
+        built = " and the ".join(topics.display_name(i) for i in topics.registered_ids() if topics.display_name(i))
+        return Reply(say=[f"The {topics.display_name(nav)} isn't ready yet. I can open the {built}."], matched="coming-soon")
 
     # --- playback / speed commands (only topics with time controls) ---
     if topic.time_controls:
@@ -127,8 +159,12 @@ def interpret(text, selected=None, topic=None):
 
     # --- greetings / meta ---
     if t in ("hi", "hello", "hey", "hello gamma", "hi gamma", "hey gamma") or t.startswith(("hello ", "hi there", "hey there")):
+        if home:
+            return Reply(say=[f"Hi, I'm Gamma. Would you like the {_topic_names()}?"], matched="greeting")
         return Reply(say=[topic.greeting], matched="greeting")
     if _has(t, "what can you do", "help", *topic.help_phrases):
+        if home:
+            return Reply(say=[f"I can open the {_topic_names()}. Just say which one, or tap a button."], matched="help")
         return Reply(say=list(topic.help_say), matched="help")
 
     # --- superlatives: which planet has the ... ---

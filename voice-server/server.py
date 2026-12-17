@@ -7,10 +7,12 @@ Protocol (browser <-> server)
   browser -> server  binary : PCM16 mono 16 kHz audio of ONE utterance (sent while the user speaks)
   browser -> server  JSON   : {"type":"utterance.end","selected":"earth","topic":"solar-system"}   process the buffered audio
                               {"type":"text","text":"...","selected":"earth","topic":"solar-system"} typed input (testing / accessibility)
-                              "topic" is optional: missing or unknown means "solar-system".
+                              "topic" is optional: missing or unknown means "solar-system"; "home" means the landing (no topic open).
                               {"type":"interrupt"}                           barge-in: stop everything now
   server -> browser  JSON   : {"type":"ready"} {"type":"state","state":"PROCESSING|SPEAKING|LISTENING"}
                               {"type":"transcript","text":"..."} {"type":"action","name":"select","args":{...}}
+                              action names: select, speed, pause, play, reset, and topic ({"id":"home|solar-system"}: open a topic or
+                              return to the landing)
                               {"type":"say","text":"..."} {"type":"audio.start","sampleRate":22050}
                               {"type":"audio.end"} {"type":"metrics",...} {"type":"error","message":"..."}
   server -> browser  binary : PCM16 mono audio chunks (between audio.start and audio.end)
@@ -289,7 +291,7 @@ class Session:
         if self.task and not self.task.done():
             self.task.cancel()
 
-    async def handle(self, source, selected, topic):
+    async def handle(self, source, selected, topic, home=False):
         """source: bytes (audio) or str (typed text)."""
         m = {}
         t0 = time.perf_counter()
@@ -311,7 +313,7 @@ class Session:
                 await self.speak(cmd, m, t0)
                 return
 
-            reply = lesson.interpret(text, selected, topic)
+            reply = lesson.interpret(text, selected, topic, home)
             m["route"] = reply.matched
             if reply.matched == "greeting" and MEM and lesson.memory_body_name(self.last_body) and MEM.summary()["questions"]:
                 reply.say = [f"Welcome back. Last time we looked at {lesson.memory_body_name(self.last_body)}. "
@@ -428,10 +430,10 @@ class Session:
                 await self.send({"type": "state", "state": "LISTENING"})
                 return
             self.cancel()
-            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic"))))
+            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home"))
         elif kind == "text":
             self.cancel()
-            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected"), topics.get(d.get("topic"))))
+            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home"))
 
 
 async def handler(ws):
