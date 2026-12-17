@@ -92,3 +92,5 @@ body.landing #sources{order:5;text-align:center}
 #landing-topics button:hover:not(:disabled){background:#162244;color:#e8eefc}
 #landing-topics button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:700px){body.landing{--orb-size:220px}body.landing #orb-wrap{transform:translate(calc(-50vw + 14px + 50%),calc(-50vh + 96px + 50%))}body.landing #landing-head h1{font-size:22px}}
+/* Short screens (a phone held sideways): shrink the landing so the title and the topic buttons stay on screen. */
+@media(max-height:520px){body.landing{--orb-size:130px}body.landing #orb-wrap{gap:6px}body.landing #landing-prompt{display:none}body.landing #landing-head h1{font-size:20px}}

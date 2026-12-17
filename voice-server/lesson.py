@@ -101,11 +101,24 @@ HOME_PHRASES = ("main menu", "start screen", "back to the start", "landing page"
 NAV_VERBS = ("open", "take me to", "go to", "show me", "switch to", "start", "explore", "visit", "launch", "let's see", "lets see")
 
 
+def _nav_lead(verbs):
+    return r"(?:please )?(?:(?:can you |could you |i want to |i would like to )?(?:" + "|".join(re.escape(v) for v in verbs) + r") )?"
+
+
+_NAV_LEAD = _nav_lead(NAV_VERBS)
+_NAV_LEAD_LOOSE = _nav_lead([v for v in NAV_VERBS if v != "start"])   # 'start the planets' more likely means 'start them moving'
+
+
 def _nav_target(t):
-    """Topic id the text asks to open ('open the solar system', or just 'solar system'), else None."""
+    """Topic id the text asks to open, else None. The WHOLE utterance must be the command ('open the solar system please',
+    'take me to the human body', or just the main name), so questions that merely mention a topic are not navigation.
+    Looser synonyms ('planets') need a verb, and not 'start'; only the main name works bare."""
     for tid, names in topics.NAV.items():
-        for name in names:
-            if _has(t, name) and (t in (name, "the " + name) or _has(t, *NAV_VERBS)):
+        for i, name in enumerate(names):
+            body = r"(?:the )?(?:whole )?" + re.escape(name) + r"(?: please)?"
+            if i == 0 and (re.fullmatch(_NAV_LEAD + body, t) or re.fullmatch(r"(?:please )?" + body, t)):
+                return tid
+            if i > 0 and re.fullmatch(_NAV_LEAD_LOOSE + body, t) and re.search(r"\b(?:" + "|".join(re.escape(v) for v in NAV_VERBS if v != "start") + r")\b", t):
                 return tid
     return None
 
@@ -116,6 +129,25 @@ def _topic_names():
 
 
 def interpret(text, selected=None, topic=None, home=False):
+    """Turn a transcript into actions + speech. `home` is true while the browser shows the landing (no topic open)."""
+    reply = _interpret(text, selected, topic, home)
+    return _for_landing(reply, _topic(topic)) if home else reply
+
+
+# Replies that only make sense with a scene on screen. On the landing they either open the topic first or ask for a choice.
+_NEEDS_TOPIC = {"pause", "play", "speed-up", "speed-down", "reset", "need-target"}
+_SCENE_REPLIES = {"select", "explain", "name-only", "superlative", "why-fact", "more", "fact-lookup"}
+
+
+def _for_landing(reply, topic):
+    if reply.matched in _NEEDS_TOPIC:
+        return Reply(say=[f"Pick a topic first: the {_topic_names()}."], matched="need-topic")
+    if reply.matched in _SCENE_REPLIES or reply.matched.startswith("attr:"):
+        reply.actions = [validate_action("topic", {"id": topic.id}, topic)] + [a for a in reply.actions if a]
+    return reply
+
+
+def _interpret(text, selected, topic, home):
     topic = _topic(topic)
     bodies = topic.bodies
     t = _norm(text)

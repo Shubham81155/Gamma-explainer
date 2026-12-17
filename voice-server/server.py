@@ -315,7 +315,7 @@ class Session:
 
             reply = lesson.interpret(text, selected, topic, home)
             m["route"] = reply.matched
-            if reply.matched == "greeting" and MEM and lesson.memory_body_name(self.last_body) and MEM.summary()["questions"]:
+            if reply.matched == "greeting" and not home and MEM and lesson.memory_body_name(self.last_body) and MEM.summary()["questions"]:
                 reply.say = [f"Welcome back. Last time we looked at {lesson.memory_body_name(self.last_body)}. "
                              "Say tell me more to continue, or ask me anything."]
             if reply.more:                                 # new information about the current topic

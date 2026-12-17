@@ -61,6 +61,40 @@ checks += [
     ("display names", topics.display_name("solar-system") == "Solar System" and topics.display_name("human-body") == "Human Body"),
 ]
 
+# ---- Navigation must only match a whole command; solar-system questions and commands keep their old answers ----
+def not_nav(text, topic=solar, home=False):
+    r = lesson.interpret(text, None, topic, home)
+    return r.matched not in ("open-topic", "coming-soon", "go-home")
+
+for text in ("how did the solar system start", "what's the best way to explore the solar system", "show me the planets with rings",
+             "start the planets", "planets", "show me how the sun affects the human body", "tell me about the human body",
+             "how many planets are in the solar system"):
+    checks.append((f"{text!r} is not navigation", not_nav(text)))
+r = lesson.interpret("show me the biggest planet in the solar system", None, solar)
+checks.append(("biggest planet question keeps its superlative answer", (r.matched, first(r)) == ("superlative", ("select", "jupiter"))))
+r = lesson.interpret("show me earth's place in the solar system", None, solar)
+checks.append(("show me earth ... still selects earth", first(r) == ("select", "earth")))
+for text in ("open the solar system please", "please take me to the solar system", "can you open the solar system", "show me the planets", "let's see the solar system"):
+    r = lesson.interpret(text, None, solar)
+    checks.append((f"{text!r} is navigation", r.matched == "open-topic"))
+checks.append(("bare 'planets' only counts with a verb", lesson.interpret("planets", None, solar).matched != "open-topic"))
+
+# ---- On the landing there is no scene: scene commands open the topic first or say to pick one ----
+def home(text, selected=None):
+    return lesson.interpret(text, selected, solar, home=True)
+
+for text in ("reset", "pause", "start over", "go home", "make it faster", "how many moons"):
+    r = home(text)
+    checks.append((f"landing: {text!r} asks for a topic, no scene action", r.matched == "need-topic" and not r.actions and "first" in says(r)))
+r = home("tell me about mars")
+checks.append(("landing: 'tell me about mars' opens the topic then selects", [(a["name"], a["args"].get("id")) for a in r.actions if a] == [("topic", "solar-system"), ("select", "mars")]))
+r = home("which planet has the most moons")
+checks.append(("landing: superlative opens the topic first", first(r) == ("topic", "solar-system")))
+r = home("tell me more")
+checks.append(("landing: 'tell me more' opens the topic first and still asks for more", first(r) == ("topic", "solar-system") and r.more))
+checks.append(("landing: a plain question is untouched", home("tell me a joke").matched == "llm"))
+checks.append(("inside a topic, 'reset' is unchanged", lesson.interpret("reset", None, solar).matched == "reset"))
+
 bad = [n for n, ok in checks if not ok]
 if bad:
     print("FAIL:\n  " + "\n  ".join(bad))
