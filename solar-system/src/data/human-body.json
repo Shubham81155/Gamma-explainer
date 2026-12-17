@@ -1705,6 +1705,115 @@
     ]
    ],
    "radius": 0.18
+  },
+  {
+   "id": "ureters",
+   "points": [
+    [
+     1.05,
+     10.9,
+     -0.5
+    ],
+    [
+     0.9,
+     10.0,
+     -0.35
+    ],
+    [
+     0.55,
+     9.2,
+     -0.1
+    ],
+    [
+     0.25,
+     8.95,
+     0.2
+    ]
+   ],
+   "radius": 0.04
+  },
+  {
+   "id": "urethra",
+   "points": [
+    [
+     0,
+     8.7,
+     0.3
+    ],
+    [
+     0,
+     8.3,
+     0.45
+    ],
+    [
+     0,
+     7.9,
+     0.5
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "thoracic-duct",
+   "points": [
+    [
+     0,
+     10.8,
+     -0.3
+    ],
+    [
+     -0.1,
+     12.5,
+     -0.3
+    ],
+    [
+     -0.05,
+     14.5,
+     -0.25
+    ],
+    [
+     0.2,
+     15.9,
+     -0.1
+    ],
+    [
+     0.55,
+     16.4,
+     0.0
+    ]
+   ],
+   "radius": 0.05
+  },
+  {
+   "id": "lymphatic-vessels",
+   "points": [
+    [
+     1.45,
+     2.0,
+     0.4
+    ],
+    [
+     1.5,
+     4.0,
+     0.45
+    ],
+    [
+     1.4,
+     6.0,
+     0.5
+    ],
+    [
+     1.2,
+     8.0,
+     0.55
+    ],
+    [
+     0.9,
+     9.0,
+     0.5
+    ]
+   ],
+   "radius": 0.025
   }
  ],
  "joints": [
@@ -1908,38 +2017,6 @@
   }
  ],
  "bodies": [
-  {
-   "id": "skin",
-   "name": "Skin",
-   "type": "Skin",
-   "systems": [
-    "integumentary"
-   ],
-   "aliases": [
-    "skin layer",
-    "body surface"
-   ],
-   "summary": "The body's outer covering. It protects, keeps in water and helps control temperature.",
-   "facts": [
-    "Skin is the body's largest organ.",
-    "Sunlight on the skin helps the body make vitamin D.",
-    "The outer layer of skin renews itself about every month."
-   ],
-   "stats": {
-    "Location": "Covers the whole body",
-    "Size": "About 2 square metres in an adult"
-   },
-   "sizeCm": 175,
-   "pickable": false,
-   "gen": {
-    "shape": "skin",
-    "pos": [
-     0,
-     10,
-     0
-    ]
-   }
-  },
   {
    "id": "skull",
    "name": "Skull",
@@ -6693,6 +6770,806 @@
      0.2,
      0.3
     ]
+   }
+  },
+  {
+   "id": "kidneys",
+   "name": "Kidneys",
+   "type": "Organ",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [
+    "kidney"
+   ],
+   "summary": "Two bean-shaped organs that filter the blood and make urine.",
+   "facts": [
+    "Together they filter about 180 litres of blood a day.",
+    "Each kidney is about the size of a fist."
+   ],
+   "stats": {
+    "Location": "Either side of the spine, under the ribs",
+    "Size": "About 11 cm long each"
+   },
+   "sizeCm": 11,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.15,
+     11.6,
+     -0.55
+    ],
+    "size": [
+     0.7,
+     1.3,
+     0.55
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "ureters",
+   "name": "Ureters",
+   "type": "Tract",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [
+    "ureter"
+   ],
+   "summary": "Two thin tubes that carry urine from the kidneys to the bladder.",
+   "facts": [
+    "Each is about 25 cm long.",
+    "Muscles in their walls push the urine along."
+   ],
+   "stats": {
+    "Location": "Back of the abdomen and pelvis",
+    "Size": "About 25 cm long each"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "tube",
+    "path": "ureters",
+    "mirror": true
+   }
+  },
+  {
+   "id": "bladder",
+   "name": "Bladder",
+   "type": "Organ",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [
+    "urinary bladder"
+   ],
+   "summary": "A stretchy bag that stores urine.",
+   "facts": [
+    "An adult bladder holds about 400 to 600 millilitres.",
+    "Its muscular wall squeezes to empty it."
+   ],
+   "stats": {
+    "Location": "Front of the pelvis",
+    "Size": "About 12 cm across when full"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     9.0,
+     0.35
+    ],
+    "size": [
+     0.9,
+     0.7,
+     0.7
+    ]
+   }
+  },
+  {
+   "id": "urethra",
+   "name": "Urethra",
+   "type": "Tract",
+   "systems": [
+    "urinary"
+   ],
+   "aliases": [],
+   "summary": "The tube that carries urine out of the body.",
+   "facts": [
+    "It is about 4 cm long in women and 20 cm in men.",
+    "A ring of muscle controls when it opens."
+   ],
+   "stats": {
+    "Location": "From the bladder to the outside",
+    "Size": "About 4 to 20 cm long"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "tube",
+    "path": "urethra"
+   }
+  },
+  {
+   "id": "pituitary",
+   "name": "Pituitary gland",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "pituitary",
+    "master gland"
+   ],
+   "summary": "A pea-sized gland at the base of the brain that controls other glands.",
+   "facts": [
+    "It is called the master gland.",
+    "It makes growth hormone."
+   ],
+   "stats": {
+    "Location": "Base of the brain",
+    "Size": "About 1 cm across"
+   },
+   "sizeCm": 1,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.5,
+     0.25
+    ],
+    "size": [
+     0.15,
+     0.15,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "pineal",
+   "name": "Pineal gland",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "pineal"
+   ],
+   "summary": "A tiny gland deep in the brain that makes melatonin.",
+   "facts": [
+    "Melatonin helps control the sleep cycle.",
+    "It is about the size of a grain of rice."
+   ],
+   "stats": {
+    "Location": "Deep in the brain",
+    "Size": "About 0.8 cm long"
+   },
+   "sizeCm": 0.8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.8,
+     -0.2
+    ],
+    "size": [
+     0.12,
+     0.12,
+     0.12
+    ]
+   }
+  },
+  {
+   "id": "hypothalamus",
+   "name": "Hypothalamus",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [],
+   "summary": "A small part of the brain that links the nervous system to the endocrine system.",
+   "facts": [
+    "It controls the pituitary gland.",
+    "It helps regulate body temperature, hunger and thirst."
+   ],
+   "stats": {
+    "Location": "Base of the brain",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.7,
+     0.2
+    ],
+    "size": [
+     0.35,
+     0.2,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "thyroid",
+   "name": "Thyroid gland",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "thyroid"
+   ],
+   "summary": "A butterfly-shaped gland in the neck that controls how the body uses energy.",
+   "facts": [
+    "It makes thyroid hormones.",
+    "It wraps around the front of the windpipe."
+   ],
+   "stats": {
+    "Location": "Front of the neck",
+    "Size": "About 5 cm wide"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.3,
+     16.5,
+     0.4
+    ],
+    "size": [
+     0.4,
+     0.8,
+     0.35
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "parathyroids",
+   "name": "Parathyroid glands",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "parathyroid"
+   ],
+   "summary": "Four tiny glands behind the thyroid that control calcium levels.",
+   "facts": [
+    "They make parathyroid hormone.",
+    "Each is about the size of a grain of rice."
+   ],
+   "stats": {
+    "Location": "Behind the thyroid",
+    "Size": "About 0.6 cm each"
+   },
+   "sizeCm": 0.6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.35,
+     16.5,
+     0.2
+    ],
+    "size": [
+     0.1,
+     0.2,
+     0.1
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "adrenal-glands",
+   "name": "Adrenal glands",
+   "type": "Gland",
+   "systems": [
+    "endocrine"
+   ],
+   "aliases": [
+    "adrenals",
+    "adrenal gland"
+   ],
+   "summary": "Two small glands on top of the kidneys that make stress hormones.",
+   "facts": [
+    "They make adrenaline.",
+    "They sit on top of the kidneys like caps."
+   ],
+   "stats": {
+    "Location": "On top of each kidney",
+    "Size": "About 5 cm long each"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     12.35,
+     -0.5
+    ],
+    "size": [
+     0.5,
+     0.35,
+     0.3
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "thymus",
+   "name": "Thymus",
+   "type": "Gland",
+   "systems": [
+    "lymphatic",
+    "endocrine"
+   ],
+   "aliases": [],
+   "summary": "A gland behind the breastbone where T cells mature.",
+   "facts": [
+    "T cells are white blood cells that fight infection.",
+    "It is largest in childhood and shrinks with age."
+   ],
+   "stats": {
+    "Location": "Upper chest, behind the breastbone",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     15.4,
+     0.6
+    ],
+    "size": [
+     0.9,
+     1.0,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "spleen",
+   "name": "Spleen",
+   "type": "Organ",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [],
+   "summary": "An organ on the left side of the abdomen that filters the blood and helps fight infection.",
+   "facts": [
+    "It is about the size of a fist.",
+    "It removes old red blood cells."
+   ],
+   "stats": {
+    "Location": "Upper left abdomen",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.55,
+     12.1,
+     -0.25
+    ],
+    "size": [
+     0.6,
+     1.1,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "tonsils",
+   "name": "Tonsils",
+   "type": "Organ",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "tonsil"
+   ],
+   "summary": "Two lumps of lymph tissue at the back of the throat that help catch germs.",
+   "facts": [
+    "They trap germs that come in through the mouth and nose.",
+    "They are largest in childhood."
+   ],
+   "stats": {
+    "Location": "Back of the throat",
+    "Size": "About 3 cm long"
+   },
+   "sizeCm": 3,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.3,
+     17.9,
+     0.35
+    ],
+    "size": [
+     0.25,
+     0.3,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "cervical-lymph-nodes",
+   "name": "Cervical lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "neck lymph nodes",
+    "neck glands"
+   ],
+   "summary": "Small bean-shaped glands in the neck that filter lymph.",
+   "facts": [
+    "They often swell when the body fights an infection.",
+    "The body has hundreds of lymph nodes."
+   ],
+   "stats": {
+    "Location": "Sides of the neck",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      0.75,
+      17.6,
+      0.2
+     ],
+     [
+      0.8,
+      17.2,
+      0.15
+     ],
+     [
+      0.85,
+      16.8,
+      0.15
+     ],
+     [
+      0.7,
+      17.9,
+      0.0
+     ],
+     [
+      0.9,
+      17.5,
+      -0.1
+     ]
+    ],
+    "size": 0.18,
+    "mirror": true
+   }
+  },
+  {
+   "id": "axillary-lymph-nodes",
+   "name": "Axillary lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "armpit lymph nodes"
+   ],
+   "summary": "Lymph nodes in the armpit that drain the arm and the side of the chest.",
+   "facts": [
+    "There are about 20 to 40 in each armpit.",
+    "They filter germs and waste from lymph."
+   ],
+   "stats": {
+    "Location": "Armpit",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      2.2,
+      15.2,
+      0.2
+     ],
+     [
+      2.3,
+      14.9,
+      0.0
+     ],
+     [
+      2.1,
+      14.6,
+      0.15
+     ],
+     [
+      2.35,
+      15.1,
+      -0.2
+     ]
+    ],
+    "size": 0.18,
+    "mirror": true
+   }
+  },
+  {
+   "id": "inguinal-lymph-nodes",
+   "name": "Inguinal lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "groin lymph nodes"
+   ],
+   "summary": "Lymph nodes in the groin that drain the leg and the lower abdomen.",
+   "facts": [
+    "They can be felt just below the crease of the groin.",
+    "They filter lymph from the leg."
+   ],
+   "stats": {
+    "Location": "Groin",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      0.7,
+      9.0,
+      0.4
+     ],
+     [
+      0.9,
+      8.8,
+      0.5
+     ],
+     [
+      0.55,
+      8.9,
+      0.5
+     ],
+     [
+      0.8,
+      9.2,
+      0.45
+     ]
+    ],
+    "size": 0.18,
+    "mirror": true
+   }
+  },
+  {
+   "id": "mesenteric-lymph-nodes",
+   "name": "Mesenteric lymph nodes",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [],
+   "summary": "Lymph nodes in the tissue that holds the intestines, filtering fluid from the gut.",
+   "facts": [
+    "They help guard against germs that enter through food.",
+    "They collect fat absorbed from the small intestine."
+   ],
+   "stats": {
+    "Location": "Middle of the abdomen",
+    "Size": "About 1 to 2 cm each"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "nodes",
+    "points": [
+     [
+      0.2,
+      10.6,
+      0.3
+     ],
+     [
+      -0.3,
+      10.4,
+      0.35
+     ],
+     [
+      0.5,
+      10.2,
+      0.35
+     ],
+     [
+      0.0,
+      10.0,
+      0.4
+     ]
+    ],
+    "size": 0.18
+   }
+  },
+  {
+   "id": "thoracic-duct",
+   "name": "Thoracic duct",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [],
+   "summary": "The main lymph vessel, which returns lymph to the blood near the left collarbone.",
+   "facts": [
+    "It is about 40 cm long.",
+    "It collects lymph from most of the body."
+   ],
+   "stats": {
+    "Location": "Along the spine, from the abdomen to the neck",
+    "Size": "About 40 cm long"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "tube",
+    "path": "thoracic-duct"
+   }
+  },
+  {
+   "id": "lymphatic-vessels",
+   "name": "Lymphatic vessels",
+   "type": "Lymphatic",
+   "systems": [
+    "lymphatic"
+   ],
+   "aliases": [
+    "lymph vessels",
+    "lymph"
+   ],
+   "summary": "Thin tubes that carry lymph, the clear fluid that drains from tissues.",
+   "facts": [
+    "Lymph moves when muscles squeeze the vessels.",
+    "One-way valves keep it flowing towards the heart."
+   ],
+   "stats": {
+    "Location": "Throughout the body",
+    "Size": "About 90 cm long in the leg"
+   },
+   "sizeCm": 90,
+   "gen": {
+    "shape": "tube",
+    "path": "lymphatic-vessels",
+    "mirror": true
+   }
+  },
+  {
+   "id": "bone-marrow",
+   "name": "Bone marrow",
+   "type": "Tissue",
+   "systems": [
+    "lymphatic",
+    "skeletal"
+   ],
+   "aliases": [
+    "marrow"
+   ],
+   "summary": "Soft tissue inside bones that makes blood cells.",
+   "facts": [
+    "It makes red cells, white cells and platelets.",
+    "Red marrow is found mainly in flat bones such as the hip."
+   ],
+   "stats": {
+    "Location": "Inside the bones",
+    "Size": "About 40 cm in the thigh bone"
+   },
+   "sizeCm": 40,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.03,
+     8.2,
+     0.0
+    ],
+    "size": [
+     0.35,
+     2.0,
+     0.35
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "skin",
+   "name": "Skin",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "skin layer",
+    "body surface"
+   ],
+   "summary": "The body's outer covering. It protects, keeps in water and helps control temperature.",
+   "facts": [
+    "Skin is the body's largest organ.",
+    "Sunlight on the skin helps the body make vitamin D.",
+    "The outer layer of skin renews itself about every month."
+   ],
+   "stats": {
+    "Location": "Covers the whole body",
+    "Size": "About 2 square metres in an adult"
+   },
+   "sizeCm": 175,
+   "pickable": false,
+   "gen": {
+    "shape": "skin",
+    "pos": [
+     0,
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "id": "nails",
+   "name": "Nails",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "fingernails",
+    "nail",
+    "toenails"
+   ],
+   "summary": "Hard plates of keratin that protect the ends of the fingers and toes.",
+   "facts": [
+    "They grow about 3 millimetres a month.",
+    "They are made of the same protein as hair."
+   ],
+   "stats": {
+    "Location": "Tips of the fingers and toes",
+    "Size": "About 1 cm wide"
+   },
+   "sizeCm": 1,
+   "gen": {
+    "shape": "nails",
+    "pos": [
+     2.95,
+     9.2,
+     0.2
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "hair",
+   "name": "Hair",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "scalp hair"
+   ],
+   "summary": "Thin strands of keratin that grow from follicles in the skin.",
+   "facts": [
+    "Hair grows about a centimetre a month.",
+    "The scalp has about 100,000 hairs."
+   ],
+   "stats": {
+    "Location": "Scalp and body",
+    "Size": "About 20 cm across (the scalp)"
+   },
+   "sizeCm": 20,
+   "gen": {
+    "shape": "scalp",
+    "pos": [
+     0,
+     19.0,
+     -0.05
+    ],
+    "tint": "#4a3524"
    }
   }
  ]

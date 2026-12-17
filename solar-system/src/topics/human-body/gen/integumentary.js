@@ -19,7 +19,29 @@ const CENTRE_BLOBS = [
   { pos: [0, 11.2, 0], size: [3.5, 4.3, 2.1] },                 // abdomen and pelvis
 ];
 
+// Fingernails on the left hand (the topic mirrors them): one flat plate at each fingertip, instanced.
+const NAIL_X = [-0.2, -0.1, 0, 0.1, 0.22], NAIL_DROP = [0.63, 0.74, 0.8, 0.71, 0.48];
+function nails(ctx, { pos }) {
+  const { THREE } = ctx;
+  const inst = new THREE.InstancedMesh(ctx.geometry('sphere', () => new THREE.SphereGeometry(1, 20, 14)), ctx.material(), 5);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(0.045, 0.07, 0.02), p = new THREE.Vector3();
+  NAIL_X.forEach((dx, i) => inst.setMatrixAt(i, m.compose(p.set(pos[0] + dx, pos[1] - 0.85 - NAIL_DROP[i] + 0.05, pos[2] + 0.07), q, s)));
+  inst.instanceMatrix.needsUpdate = true;
+  return ctx.track(inst);
+}
+
+// Scalp hair: the upper part of a sphere sitting over the cranium.
+function scalp(ctx, { pos }) {
+  const { THREE } = ctx;
+  const m = new THREE.Mesh(ctx.geometry('scalp', () => new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55)), ctx.material());
+  m.position.set(pos[0], pos[1], pos[2]);
+  m.scale.set(0.95, 1.0, 1.15);
+  return m;
+}
+
 export function build(ctx, item) {
+  if (item.gen.shape === 'nails') return nails(ctx, item.gen);
+  if (item.gen.shape === 'scalp') return scalp(ctx, item.gen);
   if (item.gen.shape !== 'skin') return buildGeneric(ctx, item);
   const { THREE } = ctx;
   const g = new THREE.Group();
