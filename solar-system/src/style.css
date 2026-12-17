@@ -104,6 +104,10 @@ body.landing #sources{order:5;text-align:center}
 #topic-panel .tp-dot{width:10px;height:10px;border-radius:50%;flex:none}
 #topic-panel .tp-name{flex:1;text-align:left;background:none;border:0;color:#dbe6ff;font:13px system-ui;cursor:pointer;padding:2px 0}
 #topic-panel .tp-name:hover{text-decoration:underline}
+#topic-panel .tp-anims{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#topic-panel .tp-anim,#topic-panel .tp-tempo{padding:3px 8px;border-radius:999px;border:1px solid #2c3d6b;background:#121c36;color:#dbe6ff;font:12px system-ui;cursor:pointer}
+#topic-panel .tp-anim[aria-pressed=true]{background:#2a4fa8;border-color:#6d9bff;color:#fff}
+#topic-panel .tp-tempo{margin-left:auto}
 #topic-panel .tp-all{margin-top:6px;width:100%;padding:4px;border-radius:8px;border:1px solid #2c3d6b;background:#121c36;color:#dbe6ff;cursor:pointer}
 /* Phones and short screens: the panel folds behind its "Layers" title (tap to open). */
 @media(max-width:700px),(max-height:520px){

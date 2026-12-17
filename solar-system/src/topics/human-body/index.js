@@ -6,6 +6,8 @@ import { buildPanel } from './panel.js';
 import { buildGeneric } from './shapes.js';
 import { GENERATORS } from './gen/index.js';
 import { radiusOf } from './validate.js';
+import { createAnimator } from './anim/animator.js';
+import { ANIMATION_META, createAnimationModules } from './anim/index.js';
 
 const DEFAULT_LAYERS = ['integumentary', 'skeletal', 'circulatory'];
 const BG = 0x0a1224;
@@ -57,7 +59,27 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     setVisible: (item, v) => { anchors.get(item.id).visible = v; },
   });
 
+  // ---- animations: opt-in, nothing runs until asked ----
   let panel = null;
+  const prerequisites = {};       // animation id -> () => void that shows what the animation needs (filled in by each animation)
+  const syncAnimations = () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); };
+  const animator = createAnimator({
+    modules: createAnimationModules({ THREE, root, anchors, layers, data, context, prerequisites }),
+    reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    onChange: syncAnimations,
+  });
+  function animate(id, on) {
+    if (!animator.has(id)) return false;
+    if (on) { prerequisites[id]?.(); return animator.start(id); }
+    animator.stop(id);
+    return true;
+  }
+  function tempo(direction) {
+    if (direction === 'up') return animator.faster();
+    if (direction === 'down') return animator.slower();
+    return animator.tempo();
+  }
+  const stopAnimations = () => animator.stopAll();
   const systemDef = (s) => ({
     id: s.id, name: s.name, type: 'System', summary: s.summary, facts: s.facts,
     stats: { Parts: String(data.bodies.filter((i) => i.systems.includes(s.id)).length) },
@@ -70,13 +92,16 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     if (ok) { changed(); const s = data.systems.find((x) => x.id === id); ui?.showInfo?.(systemDef(s)); }
     return ok;
   }
-  function reset() { layers.isolate(DEFAULT_LAYERS[0]); DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true)); changed(); }
+  function reset() { stopAnimations(); layers.isolate(DEFAULT_LAYERS[0]); DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true)); changed(); }
   reset();
   if (ui?.panel) {
     panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
       onToggle: setLayer, onIsolate: isolate, onAll: () => { layers.showAll(); changed(); },
+      animations: ANIMATION_META, onAnimate: animate,
+      onTempo: () => animator.setTempo(animator.tempo() >= 2 ? 0.5 : animator.tempo() * 2),
     });
     panel.sync(layers.isOn);
+    panel.syncAnimations(animator.isRunning, animator.tempo());
   }
 
   const ray = new THREE.Raycaster();
@@ -94,6 +119,7 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    animator.dispose();
     world.remove(root);
     lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
     context.disposeAll();
@@ -112,7 +138,8 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     labels: 'selected',
     infoRows: (d) => Object.entries(d.stats ?? {}),
     focusDistance: (b) => Math.max(4, b.radius * 3.2),
-    update: () => false,
+    update: (dt) => animator.update(dt),
+    animate, tempo, stopAnimations, isAnimating: animator.isRunning,
     pick, reveal: (id) => { const ok = layers.reveal(id); if (ok) changed(); return ok; },
     reset, setLayer, isolate,
     isLayerOn: layers.isOn,

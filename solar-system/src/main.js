@@ -365,6 +365,8 @@ window.solar = {
   setTopic,
   layer: (id, visible) => !!activeTopic?.setLayer?.(id, !!visible) && ((dirty = true), true),
   isolate: (id) => !!activeTopic?.isolate?.(id) && ((dirty = true), true),
+  animate: (id, on) => !!activeTopic?.animate?.(id, !!on) && ((dirty = true), true),
+  tempo: (dir) => { const t = activeTopic?.tempo?.(dir); if (t === undefined) return false; dirty = true; return t; },
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------

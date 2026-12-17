@@ -6,6 +6,7 @@ import { createContext } from '../src/topics/human-body/context.js';
 import { ellipsoid, bone, spindle, tube } from '../src/topics/human-body/shapes.js';
 import { buildPanel } from '../src/topics/human-body/panel.js';
 import { createHumanBodyTopic } from '../src/topics/human-body/index.js';
+import { ANIMATION_META } from '../src/topics/human-body/anim/index.js';
 
 const real = JSON.parse(readFileSync(new URL('../src/data/human-body.json', import.meta.url), 'utf8'));
 const mk = (id, name, systems, gen, over = {}) => ({
@@ -56,6 +57,7 @@ function fakeDoc() {
     classList: { has: new Set(), toggle(c) { this.has.has(c) ? this.has.delete(c) : this.has.add(c); }, add(c) { this.has.add(c); }, remove(c) { this.has.delete(c); } },
     append(...k) { this.children.push(...k); }, appendChild(k) { this.children.push(k); return k; },
     replaceChildren(...k) { this.children = k; }, addEventListener(t, f) { this.listeners[t] = f; },
+    attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); },
   });
   return { createElement: el, root: el('div') };
 }
@@ -146,4 +148,35 @@ test('topic: interface the shell relies on', () => {
   assert.ok(topic.focusDistance({ radius: 0.3 }) >= 4);
   assert.equal(topic.ar.scale, 0.05);
   for (const b of topic.bodies) assert.ok(b.def && b.mesh && b.radius > 0);
+});
+
+// ---- animation controls (Task 1) ----
+test('topic: idle on open; unknown animation ids are refused; tempo steps', () => {
+  const { topic } = setup();
+  assert.equal(topic.update(0.1), false);
+  assert.equal(topic.animate('nope', true), false);
+  assert.equal(topic.isAnimating('nope'), false);
+  assert.equal(topic.tempo('up'), 2);
+  assert.equal(topic.tempo('down'), 1);
+  assert.equal(topic.tempo('sideways'), 1);
+  assert.doesNotThrow(() => topic.stopAnimations());
+});
+test('panel: an animation strip of five toggles and a tempo button, in sync with the animator', () => {
+  const doc = fakeDoc(); const calls = [];
+  const animations = ANIMATION_META;
+  const p = buildPanel(doc, doc.root, real.systems, {
+    onToggle() {}, onIsolate() {}, onAll() {}, animations,
+    onAnimate: (id, on) => calls.push(['anim', id, on]), onTempo: () => calls.push(['tempo']),
+  });
+  const find = (n, o = []) => { for (const k of n.children) { o.push(k); find(k, o); } return o; };
+  const btns = find(doc.root).filter((e) => e.className === 'tp-anim');
+  assert.deepEqual(btns.map((b) => b.dataset.animation), ['heartbeat', 'breathing', 'blood-flow', 'nerve-signals', 'joints']);
+  p.syncAnimations((id) => id === 'heartbeat', 2);
+  assert.equal(btns[0].attrs['aria-pressed'], 'true');
+  assert.equal(btns[1].attrs['aria-pressed'], 'false');
+  btns[0].listeners.click(); assert.deepEqual(calls.pop(), ['anim', 'heartbeat', false]);
+  btns[1].listeners.click(); assert.deepEqual(calls.pop(), ['anim', 'breathing', true]);
+  const tempo = find(doc.root).find((e) => e.className === 'tp-tempo');
+  assert.equal(tempo.textContent, '2x');
+  tempo.listeners.click(); assert.deepEqual(calls.pop(), ['tempo']);
 });
