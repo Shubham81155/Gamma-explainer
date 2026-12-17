@@ -78,3 +78,22 @@ test('walk, wave and joints take turns: starting one stops the others', () => {
   topic.animate('joints', true); assert.equal(topic.isAnimating('walk'), false);
   topic.stopAnimations(); assert.equal(topic.rig.isRest(), true); assert.equal(topic.update(0.05), false);
 });
+
+// ---- final review fixes ----
+for (const kind of ['walk', 'wave']) {
+  test(`a single bend while ${kind === 'walk' ? 'walking' : 'waving'} is one bend, not the endless joint demo`, () => {
+    const { topic } = open();
+    topic.animate(kind, true); run(topic, 0.5);
+    topic.joint('elbow', 'right'); run(topic, 4);
+    assert.equal(topic.isAnimating('joints'), false, 'the single bend ended');
+    assert.equal(topic.rig.isRest(), true); assert.equal(topic.update(0.05), false);
+  });
+}
+test('picking a part while walking or waving ends the performance (a swinging bone would rock the camera)', () => {
+  for (const kind of ['walk', 'wave']) {
+    const { topic } = open();
+    topic.animate(kind, true); run(topic, 0.5);
+    assert.equal(topic.reveal('tibia'), true);
+    assert.equal(topic.isAnimating(kind), false); assert.equal(topic.rig.isRest(), true);
+  }
+});

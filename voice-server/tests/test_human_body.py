@@ -171,6 +171,13 @@ for text in ("what is a wave", "why do we walk on two legs", "does the body come
              "walk me through the heart", "what makes a brain wave"):
     ok(f"question {text!r} is not an animation command", not any(a and a["name"] in ANIM for a in ask(text).actions))
 
+# ---- final review: new animation words must not take over ordinary sentences ----
+for text in ("walking is good for the heart", "walking uses which muscles", "walking and running use the hip", "wave of contraction in the heart",
+             "show me the muscles used in walking", "show me how the knee works when walking", "show me how blood flows while walking", "show me a brain wave"):
+    ok(f"sentence {text!r} is not an animation command", not any(a and a["name"] in ANIM for a in ask(text).actions))
+ok("'bring the body to life please' is the command", act0(ask("bring the body to life please")) == on("living-body"))
+ok("'stop walking please' still works", act0(ask("stop walking please")) == off("walk"))
+
 # ---- validation ----
 v = lambda name, args: lesson.validate_action(name, args, BODY)
 ok("layer with an unknown system is rejected", v("layer", {"id": "nope", "visible": True}) is None)

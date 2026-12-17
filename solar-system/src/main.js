@@ -146,7 +146,7 @@ document.getElementById('close').onclick = clearSelection;
 function resetView() {
   if (!activeTopic) return;
   intro = null;
-  framing.cancel();
+  framing.reset();
   clearSelection();
   activeTopic.reset?.();
   camera.position.copy(activeTopic.home.pos);
@@ -158,7 +158,7 @@ document.getElementById('reset').onclick = () => { stopTour(); resetView(); };
 // Switch the scene to another topic. Safe to call while something is selected or a tour is running.
 // Back to the landing: no topic is open, only Gamma and the topic buttons.
 function goHome() {
-  framing.cancel();
+  framing.reset();
   if (renderer.xr.isPresenting) return false;
   stopTour();
   clearSelection();
@@ -187,7 +187,7 @@ function setTopic(id, { animate = true } = {}) {
   if (!build) return false;
   if (renderer.xr.isPresenting) return false;
   if (activeTopic && activeTopic.id === id) { resetView(); return true; }
-  framing.cancel();
+  framing.reset();
   stopTour();
   clearSelection();
   time.reset();

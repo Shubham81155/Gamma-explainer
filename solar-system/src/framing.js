@@ -6,6 +6,7 @@ export function createFraming({ THREE, camera, controls }) {
   let saved = null;       // the user's view before the first frameTo: { pos, target }
   let returning = null;   // the saved view while a release is still on its way back
   let move = null;        // { fromP, fromT, toP, toT, t, seconds, release }
+  let tookOver = false;   // the user moved the camera during a run: no more steering until every animation is off (release)
 
   function go(toP, toT, seconds, release) {
     if (seconds <= 0) { camera.position.copy(toP); controls.target.copy(toT); move = null; if (release) returning = null; return; }
@@ -13,6 +14,7 @@ export function createFraming({ THREE, camera, controls }) {
   }
   return {
     frameTo({ target, distance, seconds = 1 }) {
+      if (tookOver) return;
       if (!saved) saved = returning ?? { pos: camera.position.clone(), target: controls.target.clone() };
       returning = null;
       const dir = camera.position.clone().sub(controls.target);
@@ -21,11 +23,12 @@ export function createFraming({ THREE, camera, controls }) {
       go(target.clone().addScaledVector(dir, distance), target.clone(), seconds, false);
     },
     release(seconds = 1) {
-      if (!saved) return;
+      if (!saved) { tookOver = false; return; }          // the run is over (or the user had left it): nothing to give back
       const s = saved; saved = null; returning = s;
       go(s.pos, s.target, seconds, true);
     },
-    cancel() { saved = null; returning = null; move = null; },
+    cancel() { if (saved || returning || move) tookOver = true; saved = null; returning = null; move = null; },   // the user took over
+    reset() { saved = null; returning = null; move = null; tookOver = false; },                                    // a fresh start (reset view, topic change)
     isActive: () => move !== null,
     update(dt) {
       if (!move) return false;

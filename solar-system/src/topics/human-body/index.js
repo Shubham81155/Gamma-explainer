@@ -88,9 +88,10 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     const [first, ...rest] = p.snapshot.length ? p.snapshot : ['skeletal'];
     layers.isolate(first); rest.forEach((id) => layers.setLayer(id, true));
     if (!p.snapshot.length) layers.setLayer('skeletal', false);
-    for (const id of animator.running()) prerequisites[id]?.();   // an animation started during the pose keeps what it needs
+    for (const id of animator.running()) if (!POSE_ANIMATIONS.includes(id)) prerequisites[id]?.();   // an animation started during the pose keeps what it needs (the poses themselves would restart the demo)
     changed();
   }
+  const POSE_ANIMATIONS = ['joints', 'walk', 'wave'];
   const prerequisites = {};       // animation id -> () => void that shows what the animation needs (filled in by each animation)
   const syncAnimations = () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); };
   const vitals = { beat: 0 };               // shared between the heart and the blood stream (how hard the heart is pushing, 0..1)
@@ -185,7 +186,10 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     update: (dt) => animator.update(dt),
     animate, tempo, stopAnimations, isAnimating: animator.isRunning, joint, rig,
     poseGroup: (id, side) => parts.get(id)?.[side === 'right' ? 'right' : 'left'] ?? null,   // read access for tests and tools
-    pick, reveal: (id) => { const ok = layers.reveal(id); if (ok) changed(); return ok; },
+    pick, reveal: (id) => {
+      for (const c of ['walk', 'wave']) if (animator.isRunning(c)) animate(c, false);   // a part picked mid-performance would swing the camera with it
+      const ok = layers.reveal(id); if (ok) changed(); return ok;
+    },
     reset, setLayer, isolate,
     isLayerOn: layers.isOn,
     isItemVisible: layers.isItemVisible,

@@ -48,3 +48,23 @@ test('framing: seconds 0 jumps at once', () => {
   f.frameTo({ target: new THREE.Vector3(0, 13, 0), distance: 9, seconds: 0 });
   near(camera.position.distanceTo(controls.target), 9); nearV(controls.target, new THREE.Vector3(0, 13, 0));
 });
+
+test('framing: once the user takes over a run, later frameTo calls are ignored until the run is released', () => {
+  const { camera, f } = setup();
+  f.frameTo({ target: new THREE.Vector3(0, 13, 0), distance: 9 }); f.update(1.1);
+  f.cancel();
+  const p = camera.position.clone();
+  f.frameTo({ target: new THREE.Vector3(0, 12, 0), distance: 17 }); f.update(1.1);
+  nearV(camera.position, p);
+  f.release();                                           // every animation is off: the run is over
+  f.frameTo({ target: new THREE.Vector3(0, 12, 0), distance: 17 }); f.update(1.1);
+  near(camera.position.distanceTo(new THREE.Vector3(0, 12, 0)), 17);
+});
+test('framing: a cancel with no run in progress does not block the next run, and reset clears a takeover', () => {
+  const a = setup(); a.f.cancel();
+  a.f.frameTo({ target: new THREE.Vector3(0, 13, 0), distance: 9 }); a.f.update(1.1);
+  near(a.camera.position.distanceTo(new THREE.Vector3(0, 13, 0)), 9);
+  const b = setup(); b.f.frameTo({ target: new THREE.Vector3(0, 13, 0), distance: 9 }); b.f.cancel(); b.f.reset();
+  b.f.frameTo({ target: new THREE.Vector3(0, 12, 0), distance: 17 }); b.f.update(1.1);
+  near(b.camera.position.distanceTo(new THREE.Vector3(0, 12, 0)), 17);
+});

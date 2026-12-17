@@ -98,9 +98,6 @@ ANIMATIONS = {
     "wave": ("waving", "wave hello", "wave"),
 }
 ANIM_NAMES = {"heartbeat": "heartbeat", "breathing": "breathing", "blood-flow": "blood flow", "nerve-signals": "nerve signals", "joints": "joint movement", "living-body": "living body", "walk": "walking", "wave": "waving"}
-# These two are verbs a person says as a command on their own ("wave the arm", "walk"), not only after "start". They still must open the sentence.
-IMPERATIVE_ANIMATIONS = {"walk": ("walk", "walking"), "wave": ("wave", "waving")}
-NOT_ANIMATION_OPENERS = ("walk me", "walk us", "walk through")      # "walk me through the heart" asks for an explanation
 LEAD = r"^(?:(?:please|ok|okay|now|can you|could you|would you|i want to|i would like to|let's|lets) )*"   # polite lead-ins before a command
 START = ("start", "show me", "show", "play", "begin", "animate", "make", "turn on", "let me see", "watch", "see", "i want to see")
 STOP = ("stop", "pause", "freeze", "halt")
@@ -131,10 +128,27 @@ def _side(t):
     return "left" if left and not right else "right" if right and not left else "both"
 
 
+STRICT_ANIMATIONS = ("living-body", "walk", "wave")   # everyday words: only the exact command shapes count, never a longer sentence that happens to contain them
+_FILLER = r"(?:(?:me|the|a|my|it|body|this|that) )*"
+
+
+def _strict_command(c, aid):
+    aliases = sorted({_norm(a) for a in ANIMATIONS[aid]}, key=len, reverse=True)
+    alt = "|".join(re.escape(a) for a in aliases)
+    start = "|".join(re.escape(v) for v in sorted(START, key=len, reverse=True))
+    if re.fullmatch(rf"(?:the )?(?:{alt})", c) or re.fullmatch(rf"(?:{start}) {_FILLER}(?:{alt})(?: now| again)?", c):
+        return True
+    if aid == "walk":
+        return re.fullmatch(r"walk(?: around| in place| on the spot| for me)?", c) is not None
+    if aid == "wave":
+        return re.fullmatch(r"wave(?: (?:hello|goodbye|bye|hi))?|wave (?:the|your|my) (?:(?:right|left) )?(?:arm|hand)", c) is not None
+    return False
+
+
 def _command(t):
     """The sentence after polite lead-ins ('please', 'can you', ...). Commands must START the sentence, so questions such as
     'why does my heart beat faster' or 'when does breathing stop' are never mistaken for them."""
-    return re.sub(LEAD, "", t)
+    return re.sub(r" please$", "", re.sub(LEAD, "", t))
 
 
 def _starts(c, verbs):
@@ -168,8 +182,11 @@ def animation_rules(t):
     if c in TEMPO_DOWN:
         return [("tempo", {"direction": "down"})], ["Slower."], "tempo"
     aid = _animation_in(c)
-    if aid and (_starts(c, START) or c in {_norm(a) for a in ANIMATIONS[aid]} or c in {"the " + a for a in ANIMATIONS[aid]}
-                or (aid in IMPERATIVE_ANIMATIONS and _starts(c, IMPERATIVE_ANIMATIONS[aid]) and not c.startswith(NOT_ANIMATION_OPENERS))):
+    if aid in STRICT_ANIMATIONS:
+        command = _strict_command(c, aid)
+    else:
+        command = aid and (_starts(c, START) or c in {_norm(a) for a in ANIMATIONS[aid]} or c in {"the " + a for a in ANIMATIONS[aid]})
+    if aid and command:
         return [("animate", {"id": aid, "on": True})], [f"Showing the {ANIM_NAMES[aid]}."], "animate"
     for phrase, jid in JOINT_PHRASES:
         if c == phrase or c.startswith(phrase + " "):
