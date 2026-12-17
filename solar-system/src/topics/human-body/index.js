@@ -45,7 +45,8 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     const obj = (gen ? gen.build : buildGeneric)(ctx, item);
     const holder = new THREE.Group();            // body-space parts live under a holder offset back from the anchor
     holder.add(obj);
-    if (item.gen.mirror) { const twin = obj.clone(); twin.scale.x *= -1; twin.position.x *= -1; holder.add(twin); }
+    // The other side of a paired part is a true reflection: a parent with a negative x scale (the renderer flips the winding).
+    if (item.gen.mirror) { const twin = new THREE.Group(); twin.scale.x = -1; twin.add(obj.clone()); holder.add(twin); }
     holder.position.copy(anchors.get(item.id).position).negate();
     anchors.get(item.id).add(holder);
   }

@@ -171,7 +171,206 @@
   }
  ],
  "paths": [],
- "joints": [],
+ "joints": [
+  {
+   "id": "shoulder-joint",
+   "kind": "ball-and-socket",
+   "bones": [
+    "scapula",
+    "humerus"
+   ],
+   "pivot": [
+    2.45,
+    15.8,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -60,
+    180
+   ]
+  },
+  {
+   "id": "elbow-joint",
+   "kind": "hinge",
+   "bones": [
+    "humerus",
+    "ulna"
+   ],
+   "pivot": [
+    2.75,
+    12.6,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    0,
+    145
+   ]
+  },
+  {
+   "id": "wrist-joint",
+   "kind": "condyloid",
+   "bones": [
+    "radius",
+    "carpals"
+   ],
+   "pivot": [
+    2.9,
+    9.5,
+    0.15
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -70,
+    80
+   ]
+  },
+  {
+   "id": "hip-joint",
+   "kind": "ball-and-socket",
+   "bones": [
+    "pelvis",
+    "femur"
+   ],
+   "pivot": [
+    1.0,
+    10.0,
+    0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -30,
+    120
+   ]
+  },
+  {
+   "id": "knee-joint",
+   "kind": "hinge",
+   "bones": [
+    "femur",
+    "tibia"
+   ],
+   "pivot": [
+    1.1,
+    5.4,
+    0.1
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    0,
+    135
+   ]
+  },
+  {
+   "id": "ankle-joint",
+   "kind": "hinge",
+   "bones": [
+    "tibia",
+    "tarsals"
+   ],
+   "pivot": [
+    1.1,
+    1.2,
+    0.05
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -20,
+    50
+   ]
+  },
+  {
+   "id": "neck-joint",
+   "kind": "pivot",
+   "bones": [
+    "skull",
+    "cervical-vertebrae"
+   ],
+   "pivot": [
+    0,
+    17.3,
+    -0.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "rangeDeg": [
+    -80,
+    80
+   ]
+  },
+  {
+   "id": "spine-joint",
+   "kind": "gliding",
+   "bones": [
+    "thoracic-vertebrae",
+    "lumbar-vertebrae"
+   ],
+   "pivot": [
+    0,
+    11.0,
+    -0.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    -30,
+    80
+   ]
+  },
+  {
+   "id": "jaw-joint",
+   "kind": "hinge",
+   "bones": [
+    "skull",
+    "mandible"
+   ],
+   "pivot": [
+    0.8,
+    18.3,
+    0.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "rangeDeg": [
+    0,
+    35
+   ]
+  }
+ ],
  "bodies": [
   {
    "id": "skin",
@@ -203,6 +402,1512 @@
      10,
      0
     ]
+   }
+  },
+  {
+   "id": "skull",
+   "name": "Skull",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "head bones",
+    "cranium"
+   ],
+   "summary": "The bony frame of the head. It protects the brain and shapes the face.",
+   "facts": [
+    "The adult skull has 22 bones, not counting the tiny ear bones.",
+    "Most skull bones are joined by fixed joints called sutures."
+   ],
+   "stats": {
+    "Location": "Head",
+    "Size": "About 20 cm from front to back"
+   },
+   "sizeCm": 21,
+   "gen": {
+    "shape": "skull",
+    "pos": [
+     0,
+     18.8,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "mandible",
+   "name": "Mandible",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "lower jaw",
+    "jaw bone",
+    "jawbone"
+   ],
+   "summary": "The lower jaw, the only skull bone that can move.",
+   "facts": [
+    "It holds the lower teeth.",
+    "It hinges on the skull at the temporomandibular joint."
+   ],
+   "stats": {
+    "Location": "Lower part of the face",
+    "Size": "About 12 cm wide"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     0.85,
+     18.2,
+     0.05
+    ],
+    "to": [
+     0,
+     17.6,
+     0.95
+    ],
+    "r": 0.13,
+    "mirror": true
+   }
+  },
+  {
+   "id": "hyoid",
+   "name": "Hyoid bone",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "hyoid"
+   ],
+   "summary": "A small U-shaped bone in the neck that supports the tongue.",
+   "facts": [
+    "It is the only bone that does not join directly to another bone.",
+    "Muscles of the tongue and throat attach to it."
+   ],
+   "stats": {
+    "Location": "Front of the neck, below the jaw",
+    "Size": "About 4 cm wide"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.55,
+     0.4
+    ],
+    "size": [
+     0.5,
+     0.12,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "zygomatic",
+   "name": "Cheekbone",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "zygomatic bone",
+    "zygomatic",
+    "cheek bone"
+   ],
+   "summary": "The bone that forms the prominence of the cheek and part of the eye socket.",
+   "facts": [
+    "There is one on each side of the face.",
+    "The chewing muscle called the masseter attaches to it."
+   ],
+   "stats": {
+    "Location": "Cheek",
+    "Size": "About 6 cm wide"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.75,
+     18.55,
+     0.8
+    ],
+    "size": [
+     0.45,
+     0.22,
+     0.25
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "maxilla",
+   "name": "Maxilla",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "upper jaw",
+    "upper jaw bone"
+   ],
+   "summary": "The upper jaw bone, which holds the upper teeth.",
+   "facts": [
+    "The two maxillae join in the middle of the face.",
+    "It forms part of the nose, the eye sockets and the roof of the mouth."
+   ],
+   "stats": {
+    "Location": "Middle of the face",
+    "Size": "About 8 cm wide"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     18.2,
+     0.85
+    ],
+    "size": [
+     0.9,
+     0.45,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "ear-ossicles",
+   "name": "Ear bones",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "ossicles",
+    "ear ossicles",
+    "malleus",
+    "incus",
+    "stapes",
+    "middle ear bones"
+   ],
+   "summary": "Three tiny bones in each middle ear that carry sound to the inner ear.",
+   "facts": [
+    "They are the malleus, incus and stapes.",
+    "The stapes is the smallest bone in the body."
+   ],
+   "stats": {
+    "Location": "Middle ear, inside the skull",
+    "Size": "About 2 cm in total"
+   },
+   "sizeCm": 2,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.9,
+     18.9,
+     0.05
+    ],
+    "size": [
+     0.25,
+     0.18,
+     0.18
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "atlas-axis",
+   "name": "Atlas and axis",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "atlas",
+    "axis",
+    "c1",
+    "c2"
+   ],
+   "summary": "The top two neck vertebrae. The atlas holds up the skull and the axis lets it turn.",
+   "facts": [
+    "The atlas is named after the Greek god who held up the sky.",
+    "Nodding happens at the atlas and turning at the axis."
+   ],
+   "stats": {
+    "Location": "Top of the neck",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.45,
+     -0.3
+    ],
+    "size": [
+     0.6,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "cervical-vertebrae",
+   "name": "Cervical vertebrae",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "neck bones",
+    "neck vertebrae",
+    "cervical spine"
+   ],
+   "summary": "The seven vertebrae of the neck, which support the head.",
+   "facts": [
+    "They are the smallest vertebrae of the spine.",
+    "They are numbered C1 to C7."
+   ],
+   "stats": {
+    "Location": "Neck",
+    "Size": "About 12 cm long in total"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "vertebrae",
+    "from": [
+     0,
+     17.1,
+     -0.35
+    ],
+    "to": [
+     0,
+     15.95,
+     -0.45
+    ],
+    "count": 7,
+    "size": [
+     0.55,
+     0.17,
+     0.48
+    ]
+   }
+  },
+  {
+   "id": "thoracic-vertebrae",
+   "name": "Thoracic vertebrae",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "upper back bones",
+    "thoracic spine",
+    "mid back bones"
+   ],
+   "summary": "The twelve vertebrae of the upper and middle back, each joined to a pair of ribs.",
+   "facts": [
+    "They are numbered T1 to T12.",
+    "Together with the ribs they form the rib cage."
+   ],
+   "stats": {
+    "Location": "Upper and middle back",
+    "Size": "About 28 cm long in total"
+   },
+   "sizeCm": 28,
+   "gen": {
+    "shape": "vertebrae",
+    "from": [
+     0,
+     15.8,
+     -0.5
+    ],
+    "to": [
+     0,
+     12.1,
+     -0.58
+    ],
+    "count": 12,
+    "size": [
+     0.75,
+     0.28,
+     0.62
+    ]
+   }
+  },
+  {
+   "id": "lumbar-vertebrae",
+   "name": "Lumbar vertebrae",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "lower back bones",
+    "lumbar spine"
+   ],
+   "summary": "Five large vertebrae in the lower back that carry most of the upper body's weight.",
+   "facts": [
+    "They are the largest vertebrae.",
+    "They let the body bend forward and backward."
+   ],
+   "stats": {
+    "Location": "Lower back",
+    "Size": "About 18 cm long in total"
+   },
+   "sizeCm": 18,
+   "gen": {
+    "shape": "vertebrae",
+    "from": [
+     0,
+     11.75,
+     -0.55
+    ],
+    "to": [
+     0,
+     10.2,
+     -0.45
+    ],
+    "count": 5,
+    "size": [
+     0.95,
+     0.34,
+     0.75
+    ]
+   }
+  },
+  {
+   "id": "sacrum",
+   "name": "Sacrum",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "sacral bone"
+   ],
+   "summary": "A triangular bone at the base of the spine, made of five fused vertebrae.",
+   "facts": [
+    "It joins the two hip bones to form the back of the pelvis.",
+    "Its five vertebrae finish fusing in early adulthood."
+   ],
+   "stats": {
+    "Location": "Base of the spine",
+    "Size": "About 12 cm long"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     9.6,
+     -0.45
+    ],
+    "size": [
+     1.3,
+     1.4,
+     0.7
+    ],
+    "rot": [
+     20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "coccyx",
+   "name": "Coccyx",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "tailbone",
+    "tail bone"
+   ],
+   "summary": "The tailbone, a few small fused vertebrae at the bottom of the spine.",
+   "facts": [
+    "It is made of three to five fused bones.",
+    "It is what is left of the tail that other mammals have."
+   ],
+   "stats": {
+    "Location": "Bottom of the spine",
+    "Size": "About 4 cm long"
+   },
+   "sizeCm": 4,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     8.75,
+     -0.4
+    ],
+    "size": [
+     0.3,
+     0.6,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "intervertebral-discs",
+   "name": "Intervertebral discs",
+   "type": "Cartilage",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "spinal discs",
+    "discs",
+    "spine discs"
+   ],
+   "summary": "Tough pads between the vertebrae that act as cushions.",
+   "facts": [
+    "A disc has a firm outer ring and a soft jelly-like centre.",
+    "The discs make up about a quarter of the spine's length."
+   ],
+   "stats": {
+    "Location": "Between the vertebrae",
+    "Size": "About 1 cm thick each"
+   },
+   "sizeCm": 60,
+   "gen": {
+    "shape": "discs",
+    "from": [
+     0,
+     17.25,
+     -0.4
+    ],
+    "to": [
+     0,
+     10.4,
+     -0.45
+    ],
+    "count": 23,
+    "size": [
+     0.7,
+     0.1,
+     0.55
+    ]
+   }
+  },
+  {
+   "id": "sternum",
+   "name": "Sternum",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "breastbone",
+    "breast bone"
+   ],
+   "summary": "The breastbone, a flat bone in the middle of the chest.",
+   "facts": [
+    "Most ribs connect to it through cartilage.",
+    "It has three parts: the manubrium, the body and the xiphoid process."
+   ],
+   "stats": {
+    "Location": "Middle of the chest",
+    "Size": "About 17 cm long"
+   },
+   "sizeCm": 17,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     14.8,
+     0.95
+    ],
+    "size": [
+     0.55,
+     2.4,
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "ribs",
+   "name": "Ribs",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "rib cage",
+    "ribcage",
+    "rib"
+   ],
+   "summary": "Twelve pairs of curved bones that form the rib cage and protect the heart and lungs.",
+   "facts": [
+    "The rib cage moves up and out when we breathe in.",
+    "Ribs 1 to 7 are the true ribs, joined to the breastbone.",
+    "The lowest two pairs are called floating ribs."
+   ],
+   "stats": {
+    "Location": "Chest",
+    "Size": "About 25 cm across"
+   },
+   "sizeCm": 25,
+   "gen": {
+    "shape": "ribs",
+    "pos": [
+     0,
+     14.1,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "costal-cartilage",
+   "name": "Costal cartilage",
+   "type": "Cartilage",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "rib cartilage"
+   ],
+   "summary": "Bars of flexible cartilage that join the ribs to the breastbone.",
+   "facts": [
+    "They let the rib cage expand when you breathe.",
+    "Cartilage is more flexible than bone."
+   ],
+   "stats": {
+    "Location": "Front of the chest",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "costal",
+    "pos": [
+     0.2,
+     14.5,
+     0.98
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "clavicle",
+   "name": "Clavicle",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "collarbone",
+    "collar bone"
+   ],
+   "summary": "The collarbone, a long thin bone linking the breastbone to the shoulder.",
+   "facts": [
+    "It holds the shoulder out to the side so the arm can swing freely.",
+    "It connects the breastbone to the shoulder blade."
+   ],
+   "stats": {
+    "Location": "Top of the chest, below the neck",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     0.35,
+     15.95,
+     0.7
+    ],
+    "to": [
+     2.2,
+     15.85,
+     0.2
+    ],
+    "r": 0.09,
+    "mirror": true
+   }
+  },
+  {
+   "id": "scapula",
+   "name": "Scapula",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "shoulder blade",
+    "shoulder bone"
+   ],
+   "summary": "The shoulder blade, a flat triangular bone on the upper back.",
+   "facts": [
+    "It forms the socket of the shoulder joint.",
+    "It glides over the back of the rib cage when the arm moves."
+   ],
+   "stats": {
+    "Location": "Upper back",
+    "Size": "About 15 cm long"
+   },
+   "sizeCm": 15,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.5,
+     15.0,
+     -0.85
+    ],
+    "size": [
+     1.4,
+     1.7,
+     0.18
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "humerus",
+   "name": "Humerus",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "upper arm bone",
+    "upper arm"
+   ],
+   "summary": "The upper-arm bone, running from the shoulder to the elbow.",
+   "facts": [
+    "It is the longest bone of the arm.",
+    "Its rounded top fits into the shoulder socket."
+   ],
+   "stats": {
+    "Location": "Upper arm",
+    "Size": "About 31 cm long"
+   },
+   "sizeCm": 31,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     2.5,
+     15.7,
+     0
+    ],
+    "to": [
+     2.75,
+     12.7,
+     0
+    ],
+    "r": 0.2,
+    "mirror": true
+   }
+  },
+  {
+   "id": "radius",
+   "name": "Radius",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "forearm bone",
+    "radius bone"
+   ],
+   "summary": "The forearm bone on the thumb side.",
+   "facts": [
+    "It turns around the ulna so the palm can face up or down.",
+    "At the wrist it is the larger of the two forearm bones."
+   ],
+   "stats": {
+    "Location": "Forearm, thumb side",
+    "Size": "About 24 cm long"
+   },
+   "sizeCm": 24,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     2.85,
+     12.5,
+     0.12
+    ],
+    "to": [
+     3.0,
+     9.6,
+     0.2
+    ],
+    "r": 0.1,
+    "mirror": true
+   }
+  },
+  {
+   "id": "ulna",
+   "name": "Ulna",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "elbow bone"
+   ],
+   "summary": "The forearm bone on the little-finger side.",
+   "facts": [
+    "Its top end forms the point of the elbow.",
+    "It is the longer of the two forearm bones."
+   ],
+   "stats": {
+    "Location": "Forearm, little-finger side",
+    "Size": "About 26 cm long"
+   },
+   "sizeCm": 26,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     2.65,
+     12.5,
+     -0.08
+    ],
+    "to": [
+     2.75,
+     9.6,
+     -0.05
+    ],
+    "r": 0.1,
+    "mirror": true
+   }
+  },
+  {
+   "id": "carpals",
+   "name": "Carpals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "wrist bones",
+    "wrist bone"
+   ],
+   "summary": "Eight small bones that make up the wrist.",
+   "facts": [
+    "They are arranged in two rows of four.",
+    "They let the hand bend and twist."
+   ],
+   "stats": {
+    "Location": "Wrist",
+    "Size": "About 5 cm across"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.95,
+     9.3,
+     0.2
+    ],
+    "size": [
+     0.45,
+     0.3,
+     0.3
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "metacarpals",
+   "name": "Metacarpals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "palm bones",
+    "hand bones"
+   ],
+   "summary": "Five long bones in the palm of the hand.",
+   "facts": [
+    "Each one lines up with a finger or the thumb.",
+    "The knuckles are where they meet the finger bones."
+   ],
+   "stats": {
+    "Location": "Palm of the hand",
+    "Size": "About 7 cm long"
+   },
+   "sizeCm": 7,
+   "gen": {
+    "shape": "hand",
+    "pos": [
+     2.95,
+     9.2,
+     0.2
+    ],
+    "part": "metacarpals",
+    "mirror": true
+   }
+  },
+  {
+   "id": "finger-bones",
+   "name": "Finger bones",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "phalanges of the hand",
+    "fingers",
+    "finger",
+    "thumb"
+   ],
+   "summary": "The phalanges, the bones of the fingers and thumb.",
+   "facts": [
+    "Each finger has three phalanges and the thumb has two.",
+    "Each hand has 14 phalanges."
+   ],
+   "stats": {
+    "Location": "Fingers",
+    "Size": "About 9 cm long (the middle finger)"
+   },
+   "sizeCm": 9,
+   "gen": {
+    "shape": "hand",
+    "pos": [
+     2.95,
+     9.2,
+     0.2
+    ],
+    "part": "phalanges",
+    "mirror": true
+   }
+  },
+  {
+   "id": "pelvis",
+   "name": "Pelvis",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "hip bone",
+    "hip bones",
+    "pelvic bones"
+   ],
+   "summary": "The two hip bones and the sacrum, a bony ring that supports the spine and the organs below it.",
+   "facts": [
+    "Each hip bone forms from three bones that fuse in the teenage years.",
+    "The pelvis is wider in women, which helps with childbirth."
+   ],
+   "stats": {
+    "Location": "Between the spine and the legs",
+    "Size": "About 30 cm wide"
+   },
+   "sizeCm": 30,
+   "gen": {
+    "shape": "pelvis",
+    "pos": [
+     0,
+     9.8,
+     0
+    ]
+   }
+  },
+  {
+   "id": "femur",
+   "name": "Femur",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "thigh bone",
+    "thighbone",
+    "thigh"
+   ],
+   "summary": "The thigh bone, the longest and strongest bone in the body.",
+   "facts": [
+    "It is about a quarter of a person's height.",
+    "Its rounded top fits into the hip socket."
+   ],
+   "stats": {
+    "Location": "Thigh",
+    "Size": "About 45 cm long"
+   },
+   "sizeCm": 45,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     1.0,
+     10.1,
+     0
+    ],
+    "to": [
+     1.1,
+     5.3,
+     0.05
+    ],
+    "r": 0.3,
+    "mirror": true
+   }
+  },
+  {
+   "id": "patella",
+   "name": "Patella",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "kneecap",
+    "knee cap"
+   ],
+   "summary": "The kneecap, a small triangular bone in front of the knee.",
+   "facts": [
+    "It protects the knee joint.",
+    "It sits inside the tendon of the big thigh muscle."
+   ],
+   "stats": {
+    "Location": "Front of the knee",
+    "Size": "About 5 cm across"
+   },
+   "sizeCm": 5,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     5.4,
+     0.38
+    ],
+    "size": [
+     0.5,
+     0.55,
+     0.2
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "tibia",
+   "name": "Tibia",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "shin bone",
+    "shinbone",
+    "shin"
+   ],
+   "summary": "The shin bone, the larger of the two lower-leg bones.",
+   "facts": [
+    "It carries most of the body's weight below the knee.",
+    "It is the second longest bone in the body."
+   ],
+   "stats": {
+    "Location": "Lower leg, front",
+    "Size": "About 36 cm long"
+   },
+   "sizeCm": 36,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     1.1,
+     5.3,
+     0.05
+    ],
+    "to": [
+     1.15,
+     1.4,
+     0
+    ],
+    "r": 0.17,
+    "mirror": true
+   }
+  },
+  {
+   "id": "fibula",
+   "name": "Fibula",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "calf bone"
+   ],
+   "summary": "A thin bone alongside the tibia on the outer side of the lower leg.",
+   "facts": [
+    "It carries little weight.",
+    "Its lower end forms the bump on the outside of the ankle."
+   ],
+   "stats": {
+    "Location": "Lower leg, outer side",
+    "Size": "About 35 cm long"
+   },
+   "sizeCm": 35,
+   "gen": {
+    "shape": "bone",
+    "from": [
+     1.4,
+     5.1,
+     -0.08
+    ],
+    "to": [
+     1.35,
+     1.3,
+     -0.08
+    ],
+    "r": 0.1,
+    "mirror": true
+   }
+  },
+  {
+   "id": "tarsals",
+   "name": "Tarsals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "ankle bones",
+    "talus"
+   ],
+   "summary": "Seven bones in the ankle and back of the foot, including the heel bone.",
+   "facts": [
+    "The talus sits under the shin bone and passes weight into the foot.",
+    "They help the foot take weight and push off."
+   ],
+   "stats": {
+    "Location": "Ankle and back of the foot",
+    "Size": "About 12 cm long in total"
+   },
+   "sizeCm": 12,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.15,
+     1.0,
+     0.0
+    ],
+    "size": [
+     0.8,
+     0.5,
+     0.9
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "calcaneus",
+   "name": "Calcaneus",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "heel bone",
+    "heel"
+   ],
+   "summary": "The heel bone, the largest bone of the foot.",
+   "facts": [
+    "It is the largest of the tarsal bones.",
+    "The Achilles tendon attaches to it."
+   ],
+   "stats": {
+    "Location": "Back of the foot",
+    "Size": "About 8 cm long"
+   },
+   "sizeCm": 8,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.15,
+     0.5,
+     -0.35
+    ],
+    "size": [
+     0.6,
+     0.55,
+     0.8
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "metatarsals",
+   "name": "Metatarsals",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "foot bones",
+    "mid foot bones"
+   ],
+   "summary": "Five long bones in the middle of the foot.",
+   "facts": [
+    "They form the ball of the foot.",
+    "The first one, behind the big toe, is the thickest."
+   ],
+   "stats": {
+    "Location": "Middle of the foot",
+    "Size": "About 10 cm long"
+   },
+   "sizeCm": 10,
+   "gen": {
+    "shape": "foot",
+    "pos": [
+     1.1,
+     0.45,
+     0.35
+    ],
+    "part": "metatarsals",
+    "mirror": true
+   }
+  },
+  {
+   "id": "toe-bones",
+   "name": "Toe bones",
+   "type": "Bone",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "phalanges of the foot",
+    "toes",
+    "toe"
+   ],
+   "summary": "The phalanges of the toes.",
+   "facts": [
+    "Each toe has three phalanges, except the big toe which has two.",
+    "Each foot has 14 phalanges."
+   ],
+   "stats": {
+    "Location": "Toes",
+    "Size": "About 6 cm long (the big toe)"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "foot",
+    "pos": [
+     1.1,
+     0.45,
+     0.35
+    ],
+    "part": "phalanges",
+    "mirror": true
+   }
+  },
+  {
+   "id": "shoulder-joint",
+   "name": "Shoulder joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "shoulder"
+   ],
+   "summary": "A ball-and-socket joint where the humerus meets the shoulder blade.",
+   "facts": [
+    "It is the most mobile joint in the body.",
+    "The arm can swing in almost any direction."
+   ],
+   "stats": {
+    "Location": "Top of the arm",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.45,
+     15.8,
+     0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "elbow-joint",
+   "name": "Elbow joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "elbow"
+   ],
+   "summary": "A hinge joint where the humerus meets the forearm bones.",
+   "facts": [
+    "It mainly bends and straightens the arm.",
+    "A pivot between the radius and ulna also turns the forearm."
+   ],
+   "stats": {
+    "Location": "Middle of the arm",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.75,
+     12.6,
+     0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "wrist-joint",
+   "name": "Wrist joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "wrist"
+   ],
+   "summary": "A joint between the forearm bones and the carpal bones.",
+   "facts": [
+    "It lets the hand bend, straighten and tilt side to side.",
+    "It is a condyloid joint, which moves in two directions."
+   ],
+   "stats": {
+    "Location": "Between forearm and hand",
+    "Size": "About 5 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     2.9,
+     9.5,
+     0.15
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "hip-joint",
+   "name": "Hip joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "hip"
+   ],
+   "summary": "A ball-and-socket joint where the femur meets the pelvis.",
+   "facts": [
+    "The socket is deep, which makes the hip stable.",
+    "It carries the weight of the upper body when you walk."
+   ],
+   "stats": {
+    "Location": "Where the thigh meets the pelvis",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.0,
+     10.0,
+     0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "knee-joint",
+   "name": "Knee joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "knee"
+   ],
+   "summary": "A hinge joint between the femur and tibia, protected by the kneecap.",
+   "facts": [
+    "It is the largest joint in the body.",
+    "It mainly bends and straightens the leg."
+   ],
+   "stats": {
+    "Location": "Middle of the leg",
+    "Size": "About 8 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     5.4,
+     0.1
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "ankle-joint",
+   "name": "Ankle joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "ankle"
+   ],
+   "summary": "A hinge joint where the tibia and fibula meet the talus.",
+   "facts": [
+    "It lets the foot point down and pull up.",
+    "It takes several times the body's weight when you run."
+   ],
+   "stats": {
+    "Location": "Between leg and foot",
+    "Size": "About 6 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     1.1,
+     1.2,
+     0.05
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
+   }
+  },
+  {
+   "id": "neck-joint",
+   "name": "Neck joints",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "neck"
+   ],
+   "summary": "The joints between the skull and the top neck vertebrae, which nod and turn the head.",
+   "facts": [
+    "The joint between the skull and the atlas lets you nod yes.",
+    "The joint between the atlas and axis lets you shake your head no."
+   ],
+   "stats": {
+    "Location": "Top of the neck",
+    "Size": "About 4 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     17.3,
+     -0.2
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ]
+   }
+  },
+  {
+   "id": "spine-joint",
+   "name": "Spine joints",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "spine",
+    "backbone",
+    "back joints"
+   ],
+   "summary": "Small gliding joints between the vertebrae that let the back bend and twist.",
+   "facts": [
+    "The spine has 24 movable vertebrae.",
+    "Each vertebra joins the next at several points."
+   ],
+   "stats": {
+    "Location": "Along the back",
+    "Size": "About 60 cm long in total"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0,
+     11.0,
+     -0.5
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ]
+   }
+  },
+  {
+   "id": "jaw-joint",
+   "name": "Jaw joint",
+   "type": "Joint",
+   "systems": [
+    "skeletal"
+   ],
+   "aliases": [
+    "temporomandibular joint",
+    "tmj"
+   ],
+   "summary": "A hinge joint on each side of the head where the lower jaw meets the skull.",
+   "facts": [
+    "It lets the mouth open, close and slide side to side.",
+    "It is also called the temporomandibular joint."
+   ],
+   "stats": {
+    "Location": "In front of each ear",
+    "Size": "About 2 cm across"
+   },
+   "sizeCm": 6,
+   "gen": {
+    "shape": "ellipsoid",
+    "pos": [
+     0.8,
+     18.3,
+     0.0
+    ],
+    "size": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "mirror": true
    }
   }
  ]
