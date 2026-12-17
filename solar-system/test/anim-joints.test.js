@@ -172,7 +172,7 @@ test('overlapping bends of one joint blend instead of snapping', () => {
   topic.joint('knee', 'both');
   let worst = 0, last = before;
   for (let t = 0; t < 3; t += 0.016) { topic.update(0.016); const a = topic.rig.angle('knee-joint', 'left'); worst = Math.max(worst, Math.abs(a - last)); last = a; }
-  assert.ok(worst < 3, `largest one-frame change ${worst} degrees`);
+  assert.ok(worst < 5, `largest one-frame change ${worst} degrees`);   // a snap would be tens of degrees; the bigger 90 degree bends move up to ~4 per frame
   run(topic, 3);
   assert.equal(topic.rig.isRest(), true);
 });

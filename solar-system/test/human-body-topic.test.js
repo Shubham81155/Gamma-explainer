@@ -170,7 +170,7 @@ test('panel: an animation strip of animation toggles (Living body first) and a t
   });
   const find = (n, o = []) => { for (const k of n.children) { o.push(k); find(k, o); } return o; };
   const btns = find(doc.root).filter((e) => e.className === 'tp-anim');
-  assert.deepEqual(btns.map((b) => b.dataset.animation), ['living-body', 'heartbeat', 'breathing', 'blood-flow', 'nerve-signals', 'joints']);
+  assert.deepEqual(btns.map((b) => b.dataset.animation), ['living-body', 'heartbeat', 'breathing', 'blood-flow', 'nerve-signals', 'joints', 'walk', 'wave']);
   p.syncAnimations((id) => id === 'heartbeat', 2);
   assert.equal(btns[1].attrs['aria-pressed'], 'true');
   assert.equal(btns[2].attrs['aria-pressed'], 'false');
