@@ -98,6 +98,46 @@ for text, bid in [("tell me about the heart muscles", "heart"), ("what are the m
     ok(f"{text!r} never toggles a layer or isolates a system", not {"layer", "isolate"} & set(names))
     ok(f"{text!r} does not hide the part it asks about", not any(a["name"] == "isolate" for a in r.actions))
 
+# ---- animation commands ----
+def act0(r):
+    a = r.actions[0] if r.actions else None
+    return (a["name"], tuple(sorted(a["args"].items()))) if a else None
+for text, aid in [("start the heartbeat", "heartbeat"), ("make the heart beat", "heartbeat"), ("show the heartbeat", "heartbeat"), ("heartbeat", "heartbeat"),
+                  ("show breathing", "breathing"), ("start breathing", "breathing"), ("make it breathe", "breathing"),
+                  ("show blood flow", "blood-flow"), ("play the blood circulation", "blood-flow"),
+                  ("show the nerve signals", "nerve-signals"), ("start nerve impulses", "nerve-signals"),
+                  ("move the joints", "joints"), ("show joint movement", "joints")]:
+    r = ask(text)
+    ok(f"{text!r} starts {aid}", act0(r) == ("animate", (("id", aid), ("on", True))))
+for text, aid in [("stop the heartbeat", "heartbeat"), ("stop breathing", "breathing"), ("stop the blood flow", "blood-flow")]:
+    ok(f"{text!r} stops {aid}", act0(ask(text)) == ("animate", (("id", aid), ("on", False))))
+for text in ("stop", "stop everything", "pause", "freeze", "enough", "stop all"):
+    ok(f"{text!r} stops all animations", act0(ask(text)) == ("animate", (("id", "all"), ("on", False))))
+ok("'faster' is tempo up", act0(ask("faster")) == ("tempo", (("direction", "up"),)) and act0(ask("speed up")) == ("tempo", (("direction", "up"),)))
+ok("'slow down' is tempo down", act0(ask("slow down")) == ("tempo", (("direction", "down"),)) and act0(ask("slower")) == ("tempo", (("direction", "down"),)))
+for text, jid, side in [("bend the right elbow", "elbow-joint", "right"), ("bend the knee", "knee-joint", "both"), ("flex the left wrist", "wrist-joint", "left"),
+                        ("raise the left arm", "shoulder-joint", "left"), ("lift the right leg", "hip-joint", "right"), ("nod", "neck-joint", "both"),
+                        ("turn the head", "neck-joint", "both"), ("open the mouth", "jaw-joint", "both"), ("bend the ankle", "ankle-joint", "both"),
+                        ("move the left shoulder", "shoulder-joint", "left"), ("bend the back", "spine-joint", "both")]:
+    ok(f"{text!r} bends {jid} {side}", act0(ask(text)) == ("joint", (("id", jid), ("side", side))))
+
+# ---- collisions with the animation words (final focus 5) ----
+ok("'show the respiratory system' is still the layer", act0(ask("show the respiratory system")) == ("isolate", (("id", "respiratory"),)))
+ok("'show the circulation' is still the layer, 'show blood circulation' is the animation", act0(ask("show the circulation")) == ("isolate", (("id", "circulatory"),))
+   and act0(ask("show blood circulation"))[0] == "animate")
+ok("'show the heart' selects the heart, not the heartbeat", first(ask("show the heart"))[:2] == ("select", "heart"))
+ok("'where is the heartbeat' does not start anything", not any(a["name"] == "animate" for a in ask("where is the heartbeat").actions))
+ok("'tell me about breathing' explains instead of animating", not any(a["name"] == "animate" for a in ask("tell me about breathing").actions))
+ok("'where is the knee' and 'show the knee' still select it", first(ask("where is the knee"))[:2] == ("select", "knee-joint") and first(ask("show the knee"))[:2] == ("select", "knee-joint"))
+ok("'what is the elbow' does not bend it", not any(a["name"] == "joint" for a in ask("what is the elbow").actions))
+ok("'go home' and 'reset' still reset", ask("go home").matched == "reset" and ask("reset").matched == "reset")
+ok("the solar system keeps its own stop and speed", lesson.interpret("stop", None, SOLAR).matched == "pause" and lesson.interpret("faster", None, SOLAR).matched == "speed-up")
+ok("body animation words do nothing in the solar system", not any(a and a["name"] in ("animate", "joint", "tempo") for a in lesson.interpret("bend the knee", None, SOLAR).actions)
+   and not any(a and a["name"] in ("animate", "joint", "tempo") for a in lesson.interpret("start the heartbeat", None, SOLAR).actions))
+FORBIDDEN = ("diagnos", "treat", "cure", "symptom", "disease", "medicine")
+spoken = " ".join(says(ask(t)) for t in ("start the heartbeat", "show breathing", "show blood flow", "show the nerve signals", "move the joints", "stop", "faster", "bend the right elbow"))
+ok("the animation answers use none of the forbidden words", not any(w in spoken for w in FORBIDDEN) and spoken.strip())
+
 # ---- validation ----
 v = lambda name, args: lesson.validate_action(name, args, BODY)
 ok("layer with an unknown system is rejected", v("layer", {"id": "nope", "visible": True}) is None)
@@ -109,6 +149,18 @@ ok("speed is rejected for the body", v("speed", {"direction": "up"}) is None)
 ok("layer and isolate are rejected for the solar system", lesson.validate_action("layer", {"id": "nervous", "visible": True}, SOLAR) is None
    and lesson.validate_action("isolate", {"id": "nervous"}, SOLAR) is None)
 ok("select validates against the body's parts", v("select", {"id": "liver"}) and not v("select", {"id": "mars"}))
+
+ok("animate validates id and on", v("animate", {"id": "heartbeat", "on": True}) == {"name": "animate", "args": {"id": "heartbeat", "on": True}}
+   and v("animate", {"id": "all", "on": False}) == {"name": "animate", "args": {"id": "all", "on": False}})
+ok("animate rejects all/on, unknown ids, non-bool on and non-string ids", v("animate", {"id": "all", "on": True}) is None and v("animate", {"id": "x", "on": True}) is None
+   and v("animate", {"id": "heartbeat", "on": "yes"}) is None and v("animate", {"id": ["heartbeat"], "on": True}) is None and v("animate", {}) is None)
+ok("joint validates id and side, default both", v("joint", {"id": "elbow-joint", "side": "left"}) == {"name": "joint", "args": {"id": "elbow-joint", "side": "left"}}
+   and v("joint", {"id": "knee-joint"}) == {"name": "joint", "args": {"id": "knee-joint", "side": "both"}})
+ok("joint rejects unknown ids, bad sides and unhashable ids", v("joint", {"id": "liver"}) is None and v("joint", {"id": "elbow-joint", "side": "up"}) is None and v("joint", {"id": ["x"]}) is None)
+ok("tempo validates direction", v("tempo", {"direction": "up"}) == {"name": "tempo", "args": {"direction": "up"}} and v("tempo", {"direction": "sideways"}) is None and v("tempo", {}) is None)
+ok("animate, joint and tempo are rejected for the solar system", all(lesson.validate_action(n, a, SOLAR) is None for n, a in
+   (("animate", {"id": "heartbeat", "on": True}), ("joint", {"id": "elbow-joint"}), ("tempo", {"direction": "up"}))))
+ok("the intent prompt offers the new actions to the body only", all(w in lesson.intent_system_prompt(BODY) for w in ('"animate"', '"joint"', '"tempo"')) and '"animate"' not in lesson.intent_system_prompt(SOLAR))
 
 # ---- data and wording ----
 solar_ids = {b["id"] for b in json.load(open(os.path.join(HERE, "..", "..", "solar-system", "src", "data", "solar-system.json"), encoding="utf-8"))["bodies"]} | {"moon"}
