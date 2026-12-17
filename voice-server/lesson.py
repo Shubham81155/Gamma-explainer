@@ -47,20 +47,28 @@ def _norm(t):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s']", " ", t.lower())).strip()
 
 
+def _spoken_forms(bid, b):
+    """Normalized strings that refer to a body: its id (hyphens as spaces), its name and any aliases."""
+    forms = {_norm(bid), _norm(b.get("name", ""))} | {_norm(a) for a in b.get("aliases", [])}
+    return {f for f in forms if f}
+
+
 def body_in(t, topic):
-    for bid in topic.bodies:
-        if re.search(r"\b" + bid + r"\b", t):
+    """Id of the body named in normalized text t, or None. Longer names win ('foo bar' beats 'foo')."""
+    cands = sorted(((f, bid) for bid, b in topic.bodies.items() for f in _spoken_forms(bid, b)), key=lambda c: -len(c[0]))
+    for form, bid in cands:
+        if re.search(r"\b" + re.escape(form) + r"\b", t):
             return bid
     return None
 
 
 STOP = set("the a an of is are to in on and it its what which who how why does do did about me tell can you please this that "
-           "planet there with for as at be by from".split())
+           "there with for as at be by from".split())
 
 
-def _fact_lookup(t, b):
+def _fact_lookup(t, b, noun=""):
     """Pick the fact sentence sharing the most content words with the question (prefix match: hot ~ hotter)."""
-    words = {w for w in t.split() if w not in STOP and len(w) > 2}
+    words = {w for w in t.split() if w not in STOP and w != noun and len(w) > 2}
     best, score = None, 0
     for f in [b["summary"]] + b["facts"]:
         fw = set(_norm(f).split())
@@ -70,14 +78,15 @@ def _fact_lookup(t, b):
     return best, score
 
 
-FILLER = set("planet planets solar system star world explain describe teach more show details detail information info lesson "
+FILLER = set("explain describe teach more show details detail information info lesson "
              "please tell give want like know see look learn".split())
 
 
 def _remainder(t, topic):
     """Content words left after removing filler, command words and body names (empty => a plain 'tell me about X')."""
-    names = set(topic.bodies) | {b["name"].lower() for b in topic.bodies.values()}
-    return {w for w in t.split() if w not in STOP and w not in FILLER and w not in names and len(w) > 2}
+    names = {w for bid, b in topic.bodies.items() for f in _spoken_forms(bid, b) for w in f.split()}
+    skip = FILLER | topic.filler | {topic.noun}
+    return {w for w in t.split() if w not in STOP and w not in skip and w not in names and len(w) > 2}
 
 
 def _split_sentences(text):
@@ -107,7 +116,7 @@ def interpret(text, selected=None, topic=None):
             return Reply([act("speed", {"direction": "up"})], ["Faster."], matched="speed-up")
         if _has(t, "slower", "slow down", "slow it"):
             return Reply([act("speed", {"direction": "down"})], ["Slower."], matched="speed-down")
-    if _has(t, "reset", "go back", "overview", "zoom out", "show everything", "whole solar system", "go home", "start over"):
+    if _has(t, "reset", "go back", "overview", "zoom out", "show everything", "go home", "start over", *topic.reset_phrases):
         return Reply([act("reset", {})], [topic.reset_say], matched="reset")
 
     # --- "tell me more": new information, never a replay of the canned overview ---
@@ -119,7 +128,7 @@ def interpret(text, selected=None, topic=None):
     # --- greetings / meta ---
     if t in ("hi", "hello", "hey", "hello gamma", "hi gamma", "hey gamma") or t.startswith(("hello ", "hi there", "hey there")):
         return Reply(say=[topic.greeting], matched="greeting")
-    if _has(t, "what can you do", "help", "what planets", "list the planets", "which planets"):
+    if _has(t, "what can you do", "help", *topic.help_phrases):
         return Reply(say=list(topic.help_say), matched="help")
 
     # --- superlatives: which planet has the ... ---
@@ -130,7 +139,7 @@ def interpret(text, selected=None, topic=None):
 
     # --- "why ..." questions: prefer a strongly matching lesson fact over a generic attribute ---
     if target and _has(t, "why", "because", "reason"):
-        f, score = _fact_lookup(t, bodies[target])
+        f, score = _fact_lookup(t, bodies[target], topic.noun)
         if f and score >= 2:
             acts = [act("select", {"id": target})] if mentioned else []
             return Reply(acts, _split_sentences(f), matched="why-fact", weak=True)
@@ -168,7 +177,7 @@ def interpret(text, selected=None, topic=None):
 
     # --- fact lookup on the selected body ---
     if target:
-        f, score = _fact_lookup(t, bodies[target])
+        f, score = _fact_lookup(t, bodies[target], topic.noun)
         if f:
             return Reply(say=_split_sentences(f), matched="fact-lookup", weak=True)
 
@@ -190,3 +199,12 @@ def memory_body_name(body_id):
     """Display name for a remembered body id, whichever topic it belongs to; None if unknown."""
     body = topics.find_body(body_id) if body_id else None
     return body["name"] if body else None
+
+
+def with_article(noun):
+    """'planet' -> 'a planet', 'organ' -> 'an organ'."""
+    return ("an " if noun[:1].lower() in "aeiou" else "a ") + noun
+
+
+def memory_empty_say(topic):
+    return f"I don't remember anything yet. Ask me about {with_article(topic.noun)} and I'll keep track."

@@ -97,4 +97,7 @@ TOPIC = Topic(
               "Try: show me Saturn, how many moons does Jupiter have, or tell me about Mars."],
     reset_say="Here is the whole Solar System.",
     time_controls=True,
+    reset_phrases=("whole solar system",),
+    help_phrases=("what planets", "list the planets", "which planets"),
+    filler=frozenset("planet planets solar system star world".split()),
 )

@@ -4,6 +4,7 @@ import { createOrb } from './orb.js';
 import { createVoice } from './voice.js';
 import { createAR } from './ar.js';
 import { resolveHash } from './topics/registry.js';
+import { createTimeControl } from './time-control.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
@@ -59,7 +60,7 @@ let dirty = true;
 // Speed slider is logarithmic: 0 -> 0.1 days/s ... 100 -> 3000 days/s
 const speedEl = document.getElementById('speed');
 const speedVal = document.getElementById('speed-val');
-let paused = false;
+const time = createTimeControl(() => activeTopic);
 let daysPerSec = 0;
 function updateSpeed() {
   daysPerSec = 0.1 * Math.pow(30000, Number(speedEl.value) / 100);
@@ -69,7 +70,8 @@ function updateSpeed() {
 speedEl.addEventListener('input', updateSpeed);
 updateSpeed();
 const playBtn = document.getElementById('play');
-playBtn.onclick = () => { paused = !paused; playBtn.textContent = paused ? 'Play' : 'Pause'; };
+const showPaused = () => { playBtn.textContent = time.paused ? 'Play' : 'Pause'; };
+playBtn.onclick = () => { time.toggle(); showPaused(); };
 
 // ---------- selection & camera focus ----------
 let selected = null;
@@ -133,6 +135,8 @@ function setTopic(id) {
   if (activeTopic && activeTopic.id === id) return true;
   stopTour();
   clearSelection();
+  time.reset();
+  showPaused();
   if (activeTopic) activeTopic.dispose();
   labelsEl.replaceChildren();
   activeTopic = build(topicEnv);
@@ -209,7 +213,7 @@ function frame(_time, xrFrame) {
   const inXR = renderer.xr.isPresenting;
   const dt = Math.min(clock.getDelta(), 0.1);
 
-  if (activeTopic.update(dt, { paused, daysPerSec })) dirty = true;
+  if (activeTopic.update(dt, { paused: time.paused, daysPerSec })) dirty = true;
 
   // Follow the selected body and ease the camera in
   if (following && !inXR) {
@@ -272,11 +276,11 @@ if (hashTarget) {
 // Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
   select, reset: resetView,
-  setSpeed: (v) => { speedEl.value = v; updateSpeed(); },
-  pause: (p) => { paused = p; playBtn.textContent = paused ? 'Play' : 'Pause'; },
+  setSpeed: (v) => { if (time.canChangeSpeed()) { speedEl.value = v; updateSpeed(); } },
+  pause: (p) => { time.setPaused(p); showPaused(); },
   bodies: () => activeTopic.data.bodies.map((b) => ({ id: b.id, name: b.name })),
   selected: () => (selected ? selected.def.id : null),
-  speedBy: (dir) => { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); },
+  speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => activeTopic.id,
   setTopic,
 };

@@ -25,3 +25,7 @@ class Topic:
     help_say: list
     reset_say: str
     time_controls: bool             # whether speed / pause / play actions apply
+    # Topic-specific extras on top of the neutral phrase lists in lesson.py:
+    reset_phrases: tuple = ()       # extra "show everything" phrases, e.g. ("whole solar system",)
+    help_phrases: tuple = ()        # extra "what can you do" phrases, e.g. ("what planets",)
+    filler: frozenset = frozenset() # extra words ignored when deciding whether a request is just "tell me about X"

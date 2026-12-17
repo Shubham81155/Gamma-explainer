@@ -250,10 +250,10 @@ M_STOP = ("stop remembering", "dont remember this", "do not remember this", "pau
 M_START = ("start remembering", "remember again", "resume memory", "resume remembering")
 
 
-def memory_summary_say(remembering):
+def memory_summary_say(remembering, topic):
     s = MEM.summary()
     if not s["questions"]:
-        say = ["I don't remember anything yet. Ask me about a planet and I'll keep track."]
+        say = [lesson.memory_empty_say(topic)]
     else:
         names = [n for n in (lesson.memory_body_name(b) for b, _ in s["topics"][:3]) if n]
         say = []
@@ -305,7 +305,7 @@ class Session:
                 await self.send({"type": "state", "state": "LISTENING"})
                 return
 
-            cmd = self.memory_command(text)
+            cmd = self.memory_command(text, topic)
             if cmd is not None:
                 m["route"] = "memory"
                 await self.speak(cmd, m, t0)
@@ -319,7 +319,7 @@ class Session:
             if reply.more:                                 # new information about the current topic
                 body = reply.body or (self.last_body if self.last_body in topic.bodies else None) or (selected if selected in topic.bodies else None)
                 if not body:
-                    reply = lesson.Reply(say=[f"What would you like to hear more about? Name a {topic.noun} or click one."], matched="more-no-topic")
+                    reply = lesson.Reply(say=[f"What would you like to hear more about? Name {lesson.with_article(topic.noun)} or click one."], matched="more-no-topic")
                 else:
                     say, sources, ids = await self.run(more_blocking, body, self.heard.setdefault(body, set()), topic)
                     self.heard[body].update(ids)
@@ -361,7 +361,7 @@ class Session:
             await self.send({"type": "error", "message": str(e)})
             await self.send({"type": "state", "state": "LISTENING"})
 
-    def memory_command(self, text):
+    def memory_command(self, text, topic):
         """Voice commands about memory. Returns sentences to speak, or None if the text is not a memory command."""
         t = _mnorm(text)
         has = lambda *ps: any(f" {p} " in t for p in ps)
@@ -378,7 +378,7 @@ class Session:
             self.pending_forget = True
             return ["This will erase everything I remember. Say, yes forget everything, to confirm."]
         if has(*M_WHAT):
-            return memory_summary_say(self.remembering)
+            return memory_summary_say(self.remembering, topic)
         if has(*M_STOP):
             self.remembering = False
             return ["Okay, I won't save anything for the rest of this session."]

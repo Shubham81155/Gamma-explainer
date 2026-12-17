@@ -37,6 +37,25 @@ checks.append(("pause is not an action without time controls", all(a["name"] != 
 r = lesson.interpret("show me foo", None, STUB)
 checks.append(("show foo selects foo", [a["args"]["id"] for a in r.actions if a] == ["foo"]))
 
+# Matching must not depend on the solar system: hyphenated ids, multi-word names, aliases, longest name first.
+n = lesson._norm
+checks += [
+    ("hyphenated id matches spoken words", lesson.body_in(n("show me foo bar"), STUB) == "foo-bar"),
+    ("hyphenated id matches as typed", lesson.body_in(n("show me foo-bar"), STUB) == "foo-bar"),
+    ("alias matches", lesson.body_in(n("what is fubar"), STUB) == "foo-bar"),
+    ("shorter name still matches alone", lesson.body_in(n("show me foo"), STUB) == "foo"),
+    ("no body mentioned", lesson.body_in(n("show me the moon"), STUB) is None),
+    ("show hyphenated body selects it", [a["args"]["id"] for a in lesson.interpret("show me foo bar", None, STUB).actions if a] == ["foo-bar"]),
+    ("topic reset phrase works", lesson.interpret("go to the whole stub", None, STUB).matched == "reset"),
+    ("solar reset phrase does not leak into stub", lesson.interpret("whole solar system", None, STUB).matched != "reset"),
+    ("neutral reset phrase works everywhere", lesson.interpret("start over", None, STUB).matched == "reset"),
+    ("topic help phrase works", lesson.interpret("what things are there", None, STUB).matched == "help"),
+    ("solar help phrase does not leak into stub", lesson.interpret("list the planets", None, STUB).matched != "help"),
+    ("solar filler words are stripped for solar", lesson._remainder("planet mars", solar) == set()),
+    ("solar filler words are NOT stripped for stub", lesson._remainder("planet foo", STUB) == {"planet"}),
+    ("topic filler words are stripped for stub", lesson._remainder("things foo", STUB) == set()),
+]
+
 bad = [name for name, ok in checks if not ok]
 if bad:
     print("FAIL:\n  " + "\n  ".join(bad))

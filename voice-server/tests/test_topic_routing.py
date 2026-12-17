@@ -24,6 +24,10 @@ checks = [
     ("memory name for another topic's id", lesson.memory_body_name("foo") == "Foo"),
     ("memory name for an unknown id", lesson.memory_body_name("zzz") is None),
     ("memory name for empty id", lesson.memory_body_name("") is None and lesson.memory_body_name(None) is None),
+    ("article a before consonant", lesson.with_article("planet") == "a planet"),
+    ("article an before vowel", lesson.with_article("organ") == "an organ"),
+    ("solar empty-memory line is unchanged", lesson.memory_empty_say(solar) == "I don't remember anything yet. Ask me about a planet and I'll keep track."),
+    ("stub empty-memory line uses its noun", lesson.memory_empty_say(STUB) == "I don't remember anything yet. Ask me about a thing and I'll keep track."),
     ("unknown topic id routes to solar", topics.get("unknown-topic").id == "solar-system"),
 ]
 bad = [n for n, ok in checks if not ok]
