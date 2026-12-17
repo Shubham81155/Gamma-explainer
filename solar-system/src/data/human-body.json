@@ -1851,7 +1851,8 @@
     "carpals",
     "metacarpals",
     "finger-bones"
-   ]
+   ],
+   "direction": -1
   },
   {
    "id": "elbow-joint",
@@ -1883,7 +1884,8 @@
     "carpals",
     "metacarpals",
     "finger-bones"
-   ]
+   ],
+   "direction": -1
   },
   {
    "id": "wrist-joint",
@@ -1912,7 +1914,8 @@
     "carpals",
     "metacarpals",
     "finger-bones"
-   ]
+   ],
+   "direction": -1
   },
   {
    "id": "hip-joint",
@@ -1948,7 +1951,8 @@
     "calcaneus",
     "metatarsals",
     "toe-bones"
-   ]
+   ],
+   "direction": -1
   },
   {
    "id": "knee-joint",
@@ -1982,7 +1986,8 @@
     "calcaneus",
     "metatarsals",
     "toe-bones"
-   ]
+   ],
+   "direction": 1
   },
   {
    "id": "ankle-joint",
@@ -2012,7 +2017,8 @@
     "calcaneus",
     "metatarsals",
     "toe-bones"
-   ]
+   ],
+   "direction": 1
   },
   {
    "id": "neck-joint",
@@ -2046,7 +2052,8 @@
     "atlas-axis",
     "jaw-joint",
     "mandible"
-   ]
+   ],
+   "direction": 1
   },
   {
    "id": "spine-joint",
@@ -2097,7 +2104,8 @@
     "carpals",
     "metacarpals",
     "finger-bones"
-   ]
+   ],
+   "direction": 1
   },
   {
    "id": "jaw-joint",
@@ -2124,7 +2132,8 @@
    "paired": false,
    "moves": [
     "mandible"
-   ]
+   ],
+   "direction": 1
   }
  ],
  "bodies": [

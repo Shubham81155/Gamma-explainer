@@ -69,3 +69,15 @@ test('animator: dispose stops and disposes every module; onChange fires on start
   an.start('a'); an.dispose();
   assert.equal(a.stops, 2); assert.equal(a.disposed, 1);
 });
+
+test('animator: a module whose done() turns true is stopped after the frame it finishes in', () => {
+  const a = fake('a'); let finished = false; a.done = () => finished;
+  const an = createAnimator({ modules: [a] });
+  an.start('a');
+  assert.equal(an.update(0.1), true);
+  finished = true;
+  assert.equal(an.update(0.1), true, 'that last frame is still drawn');
+  assert.equal(a.stops, 1);
+  assert.equal(an.isRunning('a'), false);
+  assert.equal(an.update(0.1), false);
+});

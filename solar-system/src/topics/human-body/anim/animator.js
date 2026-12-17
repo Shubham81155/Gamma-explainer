@@ -40,6 +40,7 @@ export function createAnimator({ modules, reducedMotion = false, onChange = () =
         running.set(id, t);
         byId.get(id).update(dt, t, tempo);
       }
+      for (const id of [...running.keys()]) if (byId.get(id).done?.()) stop(id);   // a module that has finished ends itself after its last frame
       return true;
     },
     dispose() { stopAll(); modules.forEach((m) => m.dispose?.()); },

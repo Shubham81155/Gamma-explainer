@@ -59,6 +59,7 @@ function validateJoints(data, items, problems) {
   for (const j of joints) {
     if (j.parent !== null && !byId.has(j.parent)) problems.push(`joint ${j.id}: unknown parent ${j.parent}`);
     if (typeof j.paired !== 'boolean') problems.push(`joint ${j.id}: paired must be true or false`);
+    if (j.direction !== undefined && j.direction !== 1 && j.direction !== -1) problems.push(`joint ${j.id}: direction must be 1 or -1`);
     if (!Array.isArray(j.moves) || !j.moves.length) { problems.push(`joint ${j.id}: moves must list the parts it rotates`); continue; }
     for (const m of j.moves) {
       const it = item.get(m);
