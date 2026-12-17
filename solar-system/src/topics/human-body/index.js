@@ -94,7 +94,7 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
   const prerequisites = {};       // animation id -> () => void that shows what the animation needs (filled in by each animation)
   const syncAnimations = () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); };
   const vitals = { beat: 0 };               // shared between the heart and the blood stream (how hard the heart is pushing, 0..1)
-  const { modules, rig } = createAnimations({ THREE, root, anchors, parts, layers, data, context, prerequisites, vitals, pose: { enter: enterPose, exit: exitPose } });
+  const { modules, rig } = createAnimations({ THREE, root, anchors, parts, layers, data, context, prerequisites, vitals, controls: { animate: (id, on) => animate(id, on), isRunning: (id) => animator.isRunning(id) }, pose: { enter: enterPose, exit: exitPose } });
   const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const director = createDirector({ THREE, ui, root, data, anchors, reducedMotion });
   const animator = createAnimator({
