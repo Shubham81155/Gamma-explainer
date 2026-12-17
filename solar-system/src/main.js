@@ -53,7 +53,7 @@ function tex(file, srgb = true) {
   return t;
 }
 const panelEl = document.getElementById('topic-panel');
-const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: { panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; },
+const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: { panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
   // A topic changed which parts are visible: drop a selection that just disappeared, and redraw.
   layersChanged: () => { if (selected && activeTopic?.isItemVisible && !activeTopic.isItemVisible(selected.def.id)) clearSelection(); dirty = true; } } };
 
@@ -365,6 +365,10 @@ window.solar = {
   setTopic,
   layer: (id, visible) => !!activeTopic?.setLayer?.(id, !!visible) && ((dirty = true), true),
   isolate: (id) => !!activeTopic?.isolate?.(id) && ((dirty = true), true),
+  stopAnimations: () => { activeTopic?.stopAnimations?.(); dirty = true; return true; },
+  joint: (id, side) => !!activeTopic?.joint?.(id, side) && ((dirty = true), true),
+  animate: (id, on) => !!activeTopic?.animate?.(id, !!on) && ((dirty = true), true),
+  tempo: (dir) => { const t = activeTopic?.tempo?.(dir); if (t === undefined) return false; dirty = true; return t; },
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------

@@ -6,6 +6,8 @@ import { buildPanel } from './panel.js';
 import { buildGeneric } from './shapes.js';
 import { GENERATORS } from './gen/index.js';
 import { radiusOf } from './validate.js';
+import { createAnimator } from './anim/animator.js';
+import { ANIMATION_META, createAnimations } from './anim/index.js';
 
 const DEFAULT_LAYERS = ['integumentary', 'skeletal', 'circulatory'];
 const BG = 0x0a1224;
@@ -40,14 +42,18 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
   });
   const itemById = new Map(data.bodies.map((i) => [i.id, i]));
 
+  const parts = new Map();                       // item id -> { left, right }: the pose groups the joint rig moves
   function buildItem(item) {
     const ctx = context.forItem(item);
     const gen = GENERATORS[item.systems[0]];
     const obj = (gen ? gen.build : buildGeneric)(ctx, item);
     const holder = new THREE.Group();            // body-space parts live under a holder offset back from the anchor
-    holder.add(obj);
+    // Each side sits in its own pose group (identity until a joint moves it), so a pose never disturbs the part's own placement.
+    const left = new THREE.Group(); left.add(obj); holder.add(left);
+    let right = null;
     // The other side of a paired part is a true reflection: a parent with a negative x scale (the renderer flips the winding).
-    if (item.gen.mirror) { const twin = new THREE.Group(); twin.scale.x = -1; twin.add(obj.clone()); holder.add(twin); }
+    if (item.gen.mirror) { const twin = new THREE.Group(); twin.scale.x = -1; right = new THREE.Group(); right.add(obj.clone()); twin.add(right); holder.add(twin); }
+    parts.set(item.id, { left, right });
     holder.position.copy(anchors.get(item.id).position).negate();
     anchors.get(item.id).add(holder);
   }
@@ -57,26 +63,83 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     setVisible: (item, v) => { anchors.get(item.id).visible = v; },
   });
 
+  // ---- animations: opt-in, nothing runs until asked ----
   let panel = null;
+  // Pose mode: while joints move only the skeleton is shown. The layers the user had come back afterwards, unless they changed
+  // layers themselves in the meantime (then those are theirs and nothing is forced back).
+  let pose = null;
+  const layerKey = () => data.systems.map((s) => (layers.isOn(s.id) ? 1 : 0)).join('');
+  const watch = (fn) => { const before = layerKey(); const r = fn(); if (pose && layerKey() !== before) pose.owned = false; return r; };
+  const animLayers = {                       // what animations use to show their layers: counts as the user's change during a pose
+    isItemVisible: layers.isItemVisible,
+    setLayer: (id, v) => watch(() => layers.setLayer(id, v)),
+    reveal: (id) => watch(() => layers.reveal(id)),
+  };
+  function enterPose() {
+    if (pose) return;
+    pose = { snapshot: data.systems.map((s) => s.id).filter(layers.isOn), owned: true };
+    layers.isolate('skeletal');
+    changed();
+    if (ui?.clearSelection) ui.clearSelection(); else ui?.hideInfo?.();   // a moving bone must not leave a label at its old place
+  }
+  function exitPose() {
+    if (!pose) return;
+    const p = pose; pose = null;
+    if (!p.owned) return;
+    const [first, ...rest] = p.snapshot.length ? p.snapshot : ['skeletal'];
+    layers.isolate(first); rest.forEach((id) => layers.setLayer(id, true));
+    if (!p.snapshot.length) layers.setLayer('skeletal', false);
+    changed();
+  }
+  const prerequisites = {};       // animation id -> () => void that shows what the animation needs (filled in by each animation)
+  const syncAnimations = () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); };
+  const { modules, rig } = createAnimations({ THREE, root, anchors, parts, layers: animLayers, data, context, prerequisites, pose: { enter: enterPose, exit: exitPose } });
+  const animator = createAnimator({
+    modules,
+    reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    onChange: syncAnimations,
+  });
+  function animate(id, on) {
+    if (!animator.has(id)) return false;
+    if (on) { prerequisites[id]?.(); changed(); return animator.start(id); }
+    animator.stop(id);
+    return true;
+  }
+  function tempo(direction) {
+    if (direction === 'up') return animator.faster();
+    if (direction === 'down') return animator.slower();
+    return animator.tempo();
+  }
+  const stopAnimations = () => animator.stopAll();
+  const jointsModule = modules.find((m) => m.id === 'joints');
+  function joint(name, side = 'both') {      // one smooth bend and return; accepts 'elbow' or 'elbow-joint'
+    const id = data.joints.find((j) => j.id === name || j.id === `${name}-joint`)?.id;
+    if (!id || !['left', 'right', 'both'].includes(side)) return false;
+    if (!animator.isRunning('joints')) { jointsModule.setDemo(false); animator.start('joints'); }
+    return jointsModule.bend(id, side);
+  }
   const systemDef = (s) => ({
     id: s.id, name: s.name, type: 'System', summary: s.summary, facts: s.facts,
     stats: { Parts: String(data.bodies.filter((i) => i.systems.includes(s.id)).length) },
   });
   const changed = () => { panel?.sync(layers.isOn); ui?.layersChanged?.(); };
 
-  function setLayer(id, visible) { const ok = layers.setLayer(id, visible); if (ok) changed(); return ok; }
+  function setLayer(id, visible) { const ok = watch(() => layers.setLayer(id, visible)); if (ok) changed(); return ok; }
   function isolate(id) {
-    const ok = layers.isolate(id);
+    const ok = watch(() => layers.isolate(id));
     if (ok) { changed(); const s = data.systems.find((x) => x.id === id); ui?.showInfo?.(systemDef(s)); }
     return ok;
   }
-  function reset() { layers.isolate(DEFAULT_LAYERS[0]); DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true)); changed(); }
+  function reset() { stopAnimations(); layers.isolate(DEFAULT_LAYERS[0]); DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true)); changed(); }
   reset();
   if (ui?.panel) {
     panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
-      onToggle: setLayer, onIsolate: isolate, onAll: () => { layers.showAll(); changed(); },
+      onToggle: setLayer, onIsolate: isolate, onAll: () => { watch(() => layers.showAll()); changed(); },
+      animations: ANIMATION_META, onAnimate: animate,
+      onTempo: () => animator.setTempo(animator.tempo() >= 2 ? 0.5 : animator.tempo() * 2),
     });
     panel.sync(layers.isOn);
+    panel.syncAnimations(animator.isRunning, animator.tempo());
   }
 
   const ray = new THREE.Raycaster();
@@ -94,6 +157,7 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    animator.dispose();
     world.remove(root);
     lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
     context.disposeAll();
@@ -112,8 +176,10 @@ export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
     labels: 'selected',
     infoRows: (d) => Object.entries(d.stats ?? {}),
     focusDistance: (b) => Math.max(4, b.radius * 3.2),
-    update: () => false,
-    pick, reveal: (id) => { const ok = layers.reveal(id); if (ok) changed(); return ok; },
+    update: (dt) => animator.update(dt),
+    animate, tempo, stopAnimations, isAnimating: animator.isRunning, joint, rig,
+    poseGroup: (id, side) => parts.get(id)?.[side === 'right' ? 'right' : 'left'] ?? null,   // read access for tests and tools
+    pick, reveal: (id) => { const ok = watch(() => layers.reveal(id)); if (ok) changed(); return ok; },
     reset, setLayer, isolate,
     isLayerOn: layers.isOn,
     isItemVisible: layers.isItemVisible,

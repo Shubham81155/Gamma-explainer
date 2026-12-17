@@ -14,8 +14,9 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
   answers with `{"id": "home"}`. Topics listed in `topics.COMING_SOON` (empty now that the body is built) get a spoken "isn't
   ready yet" and no action.
   `topics/human_body.py` reads `solar-system/src/data/human-body.json` and adds the topic-only commands through `Topic.rules`
-  and `Topic.actions`: `layer {id, visible}` and `isolate {id}` (validated against the ten system ids), "where is / what system
-  is / how big is" part questions, and curated superlatives. `lesson.py` consults them after navigation and before the generic
+  and `Topic.actions`: `layer {id, visible}` and `isolate {id}` (validated against the ten system ids), the animation actions
+  `animate {id, on}` (`id` is `heartbeat`, `breathing`, `blood-flow`, `nerve-signals`, `joints`, or `all` with `on:false`),
+  `joint {id, side}` and `tempo {direction}`, "where is / what system is / how big is" part questions, and curated superlatives. `lesson.py` consults them after navigation and before the generic
   rules. Start-to-finish check: `tests/test_human_body.py`. `topic` ids are validated: only `home` or a registered topic.
 - `lesson.py`  rules that answer from the active topic's data (default: `solar-system/src/data/solar-system.json`) (commands, moons/year/day/distance,
   "which planet has the shortest day", "tell me about X", fact lookup). No LLM involved, so first audio in ~0.1-0.5 s.

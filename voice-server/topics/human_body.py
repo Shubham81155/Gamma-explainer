@@ -9,6 +9,7 @@ DATA_PATH = Path(__file__).resolve().parent.parent.parent / "solar-system" / "sr
 DATA = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 BODIES = {b["id"]: b for b in DATA["bodies"]}
 SYSTEMS = {s["id"]: s for s in DATA["systems"]}
+JOINTS = {j["id"]: j for j in DATA["joints"]}
 
 
 def _norm(t):
@@ -85,8 +86,104 @@ EXPLAIN = ("tell me about", "explain", "describe", "what is", "what's", "what ar
 ALL_LAYERS = ("all the systems", "all systems", "every system", "all the layers", "all layers", "every layer")
 
 
+# ---------------- animations: start / stop / tempo / bend a joint ----------------
+ANIMATIONS = {
+    "heartbeat": ("heartbeat", "heart beat", "heart beating", "heart pumping"),
+    "breathing": ("breathing", "breathe", "breath", "inhale"),
+    "blood-flow": ("blood flow", "blood flowing", "blood circulation", "circulate"),
+    "nerve-signals": ("nerve signals", "nerve signal", "nerve impulses", "signals"),
+    "joints": ("joints moving", "move the joints", "joint movement", "joint animation"),
+}
+ANIM_NAMES = {"heartbeat": "heartbeat", "breathing": "breathing", "blood-flow": "blood flow", "nerve-signals": "nerve signals", "joints": "joint movement"}
+LEAD = r"^(?:(?:please|ok|okay|now|can you|could you|would you|i want to|i would like to|let's|lets) )*"   # polite lead-ins before a command
+START = ("start", "show me", "show", "play", "begin", "animate", "make", "turn on", "let me see", "watch", "see", "i want to see")
+STOP = ("stop", "pause", "freeze", "halt")
+STOP_ALL_REST = {"", "all", "everything", "it", "moving", "all of it", "the animation", "the animations", "animation", "animations", "please"}
+OFF = ("turn off", "switch off", "hide", "stop")
+JOINT_VERBS = ("bend", "flex", "move", "raise", "lift", "swing")
+JOINT_WORDS = {"shoulder": "shoulder-joint", "arm": "shoulder-joint", "elbow": "elbow-joint", "wrist": "wrist-joint", "hip": "hip-joint", "leg": "hip-joint",
+               "knee": "knee-joint", "ankle": "ankle-joint", "neck": "neck-joint", "spine": "spine-joint", "jaw": "jaw-joint"}
+JOINT_PHRASES = (("nod", "neck-joint"), ("turn the head", "neck-joint"), ("turn my head", "neck-joint"), ("open the mouth", "jaw-joint"), ("open the jaw", "jaw-joint"))
+TEMPO_UP = ("faster", "speed up", "speed it up", "quicker", "go faster", "make it faster", "a bit faster")
+TEMPO_DOWN = ("slower", "slow down", "slow it down", "go slower", "make it slower", "a bit slower")
+
+
+def _word(t, phrase):
+    return re.search(r"\b" + re.escape(phrase) + r"\b", t) is not None
+
+
+def _animation_in(t):
+    for aid, aliases in ANIMATIONS.items():
+        if any(_word(t, a) for a in aliases):
+            return aid
+    return None
+
+
+def _side(t):
+    left, right = _word(t, "left"), _word(t, "right")
+    return "left" if left and not right else "right" if right and not left else "both"
+
+
+def _command(t):
+    """The sentence after polite lead-ins ('please', 'can you', ...). Commands must START the sentence, so questions such as
+    'why does my heart beat faster' or 'when does breathing stop' are never mistaken for them."""
+    return re.sub(LEAD, "", t)
+
+
+def _starts(c, verbs):
+    for v in sorted(verbs, key=len, reverse=True):
+        if c == v or c.startswith(v + " "):
+            return v
+    return None
+
+
+def animation_rules(t):
+    """Start/stop an animation, change its tempo, or bend a joint. Returns None or (actions, say, matched).
+    Only imperative sentences count; anything shaped like a question falls through to the ordinary answers."""
+    c = _command(t)
+    if c in ("enough", "that is enough", "thats enough", "that's enough", "enough please"):
+        return [("animate", {"id": "all", "on": False})], ["Everything stopped."], "animate-stop"
+    word = _starts(c, STOP)
+    if word:
+        rest = c[len(word):].strip()
+        aid = _animation_in(rest) or ("joints" if _word(rest, "joints") else None)
+        if aid:
+            return [("animate", {"id": aid, "on": False})], [f"Stopping the {ANIM_NAMES[aid]}."], "animate-stop"
+        if rest in STOP_ALL_REST:
+            return [("animate", {"id": "all", "on": False})], ["Everything stopped."], "animate-stop"
+    word = _starts(c, ("turn off", "switch off", "hide"))
+    if word:
+        aid = _animation_in(c[len(word):].strip())
+        if aid:
+            return [("animate", {"id": aid, "on": False})], [f"Stopping the {ANIM_NAMES[aid]}."], "animate-stop"
+    if c in TEMPO_UP:
+        return [("tempo", {"direction": "up"})], ["Faster."], "tempo"
+    if c in TEMPO_DOWN:
+        return [("tempo", {"direction": "down"})], ["Slower."], "tempo"
+    aid = _animation_in(c)
+    if aid and (_starts(c, START) or c in {_norm(a) for a in ANIMATIONS[aid]} or c in {"the " + a for a in ANIMATIONS[aid]}):
+        return [("animate", {"id": aid, "on": True})], [f"Showing the {ANIM_NAMES[aid]}."], "animate"
+    for phrase, jid in JOINT_PHRASES:
+        if c == phrase or c.startswith(phrase + " "):
+            return [("joint", {"id": jid, "side": "both"})], ["Moving the neck." if jid == "neck-joint" else "Opening the jaw."], "joint"
+    verb = _starts(c, JOINT_VERBS)
+    if verb:
+        rest = c[len(verb):]
+        word = next((w for w in JOINT_WORDS if _word(rest, w)), None)
+        if not word and verb in ("bend", "flex") and _word(rest, "back"):
+            word = "spine"                       # 'bend the back' but not 'move back'
+        if word:
+            side = _side(rest)
+            say = f"Bending the {'' if side == 'both' else side + ' '}{word}."
+            return [("joint", {"id": JOINT_WORDS[word], "side": side})], [say], "joint"
+    return None
+
+
 def rules(t, topic, mentioned, form):
-    """Commands about whole systems. Returns None, or (actions, say, matched)."""
+    """Commands about animations, then whole systems. Returns None, or (actions, say, matched)."""
+    anim = animation_rules(t)
+    if anim:
+        return anim
     if has(t, *ALL_LAYERS) and (has(t, *SHOW, *ON) or t in ALL_LAYERS):
         return [("layer", {"id": sid, "visible": True}) for sid in SYSTEMS], ["Showing every system."], "layers-all"
     found = next(((sid, f) for f, sid in SYSTEM_FORMS if re.search(r"\b" + re.escape(f) + r"\b", t)), None)
@@ -109,6 +206,25 @@ def rules(t, topic, mentioned, form):
     if has(t, *SHOW):
         return [("isolate", {"id": sid})], [f"Showing the {name}.", s["summary"]], "isolate"
     return None
+
+
+def _animate(args):
+    aid, on = args.get("id"), args.get("on")
+    if not isinstance(aid, str) or not isinstance(on, bool):
+        return None
+    if aid == "all":
+        return {"id": "all", "on": False} if on is False else None
+    return {"id": aid, "on": on} if aid in ANIMATIONS else None
+
+
+def _joint(args):
+    jid, side = args.get("id"), args.get("side", "both")
+    return {"id": jid, "side": side} if isinstance(jid, str) and jid in JOINTS and side in ("left", "right", "both") else None
+
+
+def _tempo(args):
+    d = args.get("direction")
+    return {"direction": d} if d in ("up", "down") else None
 
 
 def _layer(args):
@@ -138,6 +254,7 @@ TOPIC = Topic(
     help_phrases=("what systems", "which systems can", "list the systems", "what body parts", "what parts"),
     filler=frozenset("body part parts human system systems layer layers".split()),
     rules=rules,
-    actions={"layer": _layer, "isolate": _isolate},
-    intent_hints=('{"action":"isolate","id":"<' + "|".join(SYSTEMS) + '>"}', '{"action":"layer","id":"<' + "|".join(SYSTEMS) + '>","visible":true|false}'),
+    actions={"layer": _layer, "isolate": _isolate, "animate": _animate, "joint": _joint, "tempo": _tempo},
+    intent_hints=('{"action":"animate","id":"<' + "|".join(ANIMATIONS) + '>","on":true|false}', '{"action":"joint","id":"<' + "|".join(JOINTS) + '>","side":"left|right|both"}',
+                  '{"action":"tempo","direction":"up|down"}', '{"action":"isolate","id":"<' + "|".join(SYSTEMS) + '>"}', '{"action":"layer","id":"<' + "|".join(SYSTEMS) + '>","visible":true|false}'),
 )

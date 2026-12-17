@@ -95,10 +95,10 @@ open. See the READMEs in each folder for how to add a topic.
 
 - Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR,
   and the **Human Body** topic: all ten systems as toggleable layers, click-to-learn, voice ("show the nervous system", "where is the
-  liver").
-- Next: Human Body **animation** (heartbeat and breathing, blood flow, nerve signals, joint movement). The data already carries the
-  waypoint paths and joints it needs. The design is in `docs/superpowers/specs/2026-12-17-human-body-topic-design.md`.
-- Not yet tried on real hardware: a microphone with the body topic, AR placement of the body on a phone or headset.
+  liver"), and animations that run only when asked (heartbeat, breathing, blood flow, nerve signals, joint movement: "start the
+  heartbeat", "bend the right elbow", "stop"). Designs: `docs/superpowers/specs/2026-12-17-human-body-topic-design.md` and
+  `docs/superpowers/specs/2026-12-17-human-body-animation-design.md`.
+- Not yet tried on real hardware: a microphone with the body topic, AR placement or animations on a phone or headset.
 
 ## Credits
 
