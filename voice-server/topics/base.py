@@ -1,6 +1,6 @@
 """Topic definition shared by the voice rules. A topic bundles a lesson data file with the topic-specific wording and rules."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 
@@ -29,3 +29,9 @@ class Topic:
     reset_phrases: tuple = ()       # extra "show everything" phrases, e.g. ("whole solar system",)
     help_phrases: tuple = ()        # extra "what can you do" phrases, e.g. ("what planets",)
     filler: frozenset = frozenset() # extra words ignored when deciding whether a request is just "tell me about X"
+    # Topic-only commands. `rules(t, topic, mentioned, form)` gets the normalized text, the id of the part named in it (or None) and
+    # the phrase that matched, and returns None or (actions, say, matched) where actions are (name, args) pairs.
+    # `actions` maps an action name to a validator(args) -> cleaned args or None; `intent_hints` extend the language-model prompt.
+    rules: Optional[Callable] = None
+    actions: dict = field(default_factory=dict)
+    intent_hints: tuple = ()
