@@ -1,0 +1,127 @@
+// Human Body topic: schematic anatomy generated in code, as ten toggleable system layers. See docs/superpowers/specs/*human-body*.
+// `data` is human-body.json (passed in so this module has no JSON import and can run under node tests).
+import { createContext } from './context.js';
+import { createLayerManager } from './layers.js';
+import { buildPanel } from './panel.js';
+import { buildGeneric } from './shapes.js';
+import { GENERATORS } from './gen/index.js';
+import { radiusOf } from './validate.js';
+
+const DEFAULT_LAYERS = ['integumentary', 'skeletal', 'circulatory'];
+const BG = 0x0a1224;
+
+export function createHumanBodyTopic({ THREE, world, scene, ui }, data) {
+  const context = createContext(THREE, data);
+  const root = new THREE.Group();
+  world.add(root);
+  const lights = [new THREE.HemisphereLight(0xffffff, 0x223355, 1.1), new THREE.DirectionalLight(0xffffff, 1.5)];
+  lights[1].position.set(6, 14, 10);
+  lights.forEach((l) => scene.add(l));
+  const background = new THREE.Color(BG);
+  scene.background = background;
+
+  // One anchor group per part, positioned at the part's centre (the shell focuses and measures from it). Built lazily.
+  const centreOf = (g) => {
+    if (g.pos) return g.pos;
+    if (g.from && g.to) return g.from.map((v, i) => (v + g.to[i]) / 2);
+    const pts = context.base.path(g.path)?.points ?? [[0, 10, 0]];
+    return [0, 1, 2].map((i) => pts.reduce((s, p) => s + p[i], 0) / pts.length);
+  };
+  const anchors = new Map();
+  const bodies = data.bodies.map((item) => {
+    const anchor = new THREE.Group();
+    anchor.position.set(...centreOf(item.gen));
+    anchor.userData.id = item.id;
+    anchor.visible = false;
+    root.add(anchor);
+    anchors.set(item.id, anchor);
+    return { def: item, mesh: anchor, radius: radiusOf(item) };
+  });
+  const itemById = new Map(data.bodies.map((i) => [i.id, i]));
+
+  function buildItem(item) {
+    const ctx = context.forItem(item);
+    const gen = GENERATORS[item.systems[0]];
+    const obj = (gen ? gen.build : buildGeneric)(ctx, item);
+    const holder = new THREE.Group();            // body-space parts live under a holder offset back from the anchor
+    holder.add(obj);
+    if (item.gen.mirror) { const twin = obj.clone(); twin.scale.x *= -1; twin.position.x *= -1; holder.add(twin); }
+    holder.position.copy(anchors.get(item.id).position).negate();
+    anchors.get(item.id).add(holder);
+  }
+
+  const layers = createLayerManager({
+    systems: data.systems, items: data.bodies, build: buildItem,
+    setVisible: (item, v) => { anchors.get(item.id).visible = v; },
+  });
+
+  let panel = null;
+  const systemDef = (s) => ({
+    id: s.id, name: s.name, type: 'System', summary: s.summary, facts: s.facts,
+    stats: { Parts: String(data.bodies.filter((i) => i.systems.includes(s.id)).length) },
+  });
+  const changed = () => { panel?.sync(layers.isOn); ui?.layersChanged?.(); };
+
+  function setLayer(id, visible) { const ok = layers.setLayer(id, visible); if (ok) changed(); return ok; }
+  function isolate(id) {
+    const ok = layers.isolate(id);
+    if (ok) { changed(); const s = data.systems.find((x) => x.id === id); ui?.showInfo?.(systemDef(s)); }
+    return ok;
+  }
+  function reset() { layers.isolate(DEFAULT_LAYERS[0]); DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true)); changed(); }
+  reset();
+  if (ui?.panel) {
+    panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
+      onToggle: setLayer, onIsolate: isolate, onAll: () => { layers.showAll(); changed(); },
+    });
+    panel.sync(layers.isOn);
+  }
+
+  const ray = new THREE.Raycaster();
+  function pick(raycaster) {
+    const targets = layers.visibleIds().map((id) => anchors.get(id));
+    for (const hit of raycaster.intersectObjects(targets, true)) {
+      let o = hit.object;
+      while (o && !o.userData.id) o = o.parent;
+      if (o) return o.userData.id;
+    }
+    return null;
+  }
+
+  let disposed = false;
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    world.remove(root);
+    lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
+    context.disposeAll();
+    panel?.destroy();
+    if (scene.background === background) scene.background = null;
+  }
+
+  return {
+    id: 'human-body',
+    title: data.title,
+    notes: data.notes,
+    data,
+    bodies,
+    home: { pos: new THREE.Vector3(0, 11, 33), target: new THREE.Vector3(0, 10, 0) },
+    timeControls: false,
+    labels: 'selected',
+    infoRows: (d) => Object.entries(d.stats ?? {}),
+    focusDistance: (b) => Math.max(4, b.radius * 3.2),
+    update: () => false,
+    pick, reveal: (id) => { const ok = layers.reveal(id); if (ok) changed(); return ok; },
+    reset, setLayer, isolate,
+    isLayerOn: layers.isOn,
+    isItemVisible: layers.isItemVisible,
+    ar: {
+      scale: 0.05,   // the 20-unit body becomes 1 m tall
+      lift: 0,
+      label: 'the human body',
+      onEnter() { scene.background = null; },
+      onExit() { scene.background = background; },
+    },
+    dispose,
+  };
+}

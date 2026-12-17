@@ -7,10 +7,15 @@ import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
+import { createHumanBodyTopic } from './topics/human-body/index.js';
+import humanBodyData from './data/human-body.json';
 import { pickBody, showLabel } from './topic-hooks.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
-const TOPIC_BUILDERS = { 'solar-system': createSolarSystemTopic };
+const TOPIC_BUILDERS = {
+  'solar-system': createSolarSystemTopic,
+  'human-body': (env) => createHumanBodyTopic(env, humanBodyData),
+};
 const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 
 // ---------- renderer / scene ----------
@@ -48,7 +53,9 @@ function tex(file, srgb = true) {
   return t;
 }
 const panelEl = document.getElementById('topic-panel');
-const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: { panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; } } };
+const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: { panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; },
+  // A topic changed which parts are visible: drop a selection that just disappeared, and redraw.
+  layersChanged: () => { if (selected && activeTopic?.isItemVisible && !activeTopic.isItemVisible(selected.def.id)) clearSelection(); dirty = true; } } };
 
 // ---------- active topic ----------
 let activeTopic = null;

@@ -172,5 +172,38 @@
  ],
  "paths": [],
  "joints": [],
- "bodies": []
+ "bodies": [
+  {
+   "id": "skin",
+   "name": "Skin",
+   "type": "Skin",
+   "systems": [
+    "integumentary"
+   ],
+   "aliases": [
+    "skin layer",
+    "body surface"
+   ],
+   "summary": "The body's outer covering. It protects, keeps in water and helps control temperature.",
+   "facts": [
+    "Skin is the body's largest organ.",
+    "Sunlight on the skin helps the body make vitamin D.",
+    "The outer layer of skin renews itself about every month."
+   ],
+   "stats": {
+    "Location": "Covers the whole body",
+    "Size": "About 2 square metres in an adult"
+   },
+   "sizeCm": 175,
+   "pickable": false,
+   "gen": {
+    "shape": "skin",
+    "pos": [
+     0,
+     10,
+     0
+    ]
+   }
+  }
+ ]
 }
