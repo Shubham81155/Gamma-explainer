@@ -3,7 +3,6 @@
 // What the landing offers. `available: false` topics show a disabled "coming soon" button and are never opened.
 export const LANDING_TOPICS = [
   { id: 'solar-system', label: 'Solar System', available: true },
-  { id: 'human-body', label: 'Human Body', available: true },
 ];
 
 // True only for a listed, available topic that the app can actually build.

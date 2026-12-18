@@ -100,11 +100,6 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
     else if (name === 'pause') s.pause(true);
     else if (name === 'play') s.pause(false);
     else if (name === 'reset') s.reset();
-    else if (name === 'layer' && typeof args?.id === 'string') s.layer(args.id, args.visible === true);
-    else if (name === 'isolate' && typeof args?.id === 'string') s.isolate(args.id);
-    else if (name === 'animate' && typeof args?.id === 'string') { if (args.id === 'all') s.stopAnimations(); else s.animate(args.id, args.on === true); }
-    else if (name === 'joint' && typeof args?.id === 'string') s.joint(args.id, typeof args.side === 'string' ? args.side : 'both');
-    else if (name === 'tempo' && (args?.direction === 'up' || args?.direction === 'down')) s.tempo(args.direction);
   }
 
   // ----- socket -----

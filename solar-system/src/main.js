@@ -7,15 +7,12 @@ import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
-import { createHumanBodyTopic } from './topics/human-body/index.js';
-import humanBodyData from './data/human-body.json';
 import { pickBody, showLabel } from './topic-hooks.js';
 import { createFraming } from './framing.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = {
   'solar-system': createSolarSystemTopic,
-  'human-body': (env) => createHumanBodyTopic(env, humanBodyData),
 };
 const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 
@@ -377,12 +374,6 @@ window.solar = {
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
   setTopic,
-  layer: (id, visible) => !!activeTopic?.setLayer?.(id, !!visible) && ((dirty = true), true),
-  isolate: (id) => !!activeTopic?.isolate?.(id) && ((dirty = true), true),
-  stopAnimations: () => !!activeTopic?.stopAnimations && (activeTopic.stopAnimations(), (dirty = true), true),
-  joint: (id, side) => !!activeTopic?.joint?.(id, side) && ((dirty = true), true),
-  animate: (id, on) => !!activeTopic?.animate?.(id, !!on) && ((dirty = true), true),
-  tempo: (dir) => { const t = activeTopic?.tempo?.(dir); if (t === undefined) return false; dirty = true; return t; },
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------

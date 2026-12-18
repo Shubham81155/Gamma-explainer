@@ -7,17 +7,16 @@ const target = { x: 0, y: 0, z: 0 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const near = (a, b) => assert.ok(dist(a, b) < 1e-9, `${JSON.stringify(a)} != ${JSON.stringify(b)}`);
 
-test('landing lists both topics, both available', () => {
-  assert.deepEqual(LANDING_TOPICS.map((t) => t.id), ['solar-system', 'human-body']);
-  assert.equal(LANDING_TOPICS.find((t) => t.id === 'solar-system').available, true);
-  assert.equal(LANDING_TOPICS.find((t) => t.id === 'human-body').available, true);
+test('landing lists the single Solar System topic, available', () => {
+  assert.deepEqual(LANDING_TOPICS.map((t) => t.id), ['solar-system']);
+  assert.equal(LANDING_TOPICS[0].label, 'Solar System');
+  assert.equal(LANDING_TOPICS[0].available, true);
 });
 
 test('canOpen needs a listed, available topic with a builder', () => {
   assert.equal(canOpen('solar-system', ['solar-system']), true);
   assert.equal(canOpen('solar-system', []), false);
-  assert.equal(canOpen('human-body', ['solar-system']), false, 'no builder, no opening');
-  assert.equal(canOpen('human-body', ['solar-system', 'human-body']), true);
+  assert.equal(canOpen('human-body', ['solar-system', 'human-body']), false, 'no longer listed');
   assert.equal(canOpen('zzz', ['solar-system']), false);
   assert.equal(canOpen(undefined, ['solar-system']), false);
 });

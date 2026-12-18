@@ -1,7 +1,7 @@
 # Gamma: a 3D explainer you can talk to
 
 An interactive 3D teaching app with a local voice guide called **Gamma**. You open it, see only Gamma, and ask for a topic
-by voice or with a button. Two topics: the **Solar System** and the **Human Body** (ten body systems, about 170 parts, all generated in code).
+by voice or with a button. The one topic is the **Solar System**.
 Everything runs on your own machine: speech recognition, the language model and the voice all stay local.
 
 ## What it does
@@ -24,7 +24,7 @@ Everything runs on your own machine: speech recognition, the language model and 
 |---|---|
 | `solar-system/` | The web app (Three.js + Vite): landing page, topics, 3D scenes, AR, the orb and the voice client. |
 | `voice-server/` | The local voice backend (Python): speech to text, scripted lesson rules, knowledge base, local LLM, text to speech, memory. |
-| `docs/superpowers/` | Design documents and implementation plans for the topic system, the Human Body topic and the landing page. |
+| `docs/superpowers/` | Design documents and implementation plans for the topic system, the landing page and earlier topics (history). |
 | `CREDITS.md` | Licences and credits for textures, text and models. |
 
 Each of the first two folders has its own README with details: [`solar-system/README.md`](solar-system/README.md) and
@@ -88,17 +88,14 @@ The voice tests above need no models. The `tests/e2e*.py` scripts need a running
 
 The app is organised around **topics**. A topic is a lesson data file, a scene module that draws it in 3D, and a set of voice
 rules. The shared shell (camera, selection, labels, AR, the orb and the voice client) does not know about any one topic, so a
-new topic such as the Human Body can be added without changing it. The landing screen is simply the state where no topic is
+new topic can be added without changing it. The landing screen is simply the state where no topic is
 open. See the READMEs in each folder for how to add a topic.
 
 ## Status and roadmap
 
-- Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR,
-  and the **Human Body** topic: all ten systems as toggleable layers, click-to-learn, voice ("show the nervous system", "where is the
-  liver"), and animations that run only when asked (heartbeat, breathing, blood flow, nerve signals, joint movement: "start the
-  heartbeat", "bend the right elbow", "stop"). Designs: `docs/superpowers/specs/2026-12-17-human-body-topic-design.md` and
-  `docs/superpowers/specs/2026-12-17-human-body-animation-design.md`.
-- Not yet tried on real hardware: a microphone with the body topic, AR placement or animations on a phone or headset.
+- Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
+  (A Human Body topic was built and later removed; it stays in git history on `main`.)
+- Not yet tried on real hardware: a microphone, or AR placement, on a phone or headset.
 
 ## Credits
 

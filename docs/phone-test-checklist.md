@@ -1,7 +1,7 @@
 # Phone test checklist: microphone and AR
 
-What this covers: the two things nobody has tried on real hardware yet. The microphone with the Human Body, and AR placement of the
-body (and the solar system) on an Android phone. Tick as you go; the last section says what to send back.
+What this covers: the two things nobody has tried on real hardware yet: the microphone, and AR placement of the
+solar system on an Android phone. Tick as you go; the last section says what to send back.
 
 ## What you need
 - [ ] An **Android phone with Chrome**. WebXR AR does not work in iPhone Safari, so on an iPhone you can only test the microphone.
@@ -29,53 +29,37 @@ The voice server only listens on the PC itself; the phone reaches it through the
 ## Open it on the phone
 - [ ] In Chrome go to `https://<pc-ip>:5173/`.
 - [ ] Chrome warns the certificate is not trusted (it is a self-made development certificate). Tap **Advanced**, then **Proceed**. This is expected.
-- [ ] The landing shows Gamma (the orb), a prompt, a Talk button and two buttons, Solar System and Human Body.
+- [ ] The landing shows Gamma (the orb), a prompt, a Talk button and one button, Solar System.
 - [ ] The status line under Talk reads **Voice ready (STT ...)**. If it says "Voice server offline. Retrying...", the voice server is not running or the proxy cannot reach it.
 
 ## Microphone
 - [ ] Tap **Talk**. Chrome asks for the microphone: choose **Allow while visiting** (or Allow). The orb should turn to "listening".
-- [ ] Say **"open the human body"**. The body opens, and Gamma answers out loud.
+- [ ] Say **"open the solar system"**. The solar system opens, and Gamma answers out loud.
 - [ ] If you see "Audio is suspended. Tap the page once to enable sound", tap anywhere on the page once, then try again.
 - [ ] While Gamma is speaking, the mic is deliberately **deaf** on phones (so she does not hear herself). Wait for her to finish before you speak.
   Note whether she ever cuts herself off or answers her own voice. That would be a bug.
 - [ ] Say each and note what happens:
-  - [ ] "show the nervous system" shows only the nervous layer
-  - [ ] "where is the liver" selects the liver and turns its layer on
-  - [ ] "start the living body" (heart, breathing and blood together; the camera should move in, then return when you say "stop")
-  - [ ] "start the heartbeat" (the heart pulses), then "faster", then "stop"
-  - [ ] "show breathing", then "stop"
-  - [ ] "show blood flow" (red and blue cells move, on both arms and both legs)
-  - [ ] "show the nerve signals"
-  - [ ] "bend the right elbow", "bend the knee", "turn the head left"
-  - [ ] "walk" (the skeleton walks in place), then "wave" (the right arm waves), then "stop"
-  - [ ] "stop" returns everything to still
+  - [ ] "tell me about Saturn" selects Saturn and Gamma answers
+  - [ ] "faster", then "pause", then "play"
+  - [ ] "reset" returns the camera to the start
   - [ ] "main menu" returns to the landing
 - [ ] Try it in a **noisy room** or with the phone a little way from you, and note if it mishears often.
 - [ ] Deny test: in Chrome site settings, block the microphone, reload, tap Talk. It should say the microphone failed (the wording may show
   "NotAllowedError"; that is a known rough edge) and the buttons should still work without voice.
-- [ ] Without the voice server (stop it on the PC): the page should say it is offline and the Solar System / Human Body buttons should still work.
+- [ ] Without the voice server (stop it on the PC): the page should say it is offline and the Solar System button should still work.
 
-## AR (Human Body)
-1. [ ] Open the Human Body (voice or button). An **Enter AR** button appears (it is hidden if the phone does not support AR; if it never appears,
+## AR (Solar System)
+1. [ ] Open the Solar System (voice or button). An **Enter AR** button appears (it is hidden if the phone does not support AR; if it never appears,
    see Troubleshooting).
-2. [ ] Tap **Enter AR**. Allow the camera when asked. You should see your room and a hint: "Move your phone slowly to find a surface, then tap to place the human body".
+2. [ ] Tap **Enter AR**. Allow the camera when asked. You should see your room and a hint: "Move your phone slowly to find a surface, then tap to place the solar system".
 3. [ ] Move the phone slowly over the floor or a table until a ring (the reticle) appears on the surface, then tap to place.
-4. [ ] The body should appear about **1 metre tall** (scale is 0.05, so the 20-unit body is 1 m). Check it is the right size, sits on the surface,
-   and stays put when you walk around it.
-5. [ ] Tap a body part (for example the heart or a bone). The info card should appear and the part should be selected. Tap empty space: nothing odd should happen.
-6. [ ] The page panel in AR: the layer panel and the animation strip should appear at the top right. Try:
-   - [ ] switching a layer off and on
-   - [ ] **Isolate** (tap a system's name)
-   - [ ] the animation buttons (Heartbeat, Breathing, Blood flow, Nerve signals, Joints) and the speed button
-   - [ ] **Move** (re-place the body), then **Exit AR**
-7. [ ] Animations in AR: start each one; they should run smoothly. Note any stutter, and how warm the phone gets after a minute of blood flow plus nerve signals.
-8. [ ] The skin is a faint ghost shell: check you can see inside the body from the front, and that tapping through the skin picks the organ, not the skin.
-9. [ ] Exit AR, then **Home**, then open the **Solar System** and run AR there too (it should still place and tap-select planets as before).
-10. [ ] Voice in AR: tap Talk and say "start the heartbeat" while in AR. Note whether the overlay controls and the mic still work together.
+4. [ ] Check the solar system is a sensible size, sits on the surface, and stays put when you walk around it.
+5. [ ] Tap a planet. The info card should appear and the planet should be selected. Tap empty space: nothing odd should happen.
+6. [ ] **Move** (re-place it), then **Exit AR**.
+7. [ ] Voice in AR: tap Talk and say "tell me about Mars" while in AR. Note whether the overlay controls and the mic still work together.
 
 ## Layout on the phone (no AR)
-- [ ] Portrait: the **Layers** button folds the panel; open it; the animation strip is at the top and everything is on screen.
-- [ ] Landscape: the panel is short and scrolls; the animation strip is still reachable. The Gamma caption may overlap the panel briefly (known).
+- [ ] Portrait and landscape: everything is on screen.
 - [ ] The **Talk** button, **Home** and **Reset view** are all reachable and not covered.
 
 ## Troubleshooting

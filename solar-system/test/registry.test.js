@@ -40,9 +40,10 @@ test('TOPIC_META body ids match solar-system.json', () => {
   assert.deepEqual(solar.bodyIds, solarJson.bodies.map((b) => b.id));
 });
 
-test('the real topic list resolves #human-body and #body to the body topic, with no part id', () => {
-  assert.deepEqual(resolveHash('#human-body'), { topicId: 'human-body', bodyId: null });
-  assert.deepEqual(resolveHash('#body'), { topicId: 'human-body', bodyId: null });
-  assert.deepEqual(resolveHash('#saturn'), { topicId: 'solar-system', bodyId: 'saturn' });
+test('the real topic list has only the solar system; #human-body and #body resolve to nothing', () => {
+  assert.deepEqual(TOPIC_META.map((t) => t.id), ['solar-system']);
+  assert.equal(resolveHash('#human-body'), null);
+  assert.equal(resolveHash('#body'), null);
   assert.equal(resolveHash('#liver'), null);
+  assert.deepEqual(resolveHash('#saturn'), { topicId: 'solar-system', bodyId: 'saturn' });
 });
