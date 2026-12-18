@@ -16,7 +16,6 @@ test('landing lists the single Solar System topic, available', () => {
 test('canOpen needs a listed, available topic with a builder', () => {
   assert.equal(canOpen('solar-system', ['solar-system']), true);
   assert.equal(canOpen('solar-system', []), false);
-  assert.equal(canOpen('human-body', ['solar-system', 'human-body']), false, 'no longer listed');
   assert.equal(canOpen('zzz', ['solar-system']), false);
   assert.equal(canOpen(undefined, ['solar-system']), false);
 });

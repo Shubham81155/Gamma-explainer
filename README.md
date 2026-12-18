@@ -94,7 +94,6 @@ open. See the READMEs in each folder for how to add a topic.
 ## Status and roadmap
 
 - Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
-  (A Human Body topic was built and later removed; it stays in git history on `main`.)
 - Not yet tried on real hardware: a microphone, or AR placement, on a phone or headset.
 
 ## Credits

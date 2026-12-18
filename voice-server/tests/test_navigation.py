@@ -25,12 +25,12 @@ checks = []
 for text in ("open the solar system", "take me to the solar system", "solar system", "the solar system", "switch to the solar system"):
     r = lesson.interpret(text, None, solar)
     checks.append((f"{text!r} opens the solar system", (r.matched, first(r)) == ("open-topic", ("topic", "solar-system"))))
-# The human body is not part of the app: asking for it never navigates and never crashes (it falls through to the normal handling).
-for text in ("go to the human body", "show me anatomy", "human body", "open the human body please"):
+# Topics that are not part of the app: asking for one never navigates and never crashes (it falls through to the normal handling).
+for text in ("go to the kitchen", "show me the ocean", "ocean", "open the ocean please"):
     for home_flag in (False, True):
         r = lesson.interpret(text, None, solar, home=home_flag)
         acts = [a for a in r.actions if a]
-        checks.append((f"{text!r} (home={home_flag}) does not navigate to a body topic",
+        checks.append((f"{text!r} (home={home_flag}) does not navigate to a missing topic",
                        r.matched not in ("open-topic", "coming-soon") and not any(a["name"] == "topic" and a["args"]["id"] != "home" for a in acts)))
 # A topic that is listed but has no scene yet is never opened; a stand-in plays that role here.
 topics.COMING_SOON["stub-soon"] = "Stub Soon"
@@ -40,7 +40,7 @@ for text in ("open stub soon", "go to the stub soon", "stub soon"):
     r = lesson.interpret(text, None, solar)
     checks.append((f"{text!r} is coming soon, no navigation", r.matched == "coming-soon" and not r.actions and "isn't ready" in says(r)))
 r = lesson.interpret("open stub soon", None, solar)
-checks.append(("coming-soon reply offers what exists", "Solar System" in says(r) and "Human Body" not in says(r)))
+checks.append(("coming-soon reply offers what exists", "Solar System" in says(r)))
 checks.append(("an unbuilt topic is not a valid action", lesson.validate_action("topic", {"id": "stub-soon"}, solar) is None))
 del topics.COMING_SOON["stub-soon"], topics.NAV["stub-soon"], topics.NAMES["stub-soon"]
 for text in ("main menu", "back to the start", "home screen", "take me to the start screen"):
@@ -55,9 +55,9 @@ checks.append(("'whole solar system' inside a topic still resets", lesson.interp
 r = lesson.interpret("show me the whole solar system", None, solar, home=True)
 checks.append(("landing: 'whole solar system' opens it", (r.matched, first(r)) == ("open-topic", ("topic", "solar-system"))))
 r = lesson.interpret("hello", None, solar, home=True)
-checks.append(("landing greeting names only the solar system", r.matched == "greeting" and "Solar System" in says(r) and "Human Body" not in says(r)))
+checks.append(("landing greeting names only the solar system", r.matched == "greeting" and "Solar System" in says(r)))
 r = lesson.interpret("what can you do", None, solar, home=True)
-checks.append(("landing help names only the solar system", r.matched == "help" and "Solar System" in says(r) and "Human Body" not in says(r)))
+checks.append(("landing help names only the solar system", r.matched == "help" and "Solar System" in says(r)))
 checks.append(("greeting inside a topic is unchanged", "any planet" in says(lesson.interpret("hello", None, solar))))
 
 # Action validation
@@ -65,14 +65,14 @@ v = lambda args: lesson.validate_action("topic", args, solar)
 checks += [
     ("topic home is valid", v({"id": "home"}) == {"name": "topic", "args": {"id": "home"}}),
     ("topic solar-system is valid", v({"id": "solar-system"}) is not None),
-    ("human-body is no longer a valid topic action", v({"id": "human-body"}) is None),
-    ("the human body is not registered", "human-body" not in topics.registered_ids() and "human-body" not in topics.NAV),
+    ("a topic that is not registered is not a valid action", v({"id": "ocean"}) is None),
+    ("only the solar system is registered", list(topics.NAV) == ["solar-system"] and list(topics.NAMES) == ["solar-system"]),
     ("unknown topic id is invalid", v({"id": "zzz"}) is None),
     ("non-string id is invalid and does not raise", v({"id": ["x"]}) is None),
     ("missing args is invalid", lesson.validate_action("topic", None, solar) is None),
     ("select with an unhashable id does not raise", lesson.validate_action("select", {"id": ["x"]}, solar) is None),
     ("registered ids include solar-system", "solar-system" in topics.registered_ids()),
-    ("display names", topics.display_name("solar-system") == "Solar System" and topics.display_name("human-body") is None),
+    ("display names", topics.display_name("solar-system") == "Solar System" and topics.display_name("ocean") is None),
 ]
 
 # ---- Navigation must only match a whole command; solar-system questions and commands keep their old answers ----
@@ -81,7 +81,7 @@ def not_nav(text, topic=solar, home=False):
     return r.matched not in ("open-topic", "coming-soon", "go-home")
 
 for text in ("how did the solar system start", "what's the best way to explore the solar system", "show me the planets with rings",
-             "start the planets", "planets", "show me how the sun affects the human body", "tell me about the human body",
+             "start the planets", "planets", "show me how the sun affects the ocean", "tell me about the ocean",
              "how many planets are in the solar system"):
     checks.append((f"{text!r} is not navigation", not_nav(text)))
 r = lesson.interpret("show me the biggest planet in the solar system", None, solar)

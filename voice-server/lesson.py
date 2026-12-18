@@ -21,7 +21,7 @@ def _topic(topic):
 
 def validate_action(name, args, topic=None):
     topic = _topic(topic)
-    if name in topic.actions:      # a topic's own actions (the body's layer / isolate), validated by the topic
+    if name in topic.actions:      # a topic's own actions (its own commands), validated by the topic
         clean = topic.actions[name](args or {})
         return {"name": name, "args": clean} if clean is not None else None
     if name not in ACTIONS or (name in TIME_ACTIONS and not topic.time_controls):
@@ -119,7 +119,7 @@ _NAV_LEAD_LOOSE = _nav_lead([v for v in NAV_VERBS if v != "start"])   # 'start t
 
 def _nav_target(t):
     """Topic id the text asks to open, else None. The WHOLE utterance must be the command ('open the solar system please',
-    'take me to the human body', or just the main name), so questions that merely mention a topic are not navigation.
+    'take me to the solar system', or just the main name), so questions that merely mention a topic are not navigation.
     Looser synonyms ('planets') need a verb, and not 'start'; only the main name works bare."""
     for tid, names in topics.NAV.items():
         for i, name in enumerate(names):
@@ -178,7 +178,7 @@ def _interpret(text, selected, topic, home):
         built = " and the ".join(topics.display_name(i) for i in topics.registered_ids() if topics.display_name(i))
         return Reply(say=[f"The {topics.display_name(nav)} isn't ready yet. I can open the {built}."], matched="coming-soon")
 
-    # --- the topic's own commands (the body's layers and systems) ---
+    # --- the topic's own commands (topic-specific actions) ---
     if topic.rules:
         res = topic.rules(t, topic, mentioned, mentioned_form)
         if res:
