@@ -3,7 +3,7 @@
 Approved by the user: "I want to build cpu also apart from solar system and human body", then "yes, go with your design for the CPU".
 
 ## Intent
-A third Gamma topic, alongside the Solar System and the Human Body, for the same audience: someone learning how a computer works by
+A third Gamma topic, alongside the Solar System, for the same audience: someone learning how a computer works by
 exploring a 3D model, tapping parts, taking a tour, asking by voice, and watching animations only when they ask.
 
 ## The design (as approved)
