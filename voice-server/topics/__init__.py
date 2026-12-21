@@ -16,8 +16,8 @@ def get(topic_id=None) -> Topic:
 # Planned topics with no scene yet: the landing offers them as "coming soon", and asking for one never navigates. (Empty now; add an id here, plus its NAV and NAMES entries, while a new topic is still being written.)
 COMING_SOON = {}
 # Spoken names that mean each topic, for "open the solar system" style requests. Order is the order shown on the landing.
-NAV = {"solar-system": ("solar system", "planets")}
-NAMES = {"solar-system": "Solar System"}
+NAV = {"solar-system": ("solar system", "planets"), "cpu": ("cpu", "processor", "computer chip")}
+NAMES = {"solar-system": "Solar System", "cpu": "CPU"}
 
 
 def registered_ids() -> list:
@@ -43,3 +43,5 @@ def find_body(body_id):
 
 from .solar_system import TOPIC as _SOLAR  # noqa: E402  (registers the default topic)
 register(_SOLAR)
+from .cpu import TOPIC as _CPU  # noqa: E402
+register(_CPU)

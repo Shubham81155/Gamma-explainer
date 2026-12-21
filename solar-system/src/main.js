@@ -7,12 +7,16 @@ import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
-import { pickBody, showLabel } from './topic-hooks.js';
+import { createCpuTopic } from './topics/cpu/index.js';
+import cpuData from './data/cpu.json';
+import { pickBody, labelState } from './topic-hooks.js';
+import { placeLabels } from './labels.js';
 import { createFraming } from './framing.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = {
   'solar-system': createSolarSystemTopic,
+  'cpu': (env) => createCpuTopic(env, cpuData),
 };
 const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 
@@ -22,6 +26,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const MAX_DPR = 2;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // used only while a topic turns shadows on (the CPU does)
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
@@ -51,6 +56,7 @@ function tex(file, srgb = true) {
   return t;
 }
 const panelEl = document.getElementById('topic-panel');
+const captionBar = document.getElementById('anim-caption');
 // A topic can ask the camera to frame what it is animating (and to give the view back). Skipped in AR, and while a part is selected
 // (the selection already steers the camera). Anything the user does with the camera cancels it.
 const framing = createFraming({ THREE, camera, controls });
@@ -58,6 +64,7 @@ controls.addEventListener('start', () => framing.cancel());
 const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: {
   frameView: (t, distance, seconds) => { if (renderer.xr.isPresenting || following) return; intro = null; framing.frameTo({ target: new THREE.Vector3(t.x, t.y, t.z), distance, seconds }); dirty = true; },
   releaseView: (seconds) => { framing.release(seconds); dirty = true; },
+  showCaption: (text) => { captionBar.textContent = text ?? ''; captionBar.hidden = !text; },
   panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
   // A topic changed which parts are visible: drop a selection that just disappeared, and redraw.
   layersChanged: () => { if (selected && activeTopic?.isItemVisible && !activeTopic.isItemVisible(selected.def.id)) clearSelection(); dirty = true; } } };
@@ -121,6 +128,7 @@ function select(id) {
   const b = byId[id];
   if (!b) return false;
   selected = b;
+  activeTopic?.setSelected?.(id);
   bodies.forEach((x) => { x.label.classList.toggle('sel', x === b); });
   fillInfo(b.def);
   infoEl.hidden = false;
@@ -133,6 +141,7 @@ function select(id) {
   return true;
 }
 function clearSelection() {
+  activeTopic?.setSelected?.(null);
   selected = null; following = null; focus = null;
   infoEl.hidden = true;
   bodies.forEach((x) => { x.label.classList.remove('sel'); });
@@ -202,6 +211,11 @@ function setTopic(id, { animate = true } = {}) {
     l.textContent = b.def.name;
     labelsEl.appendChild(l);
     b.label = l;
+    const lead = document.createElement('div');   // thin line from a moved label back to its part
+    lead.className = 'leader';
+    lead.style.display = 'none';
+    labelsEl.appendChild(lead);
+    b.leader = lead;
   });
   titleEl.textContent = activeTopic.title;
   document.getElementById('scale-note').textContent = activeTopic.notes;
@@ -237,8 +251,11 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  canvas.style.cursor = pickBody(activeTopic, bodies, ray) ? 'pointer' : 'default';
+  const hoverId = pickBody(activeTopic, bodies, ray);
+  canvas.style.cursor = hoverId ? 'pointer' : 'default';
+  if (activeTopic?.hover?.(hoverId)) dirty = true;      // a topic may outline the part under the pointer
 });
+canvas.addEventListener('pointerleave', () => { if (activeTopic?.hover?.(null)) dirty = true; });
 
 // Toggles
 document.getElementById('t-orbits').onchange = (e) => { activeTopic?.setOrbitsVisible?.(e.target.checked); dirty = true; };
@@ -311,16 +328,35 @@ function frame(_time, xrFrame) {
   if (dirty) {
     renderer.render(scene, camera);
     dirty = false;
-    // labels
+    // labels: project each body, ask the topic which to show, then place them so none overlap
     if (labelsEl.style.display !== 'none') {
+      const cands = [];
       for (const b of bodies) {
-        (b.focus ?? b.mesh).getWorldPosition(vp);
+        (b.labelAnchor ?? b.focus ?? b.mesh).getWorldPosition(vp);
         const dist = vp.distanceTo(camera.position);
         vp.project(camera);
-        const vis = vp.z < 1 && dist > b.radius * 1.5 && showLabel(activeTopic, b, selected);
-        b.label.style.display = vis ? '' : 'none';
-        if (vis) b.label.style.transform = `translate(-50%,-140%) translate(${(vp.x * 0.5 + 0.5) * innerWidth}px, ${(-vp.y * 0.5 + 0.5) * innerHeight - b.radius * 0}px)`;
+        const st = vp.z < 1 ? labelState(activeTopic, b, selected, camera, dist) : { show: false };
+        if (!st.show) continue;
+        // A hidden label has no size: show it first so it can be measured, and keep only a real measurement.
+        if (!b.labelW) { b.label.style.display = ''; if (b.label.offsetWidth) { b.labelW = b.label.offsetWidth; b.labelH = b.label.offsetHeight; } }
+        const w = b.labelW || 60, h = b.labelH || 20;
+        cands.push({ id: b.def.id, body: b, x: (vp.x * 0.5 + 0.5) * innerWidth, y: (-vp.y * 0.5 + 0.5) * innerHeight - h, w, h, priority: st.priority, selected: b === selected, ax: (vp.x * 0.5 + 0.5) * innerWidth, ay: (-vp.y * 0.5 + 0.5) * innerHeight });
       }
+      const placed = placeLabels(cands, { width: innerWidth, height: innerHeight });
+      for (const c of cands) {
+        const p = placed.get(c.id), b = c.body;
+        b.label.style.display = p ? '' : 'none';
+        b.leader.style.display = 'none';
+        if (!p) continue;
+        const lx = c.x + p.dx, ly = c.y + p.dy;
+        b.label.style.transform = `translate(-50%,-50%) translate(${lx}px, ${ly}px)`;
+        if (p.dx || p.dy) {
+          const len = Math.hypot(lx - c.ax, ly - c.ay), ang = Math.atan2(ly - c.ay, lx - c.ax);
+          b.leader.style.display = '';
+          b.leader.style.cssText += `;left:${c.ax}px;top:${c.ay}px;width:${len}px;transform:rotate(${ang}rad)`;
+        }
+      }
+      for (const b of bodies) if (!cands.some((c) => c.body === b)) { b.label.style.display = 'none'; b.leader.style.display = 'none'; }
     }
   }
 }
@@ -374,6 +410,11 @@ window.solar = {
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
   setTopic,
+  // Topic-specific voice commands: a topic without layers or animations simply ignores them.
+  layer: (id, visible) => activeTopic?.setLayer?.(id, visible),
+  isolate: (id) => activeTopic?.isolate?.(id),
+  animate: (id, on) => { if (id === 'all') activeTopic?.stopAnimations?.(); else activeTopic?.animate?.(id, on); dirty = true; },
+  tempo: (direction) => { activeTopic?.tempo?.(direction); },
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------

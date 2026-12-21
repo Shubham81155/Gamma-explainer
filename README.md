@@ -1,16 +1,22 @@
 # Gamma: a 3D explainer you can talk to
 
 An interactive 3D teaching app with a local voice guide called **Gamma**. You open it, see only Gamma, and ask for a topic
-by voice or with a button. The one topic is the **Solar System**.
+by voice or with a button. The topics are the **Solar System** and the **CPU**.
 Everything runs on your own machine: speech recognition, the language model and the voice all stay local.
 
 ## What it does
 
-- **Landing screen.** The app opens with Gamma (an animated orb) in the centre. Say "open the solar system" or press a button.
+- **Landing screen.** The app opens with Gamma (an animated orb) in the centre. Say "open the solar system" or "open the CPU", or press a button.
   "Main menu" or the **Home** button brings you back. The buttons also work with no microphone or voice server.
 - **Solar System.** Eight planets, the Sun and the Moon on orbits, with a speed slider, orbit lines, labels and a guided tour.
   Click a planet for its facts, or ask Gamma: "how many moons does Jupiter have?", "which planet has the shortest day?",
   "tell me more about Mars".
+- **CPU.** A schematic processor on a full motherboard: 74 tappable parts in eight layers (package, cores, core internals, cache, memory and buses,
+  I/O, power and clock, cooling). Every visible part has a label that never overlaps another; small parts label when you move close. Hover or tap
+  a part to outline it; tapping a bus lights the bus and the parts it joins. Zoom in and the lid fades to show the die, or drag the **Explode** slider
+  to lift the layers apart. The **Cooling** layer (off at first) fits a heatsink and fan. Ask "what does the ALU do", "show the cache",
+  "show the cooling", or watch "run an instruction", "show a cache miss", "show the clock", "show multicore". Animations only run when you ask.
+  Everything, including the board and metal surfaces, is generated in code: no downloaded models or textures.
 - **Voice.** Talk to Gamma by microphone. She answers from the lesson data first (fast), then from a local knowledge base built
   from NASA and Wikipedia text (with sources shown), and only then from a small local language model.
 - **Memory.** Gamma remembers what you covered so "tell me more" continues across visits. "What do you remember?" and
@@ -93,7 +99,7 @@ open. See the READMEs in each folder for how to add a topic.
 
 ## Status and roadmap
 
-- Done: topic-agnostic app, Solar System topic, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
+- Done: topic-agnostic app, Solar System topic, CPU topic (layers and four animations), landing page with voice and button navigation, local voice, knowledge base, memory, AR.
 - Not yet tried on real hardware: a microphone, or AR placement, on a phone or headset.
 
 ## Credits

@@ -6,6 +6,7 @@ export const TOPIC_META = [
     aliases: ['solar'],
     bodyIds: ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'],
   },
+  { id: 'cpu', aliases: ['processor'], bodyIds: [] },
 ];
 
 export function resolveHash(hash, topics = TOPIC_META) {

@@ -1,0 +1,4150 @@
+{
+  "title": "The CPU",
+  "notes": "This is a schematic, simplified model of a processor and its motherboard: the parts, their sizes and their layout are made up to teach the ideas, not copied from any real chip or board.",
+  "systems": [
+    {
+      "id": "package",
+      "name": "Package",
+      "aliases": [
+        "packaging",
+        "shell",
+        "casing",
+        "chip package"
+      ],
+      "summary": "The chip's outer shell and what holds it: the metal lid, the die under it, the socket and the board.",
+      "facts": [
+        "The package protects the tiny die and carries its signals to the outside world.",
+        "The metal lid spreads heat towards the cooler."
+      ],
+      "colour": "#9aa5b1"
+    },
+    {
+      "id": "cores",
+      "name": "Cores",
+      "aliases": [
+        "core",
+        "processing cores"
+      ],
+      "summary": "The cores read instructions and carry them out. Each core is a small processor of its own.",
+      "facts": [
+        "Modern chips have several cores working side by side.",
+        "A core fetches, decodes and executes instructions."
+      ],
+      "colour": "#e5734b"
+    },
+    {
+      "id": "core-internals",
+      "name": "Core internals",
+      "aliases": [
+        "internals",
+        "inside the core",
+        "core insides",
+        "inside a core"
+      ],
+      "summary": "What is inside one core: the front end that fetches and decodes, the units that execute, and the registers and small caches.",
+      "facts": [
+        "A core is a pipeline: instructions flow through fetch, decode, execute and write-back.",
+        "Real cores overlap many instructions at once to stay busy."
+      ],
+      "colour": "#f0a35e"
+    },
+    {
+      "id": "cache",
+      "name": "Cache",
+      "aliases": [
+        "caches",
+        "cache memory"
+      ],
+      "summary": "Small, very fast memory close to the cores that keeps recently used data handy.",
+      "facts": [
+        "Cache is much faster than main memory but far smaller.",
+        "It comes in levels: L1 is the smallest and fastest, L3 the largest and slowest."
+      ],
+      "colour": "#4fb6c9"
+    },
+    {
+      "id": "memory",
+      "name": "Memory and buses",
+      "aliases": [
+        "memory",
+        "buses",
+        "bus",
+        "ram and buses"
+      ],
+      "summary": "How the chip talks to main memory: the memory controller, the bus and the RAM sticks.",
+      "facts": [
+        "Programs and data wait in RAM until the CPU needs them.",
+        "A bus is a set of wires that carries data between parts."
+      ],
+      "colour": "#6fbf73"
+    },
+    {
+      "id": "io",
+      "name": "I/O",
+      "aliases": [
+        "io",
+        "input output",
+        "input and output",
+        "i o",
+        "connections"
+      ],
+      "summary": "How the chip talks to everything else: graphics cards, storage drives, USB and the network.",
+      "facts": [
+        "Fast devices such as the graphics card connect over PCIe lanes.",
+        "Slower devices connect through the chipset, which links to the CPU."
+      ],
+      "colour": "#b68cf0"
+    },
+    {
+      "id": "power-clock",
+      "name": "Power and clock",
+      "aliases": [
+        "power",
+        "power and clock",
+        "power clock"
+      ],
+      "summary": "What keeps the chip running: steady power and a clock that sets the pace.",
+      "facts": [
+        "Every part needs a steady, correct voltage.",
+        "The clock ticks billions of times a second so all the parts stay in step."
+      ],
+      "colour": "#e8c547"
+    },
+    {
+      "id": "cooling",
+      "name": "Cooling",
+      "aliases": [
+        "cooler",
+        "cooling system",
+        "heat"
+      ],
+      "summary": "The heatsink and fan that carry heat away from the chip.",
+      "facts": [
+        "A busy chip makes a lot of heat and slows itself down if it gets too hot.",
+        "A heatsink spreads the heat into metal fins; a fan blows it away."
+      ],
+      "colour": "#6cc3f5"
+    }
+  ],
+  "paths": [
+    {
+      "id": "memory-bus",
+      "width": 0.55,
+      "points": [
+        [
+          8.8,
+          1,
+          -3.6
+        ],
+        [
+          13,
+          0.55,
+          -3
+        ],
+        [
+          15.5,
+          0.2,
+          -1.5
+        ],
+        [
+          18.4,
+          0.2,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "pcie-bus",
+      "width": 0.5,
+      "points": [
+        [
+          8.8,
+          1,
+          -0.7
+        ],
+        [
+          12.5,
+          0.55,
+          9
+        ],
+        [
+          8,
+          0.2,
+          15.5
+        ],
+        [
+          3,
+          0.2,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "chipset-link",
+      "width": 0.4,
+      "points": [
+        [
+          8.8,
+          1,
+          -2.2
+        ],
+        [
+          11.5,
+          0.55,
+          6
+        ],
+        [
+          13,
+          0.2,
+          12.4
+        ],
+        [
+          13,
+          0.3,
+          13.6
+        ]
+      ]
+    },
+    {
+      "id": "m2-bus",
+      "width": 0.4,
+      "points": [
+        [
+          8.8,
+          1,
+          -0.9
+        ],
+        [
+          14,
+          0.55,
+          3.5
+        ],
+        [
+          17,
+          0.2,
+          9.5
+        ],
+        [
+          20.5,
+          0.2,
+          12.2
+        ]
+      ]
+    },
+    {
+      "id": "power-delivery",
+      "width": 0.8,
+      "points": [
+        [
+          -16.5,
+          0.15,
+          0
+        ],
+        [
+          -14,
+          0.3,
+          0
+        ],
+        [
+          -12,
+          0.45,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "clock-tree",
+      "width": 0.25,
+      "points": [
+        [
+          3,
+          0.8,
+          -15.6
+        ],
+        [
+          3,
+          0.2,
+          -13.5
+        ],
+        [
+          3,
+          0.5,
+          -11
+        ],
+        [
+          3,
+          0.9,
+          -6
+        ]
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "motherboard",
+      "name": "Motherboard",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "board",
+        "mainboard",
+        "circuit board",
+        "pcb"
+      ],
+      "summary": "The large circuit board that everything plugs into.",
+      "facts": [
+        "It connects the CPU to memory, storage and the rest of the computer.",
+        "Thin copper tracks inside the board carry signals between parts.",
+        "This model shows only a small part of a real board."
+      ],
+      "stats": {},
+      "sizeMm": 244,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          -0.4,
+          0
+        ],
+        "size": [
+          60,
+          0.8,
+          40
+        ]
+      },
+      "labelAt": [
+        -26,
+        0.4,
+        17.5
+      ]
+    },
+    {
+      "id": "socket",
+      "name": "Socket",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "cpu socket",
+        "holder"
+      ],
+      "summary": "The holder on the board that the chip sits in.",
+      "facts": [
+        "The socket lines up the chip's contacts with the board.",
+        "Its tiny springy contacts press against the chip's underside so every connection touches."
+      ],
+      "stats": {},
+      "sizeMm": 55,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          0.25,
+          0
+        ],
+        "size": [
+          26,
+          0.5,
+          26
+        ]
+      },
+      "labelAt": [
+        -6,
+        0.5,
+        13.2
+      ]
+    },
+    {
+      "id": "retention-lever",
+      "name": "Socket lever",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "retention lever",
+        "lever",
+        "clamp",
+        "socket lever"
+      ],
+      "summary": "The metal lever that clamps the chip into the socket.",
+      "facts": [
+        "Lifting the lever releases the chip; pushing it down locks the chip against the contacts.",
+        "Clamping evenly matters because a chip has over a thousand contacts."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          13.4,
+          0.9,
+          0
+        ],
+        "items": [
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "radius": 0.22,
+            "height": 20,
+            "role": "silver",
+            "axis": "z"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              10.5
+            ],
+            "size": [
+              0.5,
+              0.5,
+              3.2
+            ],
+            "role": "silver"
+          }
+        ]
+      }
+    },
+    {
+      "id": "substrate",
+      "name": "Substrate",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "package substrate",
+        "chip carrier"
+      ],
+      "summary": "The small circuit board under the lid that the die is mounted on.",
+      "facts": [
+        "It routes thousands of tiny connections from the die out to the contacts.",
+        "It is made of layers of fibre-glass-like material and copper."
+      ],
+      "stats": {},
+      "sizeMm": 45,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          0.65,
+          0
+        ],
+        "size": [
+          22,
+          0.3,
+          22
+        ]
+      }
+    },
+    {
+      "id": "pins",
+      "name": "Contacts",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "pins",
+        "pads",
+        "contacts",
+        "pin grid"
+      ],
+      "summary": "Rows of tiny metal contacts on the underside of the chip.",
+      "facts": [
+        "Every contact carries one signal, power or ground connection.",
+        "A modern chip has well over a thousand contacts."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "grid",
+        "pos": [
+          0,
+          0.3,
+          0
+        ],
+        "size": [
+          20,
+          0.2,
+          20
+        ],
+        "count": [
+          16,
+          16
+        ],
+        "role": "gold"
+      },
+      "label": "near"
+    },
+    {
+      "id": "thermal-paste",
+      "name": "Thermal paste",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "paste",
+        "thermal compound",
+        "tim",
+        "solder"
+      ],
+      "summary": "A thin layer of paste that helps heat pass from the die to the lid.",
+      "facts": [
+        "Even smooth metal surfaces have microscopic gaps; the paste fills them so heat can cross.",
+        "Inside most chips this layer is solder or a special compound."
+      ],
+      "stats": {},
+      "sizeMm": 15,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          1.17,
+          0
+        ],
+        "size": [
+          18,
+          0.04,
+          12
+        ],
+        "role": "silver"
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "lid",
+      "name": "Lid (heat spreader)",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "heat spreader",
+        "cover",
+        "integrated heat spreader",
+        "ihs"
+      ],
+      "summary": "The metal lid on top of the chip. It protects the die and spreads its heat.",
+      "facts": [
+        "Heat from the die passes through the lid into the cooler fitted on top.",
+        "Metals such as copper carry heat well, so lids are made of metal.",
+        "Zoom in and the lid fades so you can see the die inside."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          1.4,
+          0
+        ],
+        "size": [
+          20,
+          0.4,
+          20
+        ]
+      }
+    },
+    {
+      "id": "decoupling-caps",
+      "name": "Decoupling capacitors",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "decoupling capacitors",
+        "capacitors",
+        "caps",
+        "bypass capacitors"
+      ],
+      "summary": "Tiny capacitors around the die that smooth out the power.",
+      "facts": [
+        "When the chip suddenly works harder, it needs a burst of current; the capacitors supply it.",
+        "Without them the voltage would dip and the chip could make mistakes."
+      ],
+      "stats": {},
+      "sizeMm": 2,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          0,
+          1,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              -9,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -6,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -3,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              6,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              9,
+              0,
+              9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -9,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -6,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -3,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              6,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              9,
+              0,
+              -9.7
+            ],
+            "size": [
+              0.9,
+              0.4,
+              0.6
+            ],
+            "role": "ceramic"
+          }
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "vrm-mosfets",
+      "name": "VRM transistors",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "mosfets",
+        "mosfet",
+        "power transistors",
+        "vrm transistors",
+        "power stages",
+        "vrm",
+        "voltage regulator",
+        "voltage regulators"
+      ],
+      "summary": "Fast switches that chop the power supply's voltage down to what the chip needs.",
+      "facts": [
+        "They switch on and off hundreds of thousands of times a second.",
+        "More of them share the load, so each runs cooler."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          -22,
+          0.4,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              -0.9,
+              0,
+              -10
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.9,
+              0,
+              -10
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.9,
+              0,
+              -6
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.9,
+              0,
+              -6
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.9,
+              0,
+              -2
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.9,
+              0,
+              -2
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.9,
+              0,
+              2
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.9,
+              0,
+              2
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.9,
+              0,
+              6
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.9,
+              0,
+              6
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.9,
+              0,
+              10
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.9,
+              0,
+              10
+            ],
+            "size": [
+              1.4,
+              0.6,
+              1.6
+            ],
+            "role": "black-chip"
+          }
+        ]
+      },
+      "label": "near"
+    },
+    {
+      "id": "vrm-chokes",
+      "name": "VRM chokes",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "chokes",
+        "inductors",
+        "coils",
+        "vrm chokes"
+      ],
+      "summary": "Coils of wire that smooth the switched power into a steady voltage.",
+      "facts": [
+        "A choke resists sudden changes in current, so the output stays smooth.",
+        "Each choke is paired with a transistor stage."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          -17.8,
+          0.5,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              -10
+            ],
+            "size": [
+              1.8,
+              1,
+              1.8
+            ],
+            "role": "copper"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              -6
+            ],
+            "size": [
+              1.8,
+              1,
+              1.8
+            ],
+            "role": "copper"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              -2
+            ],
+            "size": [
+              1.8,
+              1,
+              1.8
+            ],
+            "role": "copper"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              2
+            ],
+            "size": [
+              1.8,
+              1,
+              1.8
+            ],
+            "role": "copper"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              6
+            ],
+            "size": [
+              1.8,
+              1,
+              1.8
+            ],
+            "role": "copper"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              10
+            ],
+            "size": [
+              1.8,
+              1,
+              1.8
+            ],
+            "role": "copper"
+          }
+        ]
+      },
+      "label": "near"
+    },
+    {
+      "id": "vrm-caps",
+      "name": "VRM capacitors",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "electrolytic capacitors",
+        "big capacitors",
+        "vrm capacitors"
+      ],
+      "summary": "Larger capacitors that store energy for the voltage regulator.",
+      "facts": [
+        "They hold a reserve of charge so the voltage stays steady.",
+        "Electrolytic capacitors like these are the tall cylinders you see on boards."
+      ],
+      "stats": {},
+      "sizeMm": 12,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          -24.5,
+          0.9,
+          0
+        ],
+        "items": [
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              -8
+            ],
+            "radius": 0.8,
+            "height": 1.8,
+            "role": "silver"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              -4
+            ],
+            "radius": 0.8,
+            "height": 1.8,
+            "role": "silver"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "radius": 0.8,
+            "height": 1.8,
+            "role": "silver"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              4
+            ],
+            "radius": 0.8,
+            "height": 1.8,
+            "role": "silver"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              8
+            ],
+            "radius": 0.8,
+            "height": 1.8,
+            "role": "silver"
+          }
+        ]
+      },
+      "label": "near"
+    },
+    {
+      "id": "vrm-heatsink",
+      "name": "VRM heatsink",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "vrm cooler",
+        "regulator heatsink",
+        "power heatsink"
+      ],
+      "summary": "A finned block of metal that cools the voltage regulator.",
+      "facts": [
+        "The regulator wastes some energy as heat; the fins spread it into the air.",
+        "More surface area from the fins means more heat leaves into the air."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          -21.2,
+          1.6,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              4.6,
+              0.4,
+              24
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1.7,
+              0.9,
+              0
+            ],
+            "size": [
+              0.25,
+              1.4,
+              22
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.85,
+              0.9,
+              0
+            ],
+            "size": [
+              0.25,
+              1.4,
+              22
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0.9,
+              0
+            ],
+            "size": [
+              0.25,
+              1.4,
+              22
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.8499999999999999,
+              0.9,
+              0
+            ],
+            "size": [
+              0.25,
+              1.4,
+              22
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              1.7,
+              0.9,
+              0
+            ],
+            "size": [
+              0.25,
+              1.4,
+              22
+            ],
+            "role": "heatsink"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cpu-power-8pin",
+      "name": "CPU power connector",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "8 pin",
+        "8 pin connector",
+        "eight pin",
+        "cpu power",
+        "eps connector"
+      ],
+      "summary": "The socket where the power supply's dedicated CPU cable plugs in.",
+      "facts": [
+        "It carries extra 12-volt power just for the CPU voltage regulator.",
+        "Eight pins are used so the current is shared and nothing overheats."
+      ],
+      "stats": {},
+      "sizeMm": 30,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          -12,
+          0.9,
+          -17.5
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              5,
+              1.8,
+              2.2
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "grid",
+            "pos": [
+              0,
+              1,
+              0
+            ],
+            "size": [
+              4,
+              0.3,
+              1.2
+            ],
+            "count": [
+              4,
+              2
+            ],
+            "role": "gold"
+          }
+        ]
+      }
+    },
+    {
+      "id": "atx-24pin",
+      "name": "Main power connector",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "24 pin",
+        "atx connector",
+        "atx power",
+        "main power",
+        "twenty four pin"
+      ],
+      "summary": "The big connector where the power supply feeds the whole board.",
+      "facts": [
+        "It brings several voltages from the power supply to the board.",
+        "It has 24 pins in two rows."
+      ],
+      "stats": {},
+      "sizeMm": 50,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          28.6,
+          1,
+          -8
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              2.2,
+              2,
+              13
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "grid",
+            "pos": [
+              0,
+              1.1,
+              0
+            ],
+            "size": [
+              1.4,
+              0.3,
+              11
+            ],
+            "count": [
+              2,
+              12
+            ],
+            "role": "gold"
+          }
+        ]
+      }
+    },
+    {
+      "id": "battery",
+      "name": "Coin battery",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "cmos battery",
+        "coin cell",
+        "bios battery",
+        "clock battery"
+      ],
+      "summary": "A small battery that keeps the clock and settings alive when the computer is off.",
+      "facts": [
+        "It powers the real-time clock, so the computer remembers the date.",
+        "A coin cell like this can last for years."
+      ],
+      "stats": {},
+      "sizeMm": 20,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          16,
+          0.9,
+          -16.6
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              -0.2,
+              0
+            ],
+            "size": [
+              4,
+              0.5,
+              4
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0.3,
+              0
+            ],
+            "radius": 1.6,
+            "height": 0.6,
+            "role": "silver"
+          }
+        ]
+      },
+      "label": "near"
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "clock generator",
+        "oscillator",
+        "crystal",
+        "clock speed"
+      ],
+      "summary": "The clock generator that sets the pace for the whole chip.",
+      "facts": [
+        "The board's clock keeps a steady beat, and the chip multiplies it up to billions of ticks each second.",
+        "Each tick, every part of the chip moves one step.",
+        "A faster clock means more steps every second, but also more heat."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          3,
+          0.4,
+          -15.6
+        ],
+        "size": [
+          3,
+          0.8,
+          3
+        ],
+        "role": "silver"
+      },
+      "label": "near"
+    },
+    {
+      "id": "clock-tree",
+      "name": "Clock lines",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "clock tree",
+        "clock wires"
+      ],
+      "summary": "Wires that carry the clock tick to every part.",
+      "facts": [
+        "The tick has to arrive at all the parts at nearly the same moment.",
+        "Designers lay out the clock wires very carefully for that reason."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "trace",
+        "path": "clock-tree",
+        "width": 0.25
+      },
+      "label": "near"
+    },
+    {
+      "id": "power-delivery",
+      "name": "Power lines",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "power delivery",
+        "power tracks"
+      ],
+      "summary": "Wide copper tracks that carry power from the regulators to the socket.",
+      "facts": [
+        "Wide tracks can carry a large current without overheating.",
+        "Most of the chip's contacts are for power and ground."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "trace",
+        "path": "power-delivery",
+        "width": 0.8
+      },
+      "label": "near"
+    },
+    {
+      "id": "ram-slot-1",
+      "name": "RAM slot 1",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "memory slot 1",
+        "dimm slot 1",
+        "ram slots"
+      ],
+      "summary": "A slot that a memory stick plugs into.",
+      "facts": [
+        "The clips at each end hold the stick in place.",
+        "Boards have two or four slots so you can add more memory."
+      ],
+      "stats": {},
+      "sizeMm": 135,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          19,
+          0.6,
+          0
+        ],
+        "size": [
+          1.2,
+          1.2,
+          16
+        ],
+        "role": "plastic"
+      }
+    },
+    {
+      "id": "ram-slot-2",
+      "name": "RAM slot 2",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "memory slot 2",
+        "dimm slot 2",
+        "slot 2"
+      ],
+      "summary": "A slot that a memory stick plugs into.",
+      "facts": [
+        "The clips at each end hold the stick in place.",
+        "Boards have two or four slots so you can add more memory."
+      ],
+      "stats": {},
+      "sizeMm": 135,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          21.4,
+          0.6,
+          0
+        ],
+        "size": [
+          1.2,
+          1.2,
+          16
+        ],
+        "role": "plastic"
+      },
+      "label": "near"
+    },
+    {
+      "id": "ram-slot-3",
+      "name": "RAM slot 3",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "memory slot 3",
+        "dimm slot 3",
+        "slot 3"
+      ],
+      "summary": "A slot that a memory stick plugs into.",
+      "facts": [
+        "The clips at each end hold the stick in place.",
+        "Boards have two or four slots so you can add more memory."
+      ],
+      "stats": {},
+      "sizeMm": 135,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          23.8,
+          0.6,
+          0
+        ],
+        "size": [
+          1.2,
+          1.2,
+          16
+        ],
+        "role": "plastic"
+      },
+      "label": "near"
+    },
+    {
+      "id": "ram-slot-4",
+      "name": "RAM slot 4",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "memory slot 4",
+        "dimm slot 4",
+        "slot 4"
+      ],
+      "summary": "A slot that a memory stick plugs into.",
+      "facts": [
+        "The clips at each end hold the stick in place.",
+        "Boards have two or four slots so you can add more memory."
+      ],
+      "stats": {},
+      "sizeMm": 135,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          26.2,
+          0.6,
+          0
+        ],
+        "size": [
+          1.2,
+          1.2,
+          16
+        ],
+        "role": "plastic"
+      },
+      "label": "near"
+    },
+    {
+      "id": "ram",
+      "name": "RAM stick",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "memory stick",
+        "main memory",
+        "dimm",
+        "random access memory"
+      ],
+      "summary": "A stick of main memory that holds the programs and data in use.",
+      "facts": [
+        "RAM stands for random access memory.",
+        "It is much larger than cache, measured in gigabytes, but much slower.",
+        "Its contents are lost when the power goes off."
+      ],
+      "stats": {},
+      "sizeMm": 133,
+      "gen": {
+        "shape": "stick",
+        "pos": [
+          19,
+          3.6,
+          0
+        ],
+        "size": [
+          1,
+          6,
+          15.4
+        ],
+        "chips": 8
+      }
+    },
+    {
+      "id": "ram-2",
+      "name": "RAM stick 2",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "second memory stick",
+        "second ram stick"
+      ],
+      "summary": "A second stick of main memory.",
+      "facts": [
+        "More sticks mean more memory, and often more speed too.",
+        "The controller can read both sticks at once."
+      ],
+      "stats": {},
+      "sizeMm": 133,
+      "gen": {
+        "shape": "stick",
+        "pos": [
+          23.8,
+          3.6,
+          0
+        ],
+        "size": [
+          1,
+          6,
+          15.4
+        ],
+        "chips": 8
+      }
+    },
+    {
+      "id": "memory-bus",
+      "name": "Memory bus",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "bus",
+        "data bus",
+        "ram bus"
+      ],
+      "summary": "The wires between the chip and the RAM.",
+      "facts": [
+        "A bus is a group of wires carrying data and addresses together.",
+        "Getting data across the bus takes far longer than reading it from cache."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "trace",
+        "path": "memory-bus",
+        "width": 0.55
+      }
+    },
+    {
+      "id": "pcie-x16",
+      "name": "PCIe x16 slot",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "pcie",
+        "pci express",
+        "graphics slot",
+        "gpu slot",
+        "x16 slot"
+      ],
+      "summary": "The long slot where a graphics card plugs in.",
+      "facts": [
+        "PCIe is a fast serial link; x16 means sixteen lanes working together.",
+        "Graphics cards need the most bandwidth, so they get the longest slot."
+      ],
+      "stats": {},
+      "sizeMm": 90,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4,
+          0.6,
+          17.6
+        ],
+        "size": [
+          24,
+          1.2,
+          2.2
+        ],
+        "role": "plastic"
+      }
+    },
+    {
+      "id": "pcie-x1",
+      "name": "PCIe x1 slot",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "x1 slot",
+        "small pcie slot",
+        "expansion slot"
+      ],
+      "summary": "A short expansion slot for small cards such as sound or network cards.",
+      "facts": [
+        "It has just one lane, so it is slower than the x16 slot but fine for small devices.",
+        "Cards in this slot get their lane through the chipset or the CPU."
+      ],
+      "stats": {},
+      "sizeMm": 25,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -22,
+          0.6,
+          17.6
+        ],
+        "size": [
+          8,
+          1.2,
+          2.2
+        ],
+        "role": "plastic"
+      }
+    },
+    {
+      "id": "pcie-bus",
+      "name": "PCIe lanes",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "pcie bus",
+        "pcie traces",
+        "pcie lanes",
+        "lanes"
+      ],
+      "summary": "The paired wires that connect the CPU straight to the graphics slot.",
+      "facts": [
+        "Each lane is two pairs of wires, one pair for each direction.",
+        "Direct lanes from the CPU keep graphics data fast."
+      ],
+      "stats": {},
+      "sizeMm": 80,
+      "gen": {
+        "shape": "trace",
+        "path": "pcie-bus",
+        "width": 0.5
+      }
+    },
+    {
+      "id": "m2-slot",
+      "name": "M.2 slot",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "m2",
+        "m 2",
+        "nvme",
+        "ssd slot",
+        "nvme slot"
+      ],
+      "summary": "A small slot for a fast solid-state drive shaped like a gum stick.",
+      "facts": [
+        "M.2 drives talk to the CPU over PCIe lanes.",
+        "They are much faster than older drives with cables."
+      ],
+      "stats": {},
+      "sizeMm": 25,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          23,
+          0.35,
+          13
+        ],
+        "size": [
+          8,
+          0.7,
+          2
+        ],
+        "role": "plastic"
+      }
+    },
+    {
+      "id": "m2-bus",
+      "name": "M.2 lanes",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "m2 bus",
+        "nvme lanes",
+        "storage lanes"
+      ],
+      "summary": "Wires that connect the CPU to the M.2 storage slot.",
+      "facts": [
+        "Storage on M.2 uses a few direct PCIe lanes from the CPU.",
+        "Direct lanes mean the drive does not have to share a link with other devices."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "trace",
+        "path": "m2-bus",
+        "width": 0.4
+      }
+    },
+    {
+      "id": "sata-ports",
+      "name": "SATA ports",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "sata",
+        "sata connectors",
+        "drive ports",
+        "hard drive ports"
+      ],
+      "summary": "Ports for connecting hard drives and older solid-state drives with a cable.",
+      "facts": [
+        "SATA is slower than PCIe storage but still common and cheap.",
+        "Each port connects one drive."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          24,
+          0.7,
+          17
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              -3,
+              0,
+              0
+            ],
+            "size": [
+              1.6,
+              1.4,
+              3
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1,
+              0,
+              0
+            ],
+            "size": [
+              1.6,
+              1.4,
+              3
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              1,
+              0,
+              0
+            ],
+            "size": [
+              1.6,
+              1.4,
+              3
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3,
+              0,
+              0
+            ],
+            "size": [
+              1.6,
+              1.4,
+              3
+            ],
+            "role": "plastic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chipset",
+      "name": "Chipset",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "pch",
+        "platform controller hub",
+        "south bridge",
+        "motherboard chipset"
+      ],
+      "summary": "A helper chip that connects slower devices to the CPU.",
+      "facts": [
+        "The chipset handles USB, SATA, network and sound, so the CPU does not have to.",
+        "It talks to the CPU over a fast link."
+      ],
+      "stats": {},
+      "sizeMm": 25,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          13,
+          0.25,
+          16
+        ],
+        "size": [
+          5,
+          0.5,
+          5
+        ],
+        "role": "black-chip"
+      }
+    },
+    {
+      "id": "chipset-link",
+      "name": "Chipset link",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "chipset bus",
+        "dmi",
+        "chipset connection"
+      ],
+      "summary": "The fast connection between the CPU and the chipset.",
+      "facts": [
+        "Everything the chipset serves reaches the CPU through this one link.",
+        "It is fast, but shared, so the CPU's own lanes are kept for the busiest devices."
+      ],
+      "stats": {},
+      "sizeMm": 70,
+      "gen": {
+        "shape": "trace",
+        "path": "chipset-link",
+        "width": 0.4
+      }
+    },
+    {
+      "id": "chipset-heatsink",
+      "name": "Chipset heatsink",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "chipset cooler",
+        "chipset fins"
+      ],
+      "summary": "A small finned heatsink that keeps the chipset cool.",
+      "facts": [
+        "The chipset gets warm when many devices are busy.",
+        "A heatsink gives that heat a bigger surface to leave from."
+      ],
+      "stats": {},
+      "sizeMm": 30,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          13,
+          1.2,
+          16
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              5.4,
+              0.4,
+              5.4
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1.9,
+              0.7,
+              0
+            ],
+            "size": [
+              0.3,
+              1,
+              4.8
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.6299999999999999,
+              0.7,
+              0
+            ],
+            "size": [
+              0.3,
+              1,
+              4.8
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.6400000000000001,
+              0.7,
+              0
+            ],
+            "size": [
+              0.3,
+              1,
+              4.8
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              1.9100000000000001,
+              0.7,
+              0
+            ],
+            "size": [
+              0.3,
+              1,
+              4.8
+            ],
+            "role": "heatsink"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bios-chip",
+      "name": "BIOS chip",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "bios",
+        "uefi",
+        "firmware",
+        "flash chip"
+      ],
+      "summary": "A small chip that stores the first program the computer runs when it starts.",
+      "facts": [
+        "The BIOS wakes up the hardware and then hands over to the operating system.",
+        "Its program stays when the power is off."
+      ],
+      "stats": {},
+      "sizeMm": 8,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          16,
+          0.25,
+          -12
+        ],
+        "size": [
+          2.4,
+          0.5,
+          2.4
+        ],
+        "role": "black-chip"
+      },
+      "label": "near"
+    },
+    {
+      "id": "rear-io",
+      "name": "Rear I/O ports",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "usb",
+        "ports",
+        "usb ports",
+        "ethernet",
+        "network port",
+        "audio jacks",
+        "back panel"
+      ],
+      "summary": "The ports on the back of the computer: USB, network and audio.",
+      "facts": [
+        "USB connects keyboards, mice and drives.",
+        "The network port connects to the internet."
+      ],
+      "stats": {},
+      "sizeMm": 150,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          -28,
+          2,
+          -13
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              -0.7,
+              -3.6
+            ],
+            "size": [
+              4,
+              1.6,
+              2
+            ],
+            "role": "silver"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0.9,
+              -3.6
+            ],
+            "size": [
+              4,
+              1.6,
+              2
+            ],
+            "role": "silver"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              4,
+              2.6,
+              3
+            ],
+            "role": "silver"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              -0.9,
+              3.2
+            ],
+            "radius": 0.4,
+            "height": 3,
+            "role": "plastic",
+            "axis": "x"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0,
+              3.2
+            ],
+            "radius": 0.4,
+            "height": 3,
+            "role": "plastic",
+            "axis": "x"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              0.9,
+              3.2
+            ],
+            "radius": 0.4,
+            "height": 3,
+            "role": "plastic",
+            "axis": "x"
+          }
+        ]
+      }
+    },
+    {
+      "id": "front-panel-header",
+      "name": "Front panel header",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "front panel",
+        "power button header",
+        "case header"
+      ],
+      "summary": "Pins that connect the case's power button, lights and front ports.",
+      "facts": [
+        "Tiny wires from the case plug in here.",
+        "The power button on the case works by connecting two of these pins."
+      ],
+      "stats": {},
+      "sizeMm": 30,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          4,
+          0.5,
+          -18.7
+        ],
+        "size": [
+          8,
+          1,
+          1.8
+        ],
+        "role": "plastic"
+      },
+      "label": "near"
+    },
+    {
+      "id": "fan-header",
+      "name": "Fan header",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "cpu fan header",
+        "fan connector",
+        "fan plug"
+      ],
+      "summary": "A small connector that powers and controls the CPU cooler's fan.",
+      "facts": [
+        "The board can speed the fan up when the chip gets hot.",
+        "A fourth pin carries the speed signal."
+      ],
+      "stats": {},
+      "sizeMm": 15,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6,
+          0.5,
+          -16.5
+        ],
+        "size": [
+          4,
+          1,
+          1.6
+        ],
+        "role": "plastic"
+      },
+      "label": "near"
+    },
+    {
+      "id": "heatsink",
+      "name": "Heatsink",
+      "type": "component",
+      "systems": [
+        "cooling"
+      ],
+      "aliases": [
+        "heat sink",
+        "cpu heatsink",
+        "fins",
+        "radiator"
+      ],
+      "summary": "A block of metal fins that sits on the lid and carries the chip's heat away.",
+      "facts": [
+        "Heat flows from the lid into the base, along copper pipes and into thin fins.",
+        "Many thin fins give the air a very large surface to cool.",
+        "Without it a busy chip would overheat within seconds."
+      ],
+      "stats": {},
+      "sizeMm": 110,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              1.85,
+              0
+            ],
+            "size": [
+              22,
+              0.5,
+              22
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -9.1,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -7.699999999999999,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -6.3,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -4.9,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -3.5,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -2.0999999999999996,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.7000000000000011,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.6999999999999993,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              2.0999999999999996,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3.5,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              4.9,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              6.299999999999999,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              7.6999999999999975,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              9.1,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              2.5,
+              -5
+            ],
+            "radius": 0.5,
+            "height": 21.6,
+            "role": "copper",
+            "axis": "x"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              2.5,
+              0
+            ],
+            "radius": 0.5,
+            "height": 21.6,
+            "role": "copper",
+            "axis": "x"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              2.5,
+              5
+            ],
+            "radius": 0.5,
+            "height": 21.6,
+            "role": "copper",
+            "axis": "x"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fan",
+      "name": "Fan",
+      "type": "component",
+      "systems": [
+        "cooling"
+      ],
+      "aliases": [
+        "cpu fan",
+        "cooling fan",
+        "fan blades"
+      ],
+      "summary": "The fan that blows air through the heatsink's fins.",
+      "facts": [
+        "Moving air carries the heat away from the fins.",
+        "The board speeds the fan up when the chip is busy and slows it when idle.",
+        "In this model it spins only while the clock animation runs."
+      ],
+      "stats": {},
+      "sizeMm": 120,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              7.85,
+              -10.4
+            ],
+            "size": [
+              22,
+              1.4,
+              1.2
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              7.85,
+              10.4
+            ],
+            "size": [
+              22,
+              1.4,
+              1.2
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -10.4,
+              7.85,
+              0
+            ],
+            "size": [
+              1.2,
+              1.4,
+              20
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              10.4,
+              7.85,
+              0
+            ],
+            "size": [
+              1.2,
+              1.4,
+              20
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              7.85,
+              0
+            ],
+            "radius": 1.6,
+            "height": 1.4,
+            "role": "plastic",
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              5.3,
+              7.85,
+              0
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              1.5707963267948966,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3.304495949851288,
+              7.85,
+              4.1437068570805575
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              0.6731984257692414,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1.1793609499684659,
+              7.85,
+              5.167117934563665
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -0.2243994752564138,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -4.7751349998828205,
+              7.85,
+              2.2995838173230587
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -1.121997376282069,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -4.775134999882821,
+              7.85,
+              -2.2995838173230574
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -2.019595277307724,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1.1793609499684672,
+              7.85,
+              -5.167117934563665
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -2.9171931783333793,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3.3044959498512867,
+              7.85,
+              -4.143706857080558
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -3.8147910793590345,
+              0.35
+            ],
+            "spin": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "die",
+      "name": "Die",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "silicon",
+        "chip",
+        "silicon die"
+      ],
+      "summary": "The small piece of silicon that holds the actual circuits.",
+      "facts": [
+        "The die is a thin slice of silicon, often smaller than a thumbnail.",
+        "Billions of tiny switches called transistors are built into it.",
+        "Everything you see on the die in this model is simplified."
+      ],
+      "stats": {},
+      "sizeMm": 15,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          0.875,
+          0
+        ],
+        "size": [
+          18,
+          0.15,
+          12
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "core-0",
+      "name": "Core 0",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "first core",
+        "core zero"
+      ],
+      "summary": "The first core, shown enlarged so you can see what is inside a core.",
+      "facts": [
+        "Each core can run its own stream of instructions.",
+        "Inside are a front end that fetches and decodes, units that execute, and registers and caches.",
+        "All four cores are identical; Core 1 to 3 are drawn with the same inside layout, without separate labels."
+      ],
+      "stats": {},
+      "sizeMm": 4,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.7,
+          1,
+          -3.7
+        ],
+        "size": [
+          6,
+          0.1,
+          3.6
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "core-1",
+      "name": "Core 1",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "second core",
+        "core one"
+      ],
+      "summary": "The second core. It has the same parts as Core 0.",
+      "facts": [
+        "Cores are identical copies so the work can be shared out.",
+        "It has the same internal parts as Core 0, but only Core 0 is labelled part by part."
+      ],
+      "stats": {},
+      "sizeMm": 4,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          0.5,
+          1,
+          -3.7
+        ],
+        "size": [
+          6,
+          0.1,
+          3.6
+        ]
+      },
+      "under": "lid",
+      "decor": "core-internals",
+      "label": "near"
+    },
+    {
+      "id": "core-2",
+      "name": "Core 2",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "third core",
+        "core two"
+      ],
+      "summary": "The third core. It has the same parts as Core 0.",
+      "facts": [
+        "Cores are identical copies so the work can be shared out.",
+        "It has the same internal parts as Core 0, but only Core 0 is labelled part by part."
+      ],
+      "stats": {},
+      "sizeMm": 4,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.7,
+          1,
+          0
+        ],
+        "size": [
+          6,
+          0.1,
+          3.6
+        ]
+      },
+      "under": "lid",
+      "decor": "core-internals",
+      "label": "near"
+    },
+    {
+      "id": "core-3",
+      "name": "Core 3",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "fourth core",
+        "core three"
+      ],
+      "summary": "The fourth core. It has the same parts as Core 0.",
+      "facts": [
+        "Cores are identical copies so the work can be shared out.",
+        "It has the same internal parts as Core 0, but only Core 0 is labelled part by part."
+      ],
+      "stats": {},
+      "sizeMm": 4,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          0.5,
+          1,
+          0
+        ],
+        "size": [
+          6,
+          0.1,
+          3.6
+        ]
+      },
+      "under": "lid",
+      "decor": "core-internals",
+      "label": "near"
+    },
+    {
+      "id": "fetch-unit",
+      "name": "Fetch unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "instruction fetch",
+        "fetch"
+      ],
+      "summary": "Fetches the next instructions from the instruction cache.",
+      "facts": [
+        "It reads several instructions at a time, following the program counter.",
+        "It is the start of the core's pipeline."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "branch-predictor",
+      "name": "Branch predictor",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "branch prediction",
+        "predictor"
+      ],
+      "summary": "Guesses which way an if-statement will go before the answer is known.",
+      "facts": [
+        "Guessing right keeps the pipeline full; a wrong guess means throwing work away and starting again.",
+        "Modern predictors are right far more often than not."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "l1i-cache",
+      "name": "L1 instruction cache",
+      "type": "component",
+      "systems": [
+        "cache",
+        "core-internals"
+      ],
+      "aliases": [
+        "instruction cache",
+        "l1 instruction cache",
+        "l1i"
+      ],
+      "summary": "A small, very fast cache that holds the instructions about to run.",
+      "facts": [
+        "Keeping instructions apart from data lets the core read both at the same moment.",
+        "It is tiny: tens of kilobytes."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "uop-cache",
+      "name": "Micro-op cache",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "micro op cache",
+        "uop cache",
+        "decoded instruction cache"
+      ],
+      "summary": "Remembers instructions that are already decoded.",
+      "facts": [
+        "Decoding takes effort; for loops that repeat, the core reuses the decoded form.",
+        "The decoded pieces are called micro-operations."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.579999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "instruction-decoder",
+      "name": "Instruction decoder",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "decoder"
+      ],
+      "summary": "Turns an instruction into the signals that make it happen.",
+      "facts": [
+        "An instruction is stored as a pattern of ones and zeros.",
+        "The decoder works out what the pattern means: add, compare, load and so on."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.459999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "rename",
+      "name": "Register renamer",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "register renaming",
+        "renaming",
+        "rename unit"
+      ],
+      "summary": "Gives instructions private working registers so they do not wait on each other for no reason.",
+      "facts": [
+        "Two instructions may use the same register name for unrelated work; renaming separates them.",
+        "It is what lets the core run instructions out of order safely."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "instruction scheduler",
+        "issue queue",
+        "dispatch"
+      ],
+      "summary": "Holds instructions until their inputs are ready, then sends them to a free unit.",
+      "facts": [
+        "An instruction waiting for data does not block the ones behind it.",
+        "This is why a core can run instructions out of order."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "reorder-buffer",
+      "name": "Reorder buffer",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "rob",
+        "retirement"
+      ],
+      "summary": "Lets instructions finish in any order but makes them final in program order.",
+      "facts": [
+        "The program must appear to run one instruction after another.",
+        "The buffer keeps results waiting until all earlier instructions are done."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "control-unit",
+      "name": "Control unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "cu",
+        "controller"
+      ],
+      "summary": "The part of a core that directs what happens next.",
+      "facts": [
+        "The control unit reads each instruction and tells the other parts what to do.",
+        "It acts like a conductor, timing the other parts of the core."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.579999999999999,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "program-counter",
+      "name": "Program counter",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "pc",
+        "instruction pointer"
+      ],
+      "summary": "A register that remembers which instruction comes next.",
+      "facts": [
+        "After each instruction the program counter moves on to the next one.",
+        "A jump or a loop works by changing the program counter."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.459999999999999,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "alu",
+      "name": "ALU",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "arithmetic logic unit",
+        "arithmetic unit",
+        "integer unit"
+      ],
+      "summary": "The arithmetic logic unit: it does the sums and comparisons.",
+      "facts": [
+        "ALU stands for arithmetic logic unit.",
+        "It adds, subtracts and compares whole numbers, and does logic such as AND and OR.",
+        "A core has several, so it can do more than one sum at a time."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "fpu",
+      "name": "Floating-point unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "fpu",
+        "floating point unit",
+        "floating point"
+      ],
+      "summary": "Does arithmetic on numbers with a decimal point.",
+      "facts": [
+        "Numbers such as 3.14 are stored in a special format called floating point.",
+        "Science, games and graphics lean on it heavily."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "vector-unit",
+      "name": "Vector unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "simd",
+        "vector unit",
+        "vector",
+        "avx"
+      ],
+      "summary": "Does the same operation on many numbers at once.",
+      "facts": [
+        "One instruction can add eight or more pairs of numbers together.",
+        "It speeds up video, audio, images and AI."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "agu",
+      "name": "Address unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "agu",
+        "address generation unit",
+        "address unit"
+      ],
+      "summary": "Works out the memory address a load or store needs.",
+      "facts": [
+        "An address is usually a base plus an offset; this unit adds them.",
+        "AGU stands for address generation unit."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.579999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "load-store",
+      "name": "Load/store unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "load store unit",
+        "load unit",
+        "store unit",
+        "lsu"
+      ],
+      "summary": "Moves data between the core and the caches.",
+      "facts": [
+        "A load reads data into a register; a store writes a result back out.",
+        "It keeps track of many memory accesses in flight."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.459999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "registers",
+      "name": "Registers",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "register",
+        "register file"
+      ],
+      "summary": "Tiny, very fast storage slots right inside the core.",
+      "facts": [
+        "Registers hold the numbers the ALU is working on right now.",
+        "A core has only a few dozen of them, but they are the fastest storage there is."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -2.4250000000000007
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "tlb",
+      "name": "TLB and MMU",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "mmu",
+        "memory management unit",
+        "translation lookaside buffer",
+        "address translation"
+      ],
+      "summary": "Translates the addresses a program uses into real places in RAM.",
+      "facts": [
+        "Each program sees its own private addresses; the memory management unit (MMU) maps them to real memory.",
+        "The TLB is a small cache of recent translations so the lookup is fast."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -2.4250000000000007
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "l1-cache",
+      "name": "L1 data cache",
+      "type": "component",
+      "systems": [
+        "cache",
+        "core-internals"
+      ],
+      "aliases": [
+        "level 1 cache",
+        "l1",
+        "first level cache",
+        "l1 data cache"
+      ],
+      "summary": "The smallest and fastest cache for data, inside each core.",
+      "facts": [
+        "L1 holds only tens of kilobytes, but it can be read in just a few clock ticks.",
+        "Each core has its own L1 cache."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -2.4250000000000007
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "l2-cache",
+      "name": "L2 cache",
+      "type": "component",
+      "systems": [
+        "cache",
+        "core-internals"
+      ],
+      "aliases": [
+        "level 2 cache",
+        "l2",
+        "second level cache"
+      ],
+      "summary": "A larger, slightly slower cache next to each core.",
+      "facts": [
+        "L2 is bigger than L1 but a little slower.",
+        "If the core cannot find data in L1, it looks in L2 next."
+      ],
+      "stats": {},
+      "sizeMm": 2,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.02,
+          1.1,
+          -2.4250000000000007
+        ],
+        "size": [
+          2.12,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "ring-interconnect",
+      "name": "Ring interconnect",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "ring",
+        "ring bus",
+        "interconnect",
+        "mesh",
+        "on chip network"
+      ],
+      "summary": "The on-chip network that links the cores, the L3 cache and the other blocks.",
+      "facts": [
+        "Data hops along it like cars on a ring road.",
+        "Bigger chips use a grid, called a mesh, instead of a ring."
+      ],
+      "stats": {},
+      "sizeMm": 12,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -2.7,
+          1,
+          1.95
+        ],
+        "size": [
+          12.2,
+          0.1,
+          0.25
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "l3-cache",
+      "name": "L3 cache",
+      "type": "component",
+      "systems": [
+        "cache"
+      ],
+      "aliases": [
+        "level 3 cache",
+        "l3",
+        "last level cache",
+        "shared cache"
+      ],
+      "summary": "The largest cache, shared by all the cores.",
+      "facts": [
+        "L3 is measured in megabytes and is shared between every core.",
+        "It is slower than L1 and L2 but much faster than main memory.",
+        "Cores can pass data to each other through it."
+      ],
+      "stats": {},
+      "sizeMm": 10,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -2.7,
+          1,
+          3.9
+        ],
+        "size": [
+          12.2,
+          0.1,
+          3.6
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "memory-controller",
+      "name": "Memory controller",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "mc",
+        "memory interface",
+        "imc"
+      ],
+      "summary": "The part of the chip that talks to main memory.",
+      "facts": [
+        "When data is not in any cache, the memory controller fetches it from RAM.",
+        "It also writes data back out to RAM."
+      ],
+      "stats": {},
+      "sizeMm": 7,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -4.95
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.3
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "memory-phy",
+      "name": "Memory PHY",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "phy",
+        "memory phy",
+        "physical layer",
+        "ddr phy"
+      ],
+      "summary": "The circuits that send signals to the RAM along the wires.",
+      "facts": [
+        "RAM signals are fast and delicate; the PHY (physical layer) handles their voltages and timing.",
+        "It sits right at the edge of the die, next to the memory wires."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -3.63
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.1
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "system-agent",
+      "name": "System agent",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "uncore",
+        "io hub",
+        "i o hub",
+        "system agent"
+      ],
+      "summary": "The block that links the chip to the chipset and the display, and routes traffic.",
+      "facts": [
+        "It is like a traffic office for everything that leaves the cores.",
+        "It is also called the uncore or I/O hub."
+      ],
+      "stats": {},
+      "sizeMm": 6,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -2.21
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.5
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "pcie-controller",
+      "name": "PCIe controller",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "pcie",
+        "pci express controller",
+        "pcie lanes controller"
+      ],
+      "summary": "Manages the PCIe lanes that go straight to the graphics card and fast drives.",
+      "facts": [
+        "PCIe lanes connect devices that need a lot of speed.",
+        "Having these lanes on the CPU keeps the delay low."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -0.69
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.3
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "power-management",
+      "name": "Power management unit",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "pmu",
+        "power management",
+        "power controller"
+      ],
+      "summary": "Adjusts the voltage and speed of each part to save energy.",
+      "facts": [
+        "Idle cores can be turned down or off.",
+        "When the chip is cool and busy, it can run faster for a while."
+      ],
+      "stats": {},
+      "sizeMm": 4,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          0.68
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.2
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "integrated-graphics",
+      "name": "Integrated graphics",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "igpu",
+        "integrated gpu",
+        "onboard graphics",
+        "graphics cores"
+      ],
+      "summary": "Graphics cores on the same die as the CPU.",
+      "facts": [
+        "They can draw the screen without a separate graphics card.",
+        "They share main memory with the CPU."
+      ],
+      "stats": {},
+      "sizeMm": 6,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          2.4
+        ],
+        "size": [
+          4.4,
+          0.1,
+          2
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "thermal-sensors",
+      "name": "Thermal sensors",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "temperature sensors",
+        "thermal sensor",
+        "temperature sensor"
+      ],
+      "summary": "Tiny sensors that measure how hot the chip is.",
+      "facts": [
+        "If the chip gets too hot it slows itself down to protect itself.",
+        "There are many sensors, spread over the die."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          3.87
+        ],
+        "size": [
+          4.4,
+          0.1,
+          0.7
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    },
+    {
+      "id": "pll",
+      "name": "PLL",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "phase locked loop",
+        "clock multiplier",
+        "pll"
+      ],
+      "summary": "Turns the board's steady clock into the chip's much faster clock.",
+      "facts": [
+        "PLL stands for phase-locked loop.",
+        "It multiplies the slow board clock into billions of ticks a second."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          4.69
+        ],
+        "size": [
+          4.4,
+          0.1,
+          0.7
+        ]
+      },
+      "under": "lid",
+      "label": "near"
+    }
+  ]
+}

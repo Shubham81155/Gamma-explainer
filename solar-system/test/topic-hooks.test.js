@@ -34,3 +34,21 @@ test('showLabel in selected mode shows only the selected body', () => {
   assert.equal(showLabel(t, bodies[0], bodies[1]), false);
   assert.equal(showLabel(t, bodies[0], null), false);
 });
+
+import { labelState } from '../src/topic-hooks.js';
+test('labelState: a topic without labelInfo keeps the old rules', () => {
+  const body = { radius: 2 };
+  assert.deepEqual(labelState({}, body, null, null, 10), { show: true, priority: 1 });
+  assert.equal(labelState({}, body, null, null, 2).show, false, 'too close to the body');
+  assert.equal(labelState({ labels: 'selected' }, body, null, null, 10).show, false);
+  assert.equal(labelState({ labels: 'selected' }, body, body, null, 10).show, true);
+});
+test('labelState: labelInfo decides, and the selected body is always shown', () => {
+  const body = { radius: 2 };
+  const topic = { labelInfo: () => ({ show: false, priority: 3 }) };
+  assert.equal(labelState(topic, body, null, null, 10).show, false);
+  assert.equal(labelState(topic, body, body, null, 10).show, true);
+  assert.ok(labelState(topic, body, body, null, 10).priority >= 1000);
+  assert.equal(labelState({ labelInfo: () => null }, body, null, null, 10).show, false);
+  assert.deepEqual(labelState({ labelInfo: () => ({ show: true, priority: 7 }) }, body, null, null, 10), { show: true, priority: 7 });
+});
