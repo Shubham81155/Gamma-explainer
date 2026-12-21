@@ -2,7 +2,9 @@
 // `data` is cpu.json (passed in so this module has no JSON import and can run under node tests). See docs/superpowers/specs/*cpu*.
 import { createLayerManager } from '../shared/layers.js';
 import { buildPanel } from '../shared/panel.js';
+import { createAnimator } from '../shared/animator.js';
 import { createShapes } from './shapes.js';
+import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
 
 export const DEFAULT_LAYERS = ['package', 'cores', 'cache', 'memory', 'power-clock'];
 const BG = 0x0a1224;
@@ -84,6 +86,29 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   const openLid = () => { lidForced = true; };
 
   const changed = () => { panel?.sync(layers.isOn); ui?.layersChanged?.(); };
+
+  // ---- animations: opt-in, nothing runs until asked ----
+  const { modules, prerequisites } = createCpuAnimations({
+    THREE, root, anchors, materialOf: shapes.materialOf, pathPoints: shapes.pathPoints, openLid,
+    setLayer: (id, v) => layers.setLayer(id, v),
+  });
+  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animator = createAnimator({
+    modules, reducedMotion,
+    onChange: () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); },
+  });
+  function animate(id, on) {
+    if (!animator.has(id)) return false;
+    if (on) { prerequisites[id](); changed(); return animator.start(id); }
+    animator.stop(id);
+    return true;
+  }
+  function tempo(direction) {
+    if (direction === 'up') return animator.faster();
+    if (direction === 'down') return animator.slower();
+    return animator.tempo();
+  }
+  const stopAnimations = () => animator.stopAll();
   const setLayer = (id, visible) => { const ok = layers.setLayer(id, visible); if (ok) changed(); return ok; };
   const infoOfSystem = (s) => ({
     id: s.id, name: s.name, type: 'Layer', summary: s.summary, facts: s.facts,
@@ -101,6 +126,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   }
   function showAll() { layers.showAll(); changed(); }
   function reset() {
+    stopAnimations();
     lidForced = false;
     layers.isolate(DEFAULT_LAYERS[0]);
     DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true));
@@ -111,8 +137,11 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   if (ui?.panel) {
     panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
       onToggle: setLayer, onIsolate: isolate, onAll: showAll,
+      animations: CPU_ANIMATIONS, onAnimate: animate,
+      onTempo: () => animator.setTempo(animator.tempo() >= 2 ? 0.5 : animator.tempo() * 2),
     });
     panel.sync(layers.isOn);
+    panel.syncAnimations(animator.isRunning, animator.tempo());
   }
 
   function pick(raycaster) {
@@ -126,17 +155,19 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     return null;
   }
 
-  function update() {
+  function update(dt) {
+    let redraw = false;
     const v = lidTarget();
-    if (Math.abs(v - lidNow) < 1e-3) return false;
-    applyLid(v);
-    return true;
+    if (Math.abs(v - lidNow) >= 1e-3) { applyLid(v); redraw = true; }
+    if (animator.update(dt)) redraw = true;
+    return redraw;
   }
 
   let disposed = false;
   function dispose() {
     if (disposed) return;
     disposed = true;
+    animator.dispose();
     world.remove(root);
     lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
     shapes.dispose();
@@ -171,8 +202,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     visibleIds: layers.visibleIds,
     materialOf: shapes.materialOf,
     openLid,
-    stopAnimations: () => {},
-    animate: () => false,
+    animate, tempo, stopAnimations, isRunning: animator.isRunning, isAnimating: animator.isRunning,
     ar: {
       scale: 0.012,   // the 60-unit board becomes about 70 cm wide
       lift: 0,
