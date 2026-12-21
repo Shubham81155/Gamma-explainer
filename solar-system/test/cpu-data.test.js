@@ -10,7 +10,7 @@ test('the shipped CPU lesson data is valid', () => {
 });
 test('there are eight layers in panel order and enough parts', () => {
   const d = load();
-  assert.ok(d.bodies.length >= 45 && d.bodies.length <= 80, `parts: ${d.bodies.length}`);
+  assert.ok(d.bodies.length >= 60 && d.bodies.length <= 75, `parts: ${d.bodies.length}`);
   assert.deepEqual(d.systems.map((s) => s.id), ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock', 'cooling']);
 });
 test('every part sits inside the board', () => {
@@ -56,4 +56,50 @@ test('validator reports a brand word in a fact', () => {
 });
 test('validator reports too few facts', () => {
   assert.ok(bad((d) => { d.bodies[0].facts = ['one']; }).some((p) => /facts/i.test(p)));
+});
+
+const NEW_IDS = ['fetch-unit', 'branch-predictor', 'instruction-decoder', 'uop-cache', 'rename', 'scheduler', 'reorder-buffer', 'alu', 'fpu', 'vector-unit', 'agu',
+  'load-store', 'registers', 'control-unit', 'program-counter', 'l1i-cache', 'l1-cache', 'l2-cache', 'tlb',
+  'ring-interconnect', 'memory-phy', 'pcie-controller', 'system-agent', 'thermal-sensors', 'integrated-graphics', 'power-management', 'pll'];
+test('every die, core-internal and shared part is present', () => {
+  const ids = new Set(load().bodies.map((b) => b.id));
+  for (const id of NEW_IDS) assert.ok(ids.has(id), `missing ${id}`);
+});
+test('core 0 has the internals; cores 1 to 3 are marked as decorated copies', () => {
+  const d = load();
+  const by = Object.fromEntries(d.bodies.map((b) => [b.id, b]));
+  for (const id of ['fetch-unit', 'alu', 'fpu', 'tlb', 'registers']) assert.ok(by[id].systems.includes('core-internals'), id);
+  for (const id of ['core-1', 'core-2', 'core-3']) assert.equal(by[id].decor, 'core-internals', id);
+  assert.equal(by['core-0'].decor, undefined);
+});
+test('parts under the lid sit below the lid and every die part is flagged', () => {
+  const d = load();
+  const lid = d.bodies.find((b) => b.id === 'lid');
+  const lidBottom = lid.gen.pos[1] - lid.gen.size[1] / 2;
+  for (const b of d.bodies.filter((x) => x.under === 'lid')) assert.ok(partBounds(b.gen, d.paths).max[1] <= lidBottom + 1e-6, `${b.id} pokes through the lid`);
+  for (const id of ['die', 'core-0', 'alu', 'l3-cache', 'memory-controller', 'pll', 'integrated-graphics']) assert.equal(d.bodies.find((b) => b.id === id).under, 'lid', id);
+});
+const items = (b, paths) => (b.gen.shape === 'composite'
+  ? b.gen.items.map((it) => partBounds({ ...it, pos: it.pos.map((v, i) => v + b.gen.pos[i]) }, paths))
+  : [partBounds(b.gen, paths)]);
+const inside = (a, b) => a.min.every((v, i) => v >= b.min[i] - 1e-6) && a.max.every((v, i) => v <= b.max[i] + 1e-6);
+const overlap = (a, b, eps = 0.02) => a.min.every((v, i) => v < b.max[i] - eps && b.min[i] < a.max[i] - eps);
+const ALLOWED = [['ram', 'ram-slot-1'], ['ram-2', 'ram-slot-3']];
+test('no two solid parts overlap (a part nested inside another by design is allowed)', () => {
+  const d = load();
+  const solid = d.bodies.filter((b) => b.gen.shape !== 'trace' && b.gen.pickable !== false);
+  for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
+    const a = solid[i], b = solid[j];
+    if (ALLOWED.some(([x, y]) => (a.id === x && b.id === y) || (a.id === y && b.id === x))) continue;
+    for (const ba of items(a, d.paths)) for (const bb of items(b, d.paths)) {
+      if (overlap(ba, bb) && !inside(ba, bb) && !inside(bb, ba)) assert.fail(`${a.id} overlaps ${b.id}: ${ba.min}/${ba.max} vs ${bb.min}/${bb.max}`);
+    }
+  }
+});
+test('the buses start inside the die footprint and end on the board', () => {
+  const d = load();
+  for (const p of d.paths.filter((x) => ['memory-bus', 'pcie-bus', 'chipset-link', 'm2-bus'].includes(x.id))) {
+    const [x, , z] = p.points[0];
+    assert.ok(Math.abs(x) <= 9.01 && Math.abs(z) <= 6.01, `${p.id} starts outside the die at ${x},${z}`);
+  }
 });

@@ -7,10 +7,10 @@ const comp = (pos, items) => ({ shape: 'composite', pos, items });
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 export const paths = [
-  { id: 'memory-bus', width: 0.55, points: [[8.6, 1.0, 0], [13, 0.55, 0], [15.5, 0.2, 0], [18.2, 0.2, 0]] },
-  { id: 'pcie-bus', width: 0.5, points: [[7.2, 1.0, 4.5], [8, 0.55, 12], [6, 0.2, 15.5], [3, 0.2, 17]] },
-  { id: 'chipset-link', width: 0.4, points: [[7.2, 1.0, 1.6], [11, 0.55, 8], [13, 0.2, 12], [13, 0.3, 14.2]] },
-  { id: 'm2-bus', width: 0.4, points: [[7.2, 1.0, 3], [13.4, 0.55, 5], [17, 0.2, 9.5], [20.5, 0.2, 12.2]] },
+  { id: 'memory-bus', width: 0.55, points: [[8.8, 1.0, -3.6], [13, 0.55, -3], [15.5, 0.2, -1.5], [18.4, 0.2, 0]] },
+  { id: 'pcie-bus', width: 0.5, points: [[8.8, 1.0, -0.7], [12.5, 0.55, 9], [8, 0.2, 15.5], [3, 0.2, 17]] },
+  { id: 'chipset-link', width: 0.4, points: [[8.8, 1.0, -2.2], [11.5, 0.55, 6], [13, 0.2, 12.4], [13, 0.3, 13.6]] },
+  { id: 'm2-bus', width: 0.4, points: [[8.8, 1.0, -0.9], [14, 0.55, 3.5], [17, 0.2, 9.5], [20.5, 0.2, 12.2]] },
   { id: 'power-delivery', width: 0.8, points: [[-16.5, 0.15, 0], [-14, 0.3, 0], [-12, 0.45, 0]] },
   { id: 'clock-tree', width: 0.25, points: [[3, 0.8, -15.6], [3, 0.2, -13.5], [3, 0.5, -11], [3, 0.9, -6]] },
 ];
@@ -37,7 +37,7 @@ export const board = [
   part('lid', 'Lid (heat spreader)', ['package'], { shape: 'slab', pos: [0, 1.4, 0], size: [20, 0.4, 20] },
     'The metal lid on top of the chip. It protects the die and spreads its heat.',
     ['Heat from the die passes through the lid into the cooler fitted on top.', 'Metals such as copper carry heat well, so lids are made of metal.', 'Zoom in and the lid fades so you can see the die inside.'], 40, ['heat spreader', 'cover', 'integrated heat spreader', 'ihs']),
-  part('decoupling-caps', 'Decoupling capacitors', ['power-clock'], comp([0, 0.95, 0], [...range(7, (i) => box([-9 + i * 3, 0, 9.7], [0.9, 0.5, 0.6], 'ceramic')), ...range(7, (i) => box([-9 + i * 3, 0, -9.7], [0.9, 0.5, 0.6], 'ceramic'))]),
+  part('decoupling-caps', 'Decoupling capacitors', ['power-clock'], comp([0, 1.0, 0], [...range(7, (i) => box([-9 + i * 3, 0, 9.7], [0.9, 0.4, 0.6], 'ceramic')), ...range(7, (i) => box([-9 + i * 3, 0, -9.7], [0.9, 0.4, 0.6], 'ceramic'))]),
     'Tiny capacitors around the die that smooth out the power.',
     ['When the chip suddenly works harder, it needs a burst of current; the capacitors supply it.', 'Without them the voltage would dip and the chip could make mistakes.'], 2, ['decoupling capacitors', 'capacitors', 'caps', 'bypass capacitors'], { under: 'lid' }),
   part('vrm-mosfets', 'VRM transistors', ['power-clock'], comp([-22, 0.4, 0], range(12, (i) => box([i % 2 ? 0.9 : -0.9, 0, -10 + Math.floor(i / 2) * 4], [1.4, 0.6, 1.6], 'black-chip'))),

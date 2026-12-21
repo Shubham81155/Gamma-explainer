@@ -96,7 +96,7 @@ test('picking through the lid: closed gives the lid, open reaches the die parts'
   topic.reveal('alu');
   topic.update(0.016);
   assert.equal(topic.pick(down(0, 0)), 'core-3');
-  assert.equal(topic.pick(down(-1.9, -3.5)), 'alu');
+  assert.equal(topic.pick(down(-7.94, -3.275)), 'alu');
   assert.equal(topic.pick(down(100, 100)), null);
   topic.dispose();
 });

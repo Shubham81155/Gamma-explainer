@@ -132,22 +132,22 @@
       "width": 0.55,
       "points": [
         [
-          8.6,
+          8.8,
           1,
-          0
+          -3.6
         ],
         [
           13,
           0.55,
-          0
+          -3
         ],
         [
           15.5,
           0.2,
-          0
+          -1.5
         ],
         [
-          18.2,
+          18.4,
           0.2,
           0
         ]
@@ -158,17 +158,17 @@
       "width": 0.5,
       "points": [
         [
-          7.2,
+          8.8,
           1,
-          4.5
+          -0.7
+        ],
+        [
+          12.5,
+          0.55,
+          9
         ],
         [
           8,
-          0.55,
-          12
-        ],
-        [
-          6,
           0.2,
           15.5
         ],
@@ -184,24 +184,24 @@
       "width": 0.4,
       "points": [
         [
-          7.2,
+          8.8,
           1,
-          1.6
+          -2.2
         ],
         [
-          11,
+          11.5,
           0.55,
-          8
+          6
         ],
         [
           13,
           0.2,
-          12
+          12.4
         ],
         [
           13,
           0.3,
-          14.2
+          13.6
         ]
       ]
     },
@@ -210,14 +210,14 @@
       "width": 0.4,
       "points": [
         [
-          7.2,
+          8.8,
           1,
-          3
+          -0.9
         ],
         [
-          13.4,
+          14,
           0.55,
-          5
+          3.5
         ],
         [
           17,
@@ -570,7 +570,7 @@
         "shape": "composite",
         "pos": [
           0,
-          0.95,
+          1,
           0
         ],
         "items": [
@@ -583,7 +583,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -597,7 +597,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -611,7 +611,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -625,7 +625,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -639,7 +639,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -653,7 +653,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -667,7 +667,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -681,7 +681,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -695,7 +695,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -709,7 +709,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -723,7 +723,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -737,7 +737,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -751,7 +751,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -765,7 +765,7 @@
             ],
             "size": [
               0.9,
-              0.5,
+              0.4,
               0.6
             ],
             "role": "ceramic"
@@ -2432,9 +2432,9 @@
           0
         ],
         "size": [
-          12,
+          18,
           0.15,
-          9
+          12
         ]
       },
       "under": "lid"
@@ -2447,28 +2447,28 @@
         "cores"
       ],
       "aliases": [
-        "core zero",
-        "first core"
+        "first core",
+        "core zero"
       ],
       "summary": "The first core, shown enlarged so you can see what is inside a core.",
       "facts": [
         "Each core can run its own stream of instructions.",
-        "Inside are a control unit, an ALU, registers and a small cache.",
-        "The other three cores have the same parts but are drawn as plain blocks."
+        "Inside are a front end that fetches and decodes, units that execute, and registers and caches.",
+        "All four cores are identical; Core 1 to 3 are drawn with the same inside layout, without separate labels."
       ],
       "stats": {},
       "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
-          -3.5,
+          -5.7,
           1,
-          -2.6
+          -3.7
         ],
         "size": [
-          4.6,
+          6,
           0.1,
-          3.4
+          3.6
         ]
       },
       "under": "lid"
@@ -2484,27 +2484,28 @@
         "second core",
         "core one"
       ],
-      "summary": "The second core. It is a copy of the first.",
+      "summary": "The second core. It has the same parts as Core 0.",
       "facts": [
         "Cores are identical copies so the work can be shared out.",
-        "Two cores can run two different programs at the same moment."
+        "It has the same internal parts as Core 0, but only Core 0 is labelled part by part."
       ],
       "stats": {},
       "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
-          1.4,
+          0.5,
           1,
-          -2.6
+          -3.7
         ],
         "size": [
-          4.6,
+          6,
           0.1,
-          3.4
+          3.6
         ]
       },
-      "under": "lid"
+      "under": "lid",
+      "decor": "core-internals"
     },
     {
       "id": "core-2",
@@ -2517,27 +2518,28 @@
         "third core",
         "core two"
       ],
-      "summary": "The third core, another copy of the first.",
+      "summary": "The third core. It has the same parts as Core 0.",
       "facts": [
-        "More cores means more work done at once, if the program can be split up.",
-        "Each core has its own small L1 and L2 cache."
+        "Cores are identical copies so the work can be shared out.",
+        "It has the same internal parts as Core 0, but only Core 0 is labelled part by part."
       ],
       "stats": {},
       "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
-          -3.5,
+          -5.7,
           1,
-          1
+          0
         ],
         "size": [
-          4.6,
+          6,
           0.1,
-          3.4
+          3.6
         ]
       },
-      "under": "lid"
+      "under": "lid",
+      "decor": "core-internals"
     },
     {
       "id": "core-3",
@@ -2550,24 +2552,293 @@
         "fourth core",
         "core three"
       ],
-      "summary": "The fourth core.",
+      "summary": "The fourth core. It has the same parts as Core 0.",
       "facts": [
-        "Real chips can have anywhere from two to dozens of cores.",
-        "This model uses four to keep things easy to see."
+        "Cores are identical copies so the work can be shared out.",
+        "It has the same internal parts as Core 0, but only Core 0 is labelled part by part."
       ],
       "stats": {},
       "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
-          1.4,
+          0.5,
           1,
-          1
+          0
         ],
         "size": [
-          4.6,
+          6,
           0.1,
-          3.4
+          3.6
+        ]
+      },
+      "under": "lid",
+      "decor": "core-internals"
+    },
+    {
+      "id": "fetch-unit",
+      "name": "Fetch unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "instruction fetch",
+        "fetch"
+      ],
+      "summary": "Fetches the next instructions from the instruction cache.",
+      "facts": [
+        "It reads several instructions at a time, following the program counter.",
+        "It is the start of the core's pipeline."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "branch-predictor",
+      "name": "Branch predictor",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "branch prediction",
+        "predictor"
+      ],
+      "summary": "Guesses which way an if-statement will go before the answer is known.",
+      "facts": [
+        "Guessing right keeps the pipeline full; a wrong guess means throwing work away and starting again.",
+        "Modern predictors are right far more often than not."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "l1i-cache",
+      "name": "L1 instruction cache",
+      "type": "component",
+      "systems": [
+        "cache",
+        "core-internals"
+      ],
+      "aliases": [
+        "instruction cache",
+        "l1 instruction cache",
+        "l1i"
+      ],
+      "summary": "A small, very fast cache that holds the instructions about to run.",
+      "facts": [
+        "Keeping instructions apart from data lets the core read both at the same moment.",
+        "It is tiny: tens of kilobytes."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "uop-cache",
+      "name": "Micro-op cache",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "micro op cache",
+        "uop cache",
+        "decoded instruction cache"
+      ],
+      "summary": "Remembers instructions that are already decoded.",
+      "facts": [
+        "Decoding takes effort; for loops that repeat, the core reuses the decoded form.",
+        "The decoded pieces are called micro-operations."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.579999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "instruction-decoder",
+      "name": "Instruction decoder",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "decoder"
+      ],
+      "summary": "Turns an instruction into the signals that make it happen.",
+      "facts": [
+        "An instruction is stored as a pattern of ones and zeros.",
+        "The decoder works out what the pattern means: add, compare, load and so on."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.459999999999999,
+          1.1,
+          -4.9750000000000005
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "rename",
+      "name": "Register renamer",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "register renaming",
+        "renaming",
+        "rename unit"
+      ],
+      "summary": "Gives instructions private working registers so they do not wait on each other for no reason.",
+      "facts": [
+        "Two instructions may use the same register name for unrelated work; renaming separates them.",
+        "It is what lets the core run instructions out of order safely."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "instruction scheduler",
+        "issue queue",
+        "dispatch"
+      ],
+      "summary": "Holds instructions until their inputs are ready, then sends them to a free unit.",
+      "facts": [
+        "An instruction waiting for data does not block the ones behind it.",
+        "This is why a core can run instructions out of order."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "reorder-buffer",
+      "name": "Reorder buffer",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "rob",
+        "retirement"
+      ],
+      "summary": "Lets instructions finish in any order but makes them final in program order.",
+      "facts": [
+        "The program must appear to run one instruction after another.",
+        "The buffer keeps results waiting until all earlier instructions are done."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -4.125000000000001
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
         ]
       },
       "under": "lid"
@@ -2593,113 +2864,14 @@
       "gen": {
         "shape": "box",
         "pos": [
-          -4.75,
+          -4.579999999999999,
           1.1,
-          -3.5
+          -4.125000000000001
         ],
         "size": [
-          1.3,
+          1,
           0.1,
-          0.9
-        ]
-      },
-      "under": "lid"
-    },
-    {
-      "id": "instruction-decoder",
-      "name": "Instruction decoder",
-      "type": "component",
-      "systems": [
-        "core-internals"
-      ],
-      "aliases": [
-        "decoder"
-      ],
-      "summary": "Turns an instruction into the signals that make it happen.",
-      "facts": [
-        "An instruction is stored as a pattern of ones and zeros.",
-        "The decoder works out what the pattern means: add, compare, load and so on."
-      ],
-      "stats": {},
-      "sizeMm": 1,
-      "gen": {
-        "shape": "box",
-        "pos": [
-          -3.3,
-          1.1,
-          -3.5
-        ],
-        "size": [
-          1.3,
-          0.1,
-          0.9
-        ]
-      },
-      "under": "lid"
-    },
-    {
-      "id": "alu",
-      "name": "ALU",
-      "type": "component",
-      "systems": [
-        "core-internals"
-      ],
-      "aliases": [
-        "arithmetic logic unit",
-        "arithmetic unit"
-      ],
-      "summary": "The arithmetic logic unit: it does the sums and comparisons.",
-      "facts": [
-        "ALU stands for arithmetic logic unit.",
-        "It adds, subtracts and compares numbers, and does logic such as AND and OR.",
-        "Almost everything a computer calculates passes through an ALU."
-      ],
-      "stats": {},
-      "sizeMm": 1,
-      "gen": {
-        "shape": "box",
-        "pos": [
-          -1.9,
-          1.1,
-          -3.5
-        ],
-        "size": [
-          1.2,
-          0.1,
-          0.9
-        ]
-      },
-      "under": "lid"
-    },
-    {
-      "id": "registers",
-      "name": "Registers",
-      "type": "component",
-      "systems": [
-        "core-internals"
-      ],
-      "aliases": [
-        "register",
-        "register file"
-      ],
-      "summary": "Tiny, very fast storage slots right inside the core.",
-      "facts": [
-        "Registers hold the numbers the ALU is working on right now.",
-        "A core has only a few dozen of them, but they are the fastest storage there is."
-      ],
-      "stats": {},
-      "sizeMm": 1,
-      "gen": {
-        "shape": "box",
-        "pos": [
-          -4.75,
-          1.1,
-          -2.45
-        ],
-        "size": [
-          1.3,
-          0.1,
-          0.9
+          0.72
         ]
       },
       "under": "lid"
@@ -2725,32 +2897,274 @@
       "gen": {
         "shape": "box",
         "pos": [
-          -3.3,
+          -3.459999999999999,
           1.1,
-          -2.45
+          -4.125000000000001
         ],
         "size": [
-          1.3,
+          1,
           0.1,
-          0.9
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "alu",
+      "name": "ALU",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "arithmetic logic unit",
+        "arithmetic unit",
+        "integer unit"
+      ],
+      "summary": "The arithmetic logic unit: it does the sums and comparisons.",
+      "facts": [
+        "ALU stands for arithmetic logic unit.",
+        "It adds, subtracts and compares whole numbers, and does logic such as AND and OR.",
+        "A core has several, so it can do more than one sum at a time."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "fpu",
+      "name": "Floating-point unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "fpu",
+        "floating point unit",
+        "floating point"
+      ],
+      "summary": "Does arithmetic on numbers with a decimal point.",
+      "facts": [
+        "Numbers such as 3.14 are stored in a special format called floating point.",
+        "Science, games and graphics lean on it heavily."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "vector-unit",
+      "name": "Vector unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "simd",
+        "vector unit",
+        "vector",
+        "avx"
+      ],
+      "summary": "Does the same operation on many numbers at once.",
+      "facts": [
+        "One instruction can add eight or more pairs of numbers together.",
+        "It speeds up video, audio, images and AI."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -5.699999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "agu",
+      "name": "Address unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "agu",
+        "address generation unit",
+        "address unit"
+      ],
+      "summary": "Works out the memory address a load or store needs.",
+      "facts": [
+        "An address is usually a base plus an offset; this unit adds them.",
+        "AGU stands for address generation unit."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.579999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "load-store",
+      "name": "Load/store unit",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "load store unit",
+        "load unit",
+        "store unit",
+        "lsu"
+      ],
+      "summary": "Moves data between the core and the caches.",
+      "facts": [
+        "A load reads data into a register; a store writes a result back out.",
+        "It keeps track of many memory accesses in flight."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.459999999999999,
+          1.1,
+          -3.2750000000000004
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "registers",
+      "name": "Registers",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "register",
+        "register file"
+      ],
+      "summary": "Tiny, very fast storage slots right inside the core.",
+      "facts": [
+        "Registers hold the numbers the ALU is working on right now.",
+        "A core has only a few dozen of them, but they are the fastest storage there is."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -7.9399999999999995,
+          1.1,
+          -2.4250000000000007
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "tlb",
+      "name": "TLB and MMU",
+      "type": "component",
+      "systems": [
+        "core-internals"
+      ],
+      "aliases": [
+        "mmu",
+        "memory management unit",
+        "translation lookaside buffer",
+        "address translation"
+      ],
+      "summary": "Translates the addresses a program uses into real places in RAM.",
+      "facts": [
+        "Each program sees its own private addresses; the memory management unit (MMU) maps them to real memory.",
+        "The TLB is a small cache of recent translations so the lookup is fast."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -6.819999999999999,
+          1.1,
+          -2.4250000000000007
+        ],
+        "size": [
+          1,
+          0.1,
+          0.72
         ]
       },
       "under": "lid"
     },
     {
       "id": "l1-cache",
-      "name": "L1 cache",
+      "name": "L1 data cache",
       "type": "component",
       "systems": [
         "cache",
-        "cores"
+        "core-internals"
       ],
       "aliases": [
         "level 1 cache",
         "l1",
-        "first level cache"
+        "first level cache",
+        "l1 data cache"
       ],
-      "summary": "The smallest and fastest cache, inside each core.",
+      "summary": "The smallest and fastest cache for data, inside each core.",
       "facts": [
         "L1 holds only tens of kilobytes, but it can be read in just a few clock ticks.",
         "Each core has its own L1 cache."
@@ -2760,14 +3174,14 @@
       "gen": {
         "shape": "box",
         "pos": [
-          -1.9,
+          -5.699999999999999,
           1.1,
-          -2.45
+          -2.4250000000000007
         ],
         "size": [
-          1.2,
+          1,
           0.1,
-          0.9
+          0.72
         ]
       },
       "under": "lid"
@@ -2778,7 +3192,7 @@
       "type": "component",
       "systems": [
         "cache",
-        "cores"
+        "core-internals"
       ],
       "aliases": [
         "level 2 cache",
@@ -2795,14 +3209,49 @@
       "gen": {
         "shape": "box",
         "pos": [
-          -3.5,
+          -4.02,
           1.1,
-          -1.5
+          -2.4250000000000007
         ],
         "size": [
-          4.2,
+          2.12,
           0.1,
-          0.85
+          0.72
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "ring-interconnect",
+      "name": "Ring interconnect",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "ring bus",
+        "interconnect",
+        "mesh",
+        "on chip network"
+      ],
+      "summary": "The on-chip network that links the cores, the L3 cache and the other blocks.",
+      "facts": [
+        "Data hops along it like cars on a ring road.",
+        "Bigger chips use a grid, called a mesh, instead of a ring."
+      ],
+      "stats": {},
+      "sizeMm": 12,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -2.7,
+          1,
+          1.95
+        ],
+        "size": [
+          12.2,
+          0.1,
+          0.25
         ]
       },
       "under": "lid"
@@ -2827,18 +3276,18 @@
         "Cores can pass data to each other through it."
       ],
       "stats": {},
-      "sizeMm": 8,
+      "sizeMm": 10,
       "gen": {
         "shape": "box",
         "pos": [
-          0,
+          -2.7,
           1,
-          3.6
+          3.9
         ],
         "size": [
-          11,
+          12.2,
           0.1,
-          1.6
+          3.6
         ]
       },
       "under": "lid"
@@ -2861,18 +3310,259 @@
         "It also writes data back out to RAM."
       ],
       "stats": {},
-      "sizeMm": 3,
+      "sizeMm": 7,
       "gen": {
         "shape": "box",
         "pos": [
-          5,
+          6.5,
           1,
-          -0.7
+          -4.95
         ],
         "size": [
-          1.8,
+          4.4,
           0.1,
-          6.6
+          1.3
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "memory-phy",
+      "name": "Memory PHY",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "phy",
+        "memory phy",
+        "physical layer",
+        "ddr phy"
+      ],
+      "summary": "The circuits that send signals to the RAM along the wires.",
+      "facts": [
+        "RAM signals are fast and delicate; the PHY (physical layer) handles their voltages and timing.",
+        "It sits right at the edge of the die, next to the memory wires."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -3.63
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.1
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "system-agent",
+      "name": "System agent",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "uncore",
+        "io hub",
+        "i o hub",
+        "system agent"
+      ],
+      "summary": "The block that links the chip to the chipset and the display, and routes traffic.",
+      "facts": [
+        "It is like a traffic office for everything that leaves the cores.",
+        "It is also called the uncore or I/O hub."
+      ],
+      "stats": {},
+      "sizeMm": 6,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -2.21
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.5
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "pcie-controller",
+      "name": "PCIe controller",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "pcie",
+        "pci express controller",
+        "pcie lanes controller"
+      ],
+      "summary": "Manages the PCIe lanes that go straight to the graphics card and fast drives.",
+      "facts": [
+        "PCIe lanes connect devices that need a lot of speed.",
+        "Having these lanes on the CPU keeps the delay low."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          -0.69
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.3
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "power-management",
+      "name": "Power management unit",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "pmu",
+        "power management",
+        "power controller"
+      ],
+      "summary": "Adjusts the voltage and speed of each part to save energy.",
+      "facts": [
+        "Idle cores can be turned down or off.",
+        "When the chip is cool and busy, it can run faster for a while."
+      ],
+      "stats": {},
+      "sizeMm": 4,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          0.68
+        ],
+        "size": [
+          4.4,
+          0.1,
+          1.2
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "integrated-graphics",
+      "name": "Integrated graphics",
+      "type": "component",
+      "systems": [
+        "io"
+      ],
+      "aliases": [
+        "igpu",
+        "integrated gpu",
+        "onboard graphics",
+        "graphics cores"
+      ],
+      "summary": "Graphics cores on the same die as the CPU.",
+      "facts": [
+        "They can draw the screen without a separate graphics card.",
+        "They share main memory with the CPU."
+      ],
+      "stats": {},
+      "sizeMm": 6,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          2.4
+        ],
+        "size": [
+          4.4,
+          0.1,
+          2
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "thermal-sensors",
+      "name": "Thermal sensors",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "temperature sensors",
+        "thermal sensor",
+        "temperature sensor"
+      ],
+      "summary": "Tiny sensors that measure how hot the chip is.",
+      "facts": [
+        "If the chip gets too hot it slows itself down to protect itself.",
+        "There are many sensors, spread over the die."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          3.87
+        ],
+        "size": [
+          4.4,
+          0.1,
+          0.7
+        ]
+      },
+      "under": "lid"
+    },
+    {
+      "id": "pll",
+      "name": "PLL",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "phase locked loop",
+        "clock multiplier",
+        "pll"
+      ],
+      "summary": "Turns the board's steady clock into the chip's much faster clock.",
+      "facts": [
+        "PLL stands for phase-locked loop.",
+        "It multiplies the slow board clock into billions of ticks a second."
+      ],
+      "stats": {},
+      "sizeMm": 1,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          6.5,
+          1,
+          4.69
+        ],
+        "size": [
+          4.4,
+          0.1,
+          0.7
         ]
       },
       "under": "lid"

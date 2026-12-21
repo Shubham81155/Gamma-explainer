@@ -8,8 +8,9 @@ export const REQUIRED_IDS = [
   'ram-slot-1', 'ram-slot-2', 'ram-slot-3', 'ram-slot-4', 'ram', 'ram-2', 'memory-bus',
   'pcie-x16', 'pcie-x1', 'pcie-bus', 'm2-slot', 'm2-bus', 'sata-ports', 'chipset', 'chipset-link', 'chipset-heatsink', 'bios-chip', 'rear-io', 'front-panel-header', 'fan-header',
   // die
-  'core-0', 'core-1', 'core-2', 'core-3', 'control-unit', 'alu', 'registers', 'instruction-decoder', 'program-counter',
-  'l1-cache', 'l2-cache', 'l3-cache', 'memory-controller',
+  'core-0', 'core-1', 'core-2', 'core-3', 'fetch-unit', 'branch-predictor', 'instruction-decoder', 'uop-cache', 'rename', 'scheduler', 'reorder-buffer',
+  'alu', 'fpu', 'vector-unit', 'agu', 'load-store', 'registers', 'control-unit', 'program-counter', 'l1i-cache', 'l1-cache', 'l2-cache', 'tlb',
+  'ring-interconnect', 'l3-cache', 'memory-controller', 'memory-phy', 'pcie-controller', 'system-agent', 'thermal-sensors', 'integrated-graphics', 'power-management', 'pll',
 ];
 export const SHAPES = {
   box: ['pos', 'size'],
