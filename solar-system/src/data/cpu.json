@@ -1,0 +1,1007 @@
+{
+  "title": "The CPU",
+  "notes": "This is a schematic, simplified model of a processor: the parts, their sizes and their layout are made up to teach the ideas, not copied from any real chip.",
+  "systems": [
+    {
+      "id": "package",
+      "name": "Package",
+      "aliases": [
+        "packaging",
+        "shell",
+        "casing"
+      ],
+      "summary": "The chip's outer shell: the metal lid, the die underneath, the board it is fitted to.",
+      "facts": [
+        "The package protects the tiny die and carries its signals to the outside world.",
+        "The metal lid spreads heat towards the cooler."
+      ],
+      "colour": "#9aa5b1"
+    },
+    {
+      "id": "cores",
+      "name": "Cores",
+      "aliases": [
+        "core",
+        "processing cores"
+      ],
+      "summary": "The cores read instructions and carry them out. Each core is a small processor of its own.",
+      "facts": [
+        "Modern chips have several cores working side by side.",
+        "A core fetches, decodes and executes instructions."
+      ],
+      "colour": "#e5734b"
+    },
+    {
+      "id": "cache",
+      "name": "Cache",
+      "aliases": [
+        "caches",
+        "cache memory"
+      ],
+      "summary": "Small, very fast memory close to the cores that keeps recently used data handy.",
+      "facts": [
+        "Cache is much faster than main memory but far smaller.",
+        "It comes in levels: L1 is the smallest and fastest, L3 the largest and slowest."
+      ],
+      "colour": "#4fb6c9"
+    },
+    {
+      "id": "memory",
+      "name": "Memory and buses",
+      "aliases": [
+        "memory",
+        "buses",
+        "bus",
+        "ram and buses"
+      ],
+      "summary": "How the chip talks to main memory: the memory controller, the bus and the RAM sticks.",
+      "facts": [
+        "Programs and data wait in RAM until the CPU needs them.",
+        "A bus is a set of wires that carries data between parts."
+      ],
+      "colour": "#6fbf73"
+    },
+    {
+      "id": "power-clock",
+      "name": "Power and clock",
+      "aliases": [
+        "power",
+        "clock",
+        "power and clock"
+      ],
+      "summary": "What keeps the chip running: steady power and a clock that sets the pace.",
+      "facts": [
+        "Every part needs a steady, correct voltage.",
+        "The clock ticks billions of times a second so all the parts stay in step."
+      ],
+      "colour": "#e8c547"
+    }
+  ],
+  "paths": [
+    {
+      "id": "memory-bus",
+      "width": 0.5,
+      "points": [
+        [
+          5,
+          1,
+          -0.7
+        ],
+        [
+          8,
+          0.7,
+          -0.7
+        ],
+        [
+          12,
+          0.15,
+          -0.7
+        ],
+        [
+          16,
+          0.15,
+          -1
+        ],
+        [
+          19,
+          0.15,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "power-delivery",
+      "width": 0.7,
+      "points": [
+        [
+          -19,
+          0.15,
+          0
+        ],
+        [
+          -13,
+          0.15,
+          0
+        ],
+        [
+          -11,
+          0.4,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "clock-tree",
+      "width": 0.25,
+      "points": [
+        [
+          -10,
+          0.8,
+          -12
+        ],
+        [
+          -10,
+          0.2,
+          -8
+        ],
+        [
+          -8,
+          0.2,
+          -4
+        ],
+        [
+          -11,
+          0.4,
+          -2
+        ]
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "motherboard",
+      "name": "Motherboard",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "board",
+        "mainboard",
+        "circuit board"
+      ],
+      "summary": "The large circuit board that everything plugs into.",
+      "facts": [
+        "It connects the CPU to memory, storage and the rest of the computer.",
+        "Thin copper tracks inside the board carry signals between parts.",
+        "This model shows only a small part of a real board."
+      ],
+      "stats": {},
+      "sizeMm": 240,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          -0.4,
+          0
+        ],
+        "size": [
+          60,
+          0.8,
+          40
+        ]
+      }
+    },
+    {
+      "id": "socket",
+      "name": "Socket",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "cpu socket",
+        "holder"
+      ],
+      "summary": "The holder on the board that the chip sits in.",
+      "facts": [
+        "The socket lines up the chip's contacts with the board.",
+        "A lever or clamp holds the chip down so every contact touches."
+      ],
+      "stats": {},
+      "sizeMm": 88,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          0.25,
+          0
+        ],
+        "size": [
+          22,
+          0.5,
+          22
+        ]
+      }
+    },
+    {
+      "id": "substrate",
+      "name": "Substrate",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "package substrate",
+        "chip carrier"
+      ],
+      "summary": "The small circuit board under the lid that the die is mounted on.",
+      "facts": [
+        "It routes thousands of tiny connections from the die out to the pins.",
+        "It is made of layers of fibre-glass-like material and copper."
+      ],
+      "stats": {},
+      "sizeMm": 72,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          0.65,
+          0
+        ],
+        "size": [
+          18,
+          0.3,
+          18
+        ]
+      }
+    },
+    {
+      "id": "lid",
+      "name": "Lid (heat spreader)",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "heat spreader",
+        "cover",
+        "integrated heat spreader",
+        "ihs"
+      ],
+      "summary": "The metal lid on top of the chip. It protects the die and spreads its heat.",
+      "facts": [
+        "Heat from the die passes through the lid into the cooler fitted on top.",
+        "Metals such as copper carry heat well, so lids are made of metal.",
+        "Zoom in and the lid fades so you can see the die inside."
+      ],
+      "stats": {},
+      "sizeMm": 64,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          1.4,
+          0
+        ],
+        "size": [
+          16,
+          0.4,
+          16
+        ]
+      }
+    },
+    {
+      "id": "pins",
+      "name": "Contacts",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "pins",
+        "pads",
+        "contacts",
+        "pin grid"
+      ],
+      "summary": "Rows of tiny metal contacts on the underside of the chip.",
+      "facts": [
+        "Every contact carries one signal, power or ground connection.",
+        "A modern chip has well over a thousand contacts."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "grid",
+        "pos": [
+          0,
+          0.3,
+          0
+        ],
+        "size": [
+          15,
+          0.2,
+          15
+        ],
+        "count": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "die",
+      "name": "Die",
+      "type": "component",
+      "systems": [
+        "package"
+      ],
+      "aliases": [
+        "silicon",
+        "chip",
+        "silicon die"
+      ],
+      "summary": "The small piece of silicon that holds the actual circuits.",
+      "facts": [
+        "The die is a thin slice of silicon, often smaller than a thumbnail.",
+        "Billions of tiny switches called transistors are built into it.",
+        "Everything you see on the die in this model is simplified."
+      ],
+      "stats": {},
+      "sizeMm": 48,
+      "gen": {
+        "shape": "slab",
+        "pos": [
+          0,
+          0.875,
+          0
+        ],
+        "size": [
+          12,
+          0.15,
+          9
+        ]
+      }
+    },
+    {
+      "id": "core-0",
+      "name": "Core 0",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "core zero",
+        "first core",
+        "core 1",
+        "core one"
+      ],
+      "summary": "The first core, shown enlarged so you can see what is inside a core.",
+      "facts": [
+        "Each core can run its own stream of instructions.",
+        "Inside are a control unit, an ALU, registers and a small cache.",
+        "The other three cores have the same parts but are drawn as plain blocks."
+      ],
+      "stats": {},
+      "sizeMm": 18,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.5,
+          1,
+          -2.6
+        ],
+        "size": [
+          4.6,
+          0.1,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "core-1",
+      "name": "Core 1",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "second core",
+        "core two"
+      ],
+      "summary": "The second core. It is a copy of the first.",
+      "facts": [
+        "Cores are identical copies so the work can be shared out.",
+        "Two cores can run two different programs at the same moment."
+      ],
+      "stats": {},
+      "sizeMm": 18,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          1.4,
+          1,
+          -2.6
+        ],
+        "size": [
+          4.6,
+          0.1,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "core-2",
+      "name": "Core 2",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "third core",
+        "core three"
+      ],
+      "summary": "The third core, another copy of the first.",
+      "facts": [
+        "More cores means more work done at once, if the program can be split up.",
+        "Each core has its own small L1 and L2 cache."
+      ],
+      "stats": {},
+      "sizeMm": 18,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.5,
+          1,
+          1
+        ],
+        "size": [
+          4.6,
+          0.1,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "core-3",
+      "name": "Core 3",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "fourth core",
+        "core four"
+      ],
+      "summary": "The fourth core.",
+      "facts": [
+        "Real chips can have anywhere from two to dozens of cores.",
+        "This model uses four to keep things easy to see."
+      ],
+      "stats": {},
+      "sizeMm": 18,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          1.4,
+          1,
+          1
+        ],
+        "size": [
+          4.6,
+          0.1,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "control-unit",
+      "name": "Control unit",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "cu",
+        "controller"
+      ],
+      "summary": "The part of a core that directs what happens next.",
+      "facts": [
+        "The control unit reads each instruction and tells the other parts what to do.",
+        "It acts like a conductor, timing the other parts of the core."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.75,
+          1.1,
+          -3.5
+        ],
+        "size": [
+          1.3,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "instruction-decoder",
+      "name": "Instruction decoder",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "decoder"
+      ],
+      "summary": "Turns an instruction into the signals that make it happen.",
+      "facts": [
+        "An instruction is stored as a pattern of ones and zeros.",
+        "The decoder works out what the pattern means: add, compare, load and so on."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.3,
+          1.1,
+          -3.5
+        ],
+        "size": [
+          1.3,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "alu",
+      "name": "ALU",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "arithmetic logic unit",
+        "arithmetic unit"
+      ],
+      "summary": "The arithmetic logic unit: it does the sums and comparisons.",
+      "facts": [
+        "ALU stands for arithmetic logic unit.",
+        "It adds, subtracts and compares numbers, and does logic such as AND and OR.",
+        "Almost everything a computer calculates passes through an ALU."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -1.9,
+          1.1,
+          -3.5
+        ],
+        "size": [
+          1.2,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "registers",
+      "name": "Registers",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "register",
+        "register file"
+      ],
+      "summary": "Tiny, very fast storage slots right inside the core.",
+      "facts": [
+        "Registers hold the numbers the ALU is working on right now.",
+        "A core has only a few dozen of them, but they are the fastest storage there is."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -4.75,
+          1.1,
+          -2.45
+        ],
+        "size": [
+          1.3,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "program-counter",
+      "name": "Program counter",
+      "type": "component",
+      "systems": [
+        "cores"
+      ],
+      "aliases": [
+        "pc",
+        "instruction pointer"
+      ],
+      "summary": "A register that remembers which instruction comes next.",
+      "facts": [
+        "After each instruction the program counter moves on to the next one.",
+        "A jump or a loop works by changing the program counter."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.3,
+          1.1,
+          -2.45
+        ],
+        "size": [
+          1.3,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "l1-cache",
+      "name": "L1 cache",
+      "type": "component",
+      "systems": [
+        "cache",
+        "cores"
+      ],
+      "aliases": [
+        "level 1 cache",
+        "l1",
+        "first level cache"
+      ],
+      "summary": "The smallest and fastest cache, inside each core.",
+      "facts": [
+        "L1 holds only tens of kilobytes, but it can be read in just a few clock ticks.",
+        "Each core has its own L1 cache."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -1.9,
+          1.1,
+          -2.45
+        ],
+        "size": [
+          1.2,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "l2-cache",
+      "name": "L2 cache",
+      "type": "component",
+      "systems": [
+        "cache",
+        "cores"
+      ],
+      "aliases": [
+        "level 2 cache",
+        "l2",
+        "second level cache"
+      ],
+      "summary": "A larger, slightly slower cache next to each core.",
+      "facts": [
+        "L2 is bigger than L1 but a little slower.",
+        "If the core cannot find data in L1, it looks in L2 next."
+      ],
+      "stats": {},
+      "sizeMm": 5,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -3.5,
+          1.1,
+          -1.5
+        ],
+        "size": [
+          4.2,
+          0.1,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "l3-cache",
+      "name": "L3 cache",
+      "type": "component",
+      "systems": [
+        "cache"
+      ],
+      "aliases": [
+        "level 3 cache",
+        "l3",
+        "last level cache",
+        "shared cache"
+      ],
+      "summary": "The largest cache, shared by all the cores.",
+      "facts": [
+        "L3 is measured in megabytes and is shared between every core.",
+        "It is slower than L1 and L2 but much faster than main memory.",
+        "Cores can pass data to each other through it."
+      ],
+      "stats": {},
+      "sizeMm": 10,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          0,
+          1,
+          3.6
+        ],
+        "size": [
+          11,
+          0.1,
+          1.6
+        ]
+      }
+    },
+    {
+      "id": "memory-controller",
+      "name": "Memory controller",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "mc",
+        "memory interface",
+        "imc"
+      ],
+      "summary": "The part of the chip that talks to main memory.",
+      "facts": [
+        "When data is not in any cache, the memory controller fetches it from RAM.",
+        "It also writes data back out to RAM."
+      ],
+      "stats": {},
+      "sizeMm": 7,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          5,
+          1,
+          -0.7
+        ],
+        "size": [
+          1.8,
+          0.1,
+          6.6
+        ]
+      }
+    },
+    {
+      "id": "memory-bus",
+      "name": "Memory bus",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "bus",
+        "data bus",
+        "ram bus"
+      ],
+      "summary": "The wires between the chip and the RAM.",
+      "facts": [
+        "A bus is a group of wires carrying data and addresses together.",
+        "Getting data across the bus takes far longer than reading it from cache."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "trace",
+        "path": "memory-bus",
+        "width": 0.5
+      }
+    },
+    {
+      "id": "ram",
+      "name": "RAM stick",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "memory stick",
+        "main memory",
+        "dimm",
+        "random access memory",
+        "memory"
+      ],
+      "summary": "A stick of main memory that holds the programs and data in use.",
+      "facts": [
+        "RAM stands for random access memory.",
+        "It is much larger than cache, measured in gigabytes, but much slower.",
+        "Its contents are lost when the power goes off."
+      ],
+      "stats": {},
+      "sizeMm": 130,
+      "gen": {
+        "shape": "stick",
+        "pos": [
+          20,
+          3,
+          0
+        ],
+        "size": [
+          1,
+          6,
+          16
+        ],
+        "chips": 8
+      }
+    },
+    {
+      "id": "ram-2",
+      "name": "RAM stick 2",
+      "type": "component",
+      "systems": [
+        "memory"
+      ],
+      "aliases": [
+        "second memory stick",
+        "second ram stick"
+      ],
+      "summary": "A second stick of main memory.",
+      "facts": [
+        "More sticks mean more memory, and often more speed too.",
+        "The controller can read both sticks at once."
+      ],
+      "stats": {},
+      "sizeMm": 130,
+      "gen": {
+        "shape": "stick",
+        "pos": [
+          23,
+          3,
+          0
+        ],
+        "size": [
+          1,
+          6,
+          16
+        ],
+        "chips": 8
+      }
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "clock generator",
+        "oscillator",
+        "crystal",
+        "clock speed"
+      ],
+      "summary": "The clock generator that sets the pace for the whole chip.",
+      "facts": [
+        "The clock ticks billions of times each second.",
+        "Each tick, every part of the chip moves one step.",
+        "A faster clock means more steps every second, but also more heat."
+      ],
+      "stats": {},
+      "sizeMm": 12,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -10,
+          0.4,
+          -12
+        ],
+        "size": [
+          3,
+          0.8,
+          3
+        ]
+      }
+    },
+    {
+      "id": "clock-tree",
+      "name": "Clock lines",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "clock tree",
+        "clock wires"
+      ],
+      "summary": "Wires that carry the clock tick to every part.",
+      "facts": [
+        "The tick has to arrive at all the parts at nearly the same moment.",
+        "Designers lay out the clock wires very carefully for that reason."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "trace",
+        "path": "clock-tree",
+        "width": 0.25
+      }
+    },
+    {
+      "id": "vrm",
+      "name": "Voltage regulators",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "vrm",
+        "voltage regulator",
+        "power regulators"
+      ],
+      "summary": "Circuits that turn the power supply's voltage into the low, steady voltage the chip needs.",
+      "facts": [
+        "A chip needs a precise voltage, often around one volt.",
+        "Regulators keep it steady even when the chip suddenly works harder.",
+        "They get warm, so they often have their own heatsinks."
+      ],
+      "stats": {},
+      "sizeMm": 60,
+      "gen": {
+        "shape": "box",
+        "pos": [
+          -22,
+          1,
+          0
+        ],
+        "size": [
+          6,
+          2,
+          14
+        ]
+      }
+    },
+    {
+      "id": "power-delivery",
+      "name": "Power lines",
+      "type": "component",
+      "systems": [
+        "power-clock"
+      ],
+      "aliases": [
+        "power delivery",
+        "power tracks",
+        "power"
+      ],
+      "summary": "Wide copper tracks that carry power from the regulators to the socket.",
+      "facts": [
+        "Wide tracks can carry a large current without overheating.",
+        "Most of the chip's contacts are for power and ground."
+      ],
+      "stats": {},
+      "sizeMm": 40,
+      "gen": {
+        "shape": "trace",
+        "path": "power-delivery",
+        "width": 0.7
+      }
+    }
+  ]
+}
