@@ -1,0 +1,185 @@
+// CPU topic: a schematic processor on a motherboard, generated in code, as five toggleable layers.
+// `data` is cpu.json (passed in so this module has no JSON import and can run under node tests). See docs/superpowers/specs/*cpu*.
+import { createLayerManager } from '../shared/layers.js';
+import { buildPanel } from '../shared/panel.js';
+import { createShapes } from './shapes.js';
+
+export const DEFAULT_LAYERS = ['package', 'cores', 'cache', 'memory', 'power-clock'];
+const BG = 0x0a1224;
+const CHIP = [0, 1, 0];                 // centre of the chip, which the lid fade measures the camera's distance from
+const FAR = 22, NEAR = 12;              // lid fully closed beyond FAR units, fully open inside NEAR units
+
+// 1 when the camera is far from the chip, 0 when it is close, smooth in between.
+export function lidOpacity(distance) {
+  const t = Math.min(1, Math.max(0, (distance - NEAR) / (FAR - NEAR)));
+  return t * t * (3 - 2 * t);
+}
+
+// Rough half-size of a part: it sets how far the camera stands when the part is selected and when its label hides.
+const radiusOf = (item, pathPoints) => {
+  const g = item.gen;
+  if (g.size) return Math.max(...g.size) / 2;
+  const pts = pathPoints(g.path);
+  const span = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])) - Math.min(...pts.map((p) => p[i])));
+  return Math.min(6, Math.max(...span) / 2);
+};
+
+export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
+  const shapes = createShapes(THREE, data);
+  const root = new THREE.Group();
+  world.add(root);
+  const lights = [new THREE.HemisphereLight(0xffffff, 0x223355, 1.2), new THREE.DirectionalLight(0xffffff, 1.6)];
+  lights[1].position.set(10, 30, 20);
+  lights.forEach((l) => scene.add(l));
+  const background = new THREE.Color(BG);
+  scene.background = background;
+
+  const centreOf = (g) => {
+    if (g.pos) return g.pos;
+    const pts = shapes.pathPoints(g.path);
+    return [0, 1, 2].map((i) => pts.reduce((s, p) => s + p[i], 0) / pts.length);
+  };
+  // Parts that sit under the lid: only visible once the lid has faded.
+  const underLid = new Set(data.bodies
+    .filter((i) => i.id !== 'lid' && i.gen.pos && i.gen.pos[1] >= 0.8 && i.gen.pos[1] < 1.2 && Math.abs(i.gen.pos[0]) < 8 && Math.abs(i.gen.pos[2]) < 8)
+    .map((i) => i.id));
+
+  const anchors = new Map();
+  const bodies = data.bodies.map((item) => {
+    const anchor = new THREE.Group();
+    anchor.position.set(...centreOf(item.gen));
+    anchor.userData.id = item.id;
+    anchor.visible = false;
+    root.add(anchor);
+    anchors.set(item.id, anchor);
+    return { def: item, mesh: anchor, radius: radiusOf(item, shapes.pathPoints) };
+  });
+
+  function buildItem(item) {
+    const holder = new THREE.Group();     // parts are generated in board space, so the holder is offset back from the anchor
+    holder.add(shapes.build(item));
+    holder.position.copy(anchors.get(item.id).position).negate();
+    anchors.get(item.id).add(holder);
+  }
+  let panel = null;
+  const layers = createLayerManager({
+    systems: data.systems, items: data.bodies, build: buildItem,
+    setVisible: (item, v) => { anchors.get(item.id).visible = v; },
+  });
+
+  // ---- the lid ----
+  let lidForced = false;                  // a part under the lid was asked for: keep the lid open until reset
+  let lidNow = 1;
+  const chip = new THREE.Vector3(...CHIP);
+  const lidTarget = () => (lidForced ? 0 : lidOpacity(camera.position.distanceTo(chip)));
+  function applyLid(v) {
+    lidNow = v;
+    const m = shapes.materialOf('lid');
+    if (!m) return;
+    m.opacity = v;
+    m.depthWrite = v >= 0.99;
+    const a = anchors.get('lid');
+    if (a) a.children.forEach((c) => { c.visible = v > 0.01; });
+  }
+  const openLid = () => { lidForced = true; };
+
+  const changed = () => { panel?.sync(layers.isOn); ui?.layersChanged?.(); };
+  const setLayer = (id, visible) => { const ok = layers.setLayer(id, visible); if (ok) changed(); return ok; };
+  const infoOfSystem = (s) => ({
+    id: s.id, name: s.name, type: 'Layer', summary: s.summary, facts: s.facts,
+    stats: { Parts: String(data.bodies.filter((i) => i.systems.includes(s.id)).length) },
+  });
+  function isolate(id) {
+    const ok = layers.isolate(id);
+    if (ok) {
+      if (id === 'cores' || id === 'cache') openLid();
+      changed();
+      const s = data.systems.find((x) => x.id === id);
+      ui?.showInfo?.(infoOfSystem(s));
+    }
+    return ok;
+  }
+  function showAll() { layers.showAll(); changed(); }
+  function reset() {
+    lidForced = false;
+    layers.isolate(DEFAULT_LAYERS[0]);
+    DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true));
+    applyLid(lidTarget());
+    changed();
+  }
+  reset();
+  if (ui?.panel) {
+    panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
+      onToggle: setLayer, onIsolate: isolate, onAll: showAll,
+    });
+    panel.sync(layers.isOn);
+  }
+
+  function pick(raycaster) {
+    root.updateMatrixWorld(true);
+    const targets = layers.visibleIds().map((id) => anchors.get(id));
+    for (const hit of raycaster.intersectObjects(targets, true)) {
+      const id = hit.object.userData.partId;
+      if (id === 'lid' && lidNow < 0.5) continue;      // a faded lid lets taps through to the die
+      if (id) return id;
+    }
+    return null;
+  }
+
+  function update() {
+    const v = lidTarget();
+    if (Math.abs(v - lidNow) < 1e-3) return false;
+    applyLid(v);
+    return true;
+  }
+
+  let disposed = false;
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    world.remove(root);
+    lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
+    shapes.dispose();
+    panel?.destroy();
+    if (scene.background === background) scene.background = null;
+  }
+
+  return {
+    id: 'cpu',
+    title: data.title,
+    notes: data.notes,
+    data,
+    bodies,
+    home: { pos: new THREE.Vector3(0, 34, 46), target: new THREE.Vector3(0, 1, 0) },
+    timeControls: false,
+    labels: 'selected',
+    infoRows: (d) => [...Object.entries(d.stats ?? {}), ...(d.sizeMm ? [['Real size (about)', `${d.sizeMm} mm`]] : [])],
+    focusDistance: (b) => Math.max(4, b.radius * 3.2),
+    update,
+    pick,
+    reveal: (id) => {
+      if (id === 'lid') lidForced = false;
+      else if (underLid.has(id)) openLid();
+      const ok = layers.reveal(id);
+      if (ok) changed();
+      return ok;
+    },
+    reset, setLayer, isolate, showAll,
+    isOn: layers.isOn,
+    isLayerOn: layers.isOn,
+    isItemVisible: layers.isItemVisible,
+    visibleIds: layers.visibleIds,
+    materialOf: shapes.materialOf,
+    openLid,
+    stopAnimations: () => {},
+    animate: () => false,
+    ar: {
+      scale: 0.012,   // the 60-unit board becomes about 70 cm wide
+      lift: 0,
+      label: 'the CPU',
+      onEnter() { scene.background = null; },
+      onExit() { scene.background = background; },
+    },
+    dispose,
+  };
+}

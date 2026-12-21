@@ -177,7 +177,7 @@
         "This model shows only a small part of a real board."
       ],
       "stats": {},
-      "sizeMm": 240,
+      "sizeMm": 244,
       "gen": {
         "shape": "slab",
         "pos": [
@@ -209,7 +209,7 @@
         "A lever or clamp holds the chip down so every contact touches."
       ],
       "stats": {},
-      "sizeMm": 88,
+      "sizeMm": 55,
       "gen": {
         "shape": "slab",
         "pos": [
@@ -241,7 +241,7 @@
         "It is made of layers of fibre-glass-like material and copper."
       ],
       "stats": {},
-      "sizeMm": 72,
+      "sizeMm": 45,
       "gen": {
         "shape": "slab",
         "pos": [
@@ -276,7 +276,7 @@
         "Zoom in and the lid fades so you can see the die inside."
       ],
       "stats": {},
-      "sizeMm": 64,
+      "sizeMm": 40,
       "gen": {
         "shape": "slab",
         "pos": [
@@ -310,7 +310,7 @@
         "A modern chip has well over a thousand contacts."
       ],
       "stats": {},
-      "sizeMm": 60,
+      "sizeMm": 40,
       "gen": {
         "shape": "grid",
         "pos": [
@@ -348,7 +348,7 @@
         "Everything you see on the die in this model is simplified."
       ],
       "stats": {},
-      "sizeMm": 48,
+      "sizeMm": 15,
       "gen": {
         "shape": "slab",
         "pos": [
@@ -383,7 +383,7 @@
         "The other three cores have the same parts but are drawn as plain blocks."
       ],
       "stats": {},
-      "sizeMm": 18,
+      "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
@@ -415,7 +415,7 @@
         "Two cores can run two different programs at the same moment."
       ],
       "stats": {},
-      "sizeMm": 18,
+      "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
@@ -447,7 +447,7 @@
         "Each core has its own small L1 and L2 cache."
       ],
       "stats": {},
-      "sizeMm": 18,
+      "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
@@ -479,7 +479,7 @@
         "This model uses four to keep things easy to see."
       ],
       "stats": {},
-      "sizeMm": 18,
+      "sizeMm": 4,
       "gen": {
         "shape": "box",
         "pos": [
@@ -511,7 +511,7 @@
         "It acts like a conductor, timing the other parts of the core."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 1,
       "gen": {
         "shape": "box",
         "pos": [
@@ -542,7 +542,7 @@
         "The decoder works out what the pattern means: add, compare, load and so on."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 1,
       "gen": {
         "shape": "box",
         "pos": [
@@ -575,7 +575,7 @@
         "Almost everything a computer calculates passes through an ALU."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 1,
       "gen": {
         "shape": "box",
         "pos": [
@@ -607,7 +607,7 @@
         "A core has only a few dozen of them, but they are the fastest storage there is."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 1,
       "gen": {
         "shape": "box",
         "pos": [
@@ -639,7 +639,7 @@
         "A jump or a loop works by changing the program counter."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 1,
       "gen": {
         "shape": "box",
         "pos": [
@@ -673,7 +673,7 @@
         "Each core has its own L1 cache."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 1,
       "gen": {
         "shape": "box",
         "pos": [
@@ -707,7 +707,7 @@
         "If the core cannot find data in L1, it looks in L2 next."
       ],
       "stats": {},
-      "sizeMm": 5,
+      "sizeMm": 2,
       "gen": {
         "shape": "box",
         "pos": [
@@ -742,7 +742,7 @@
         "Cores can pass data to each other through it."
       ],
       "stats": {},
-      "sizeMm": 10,
+      "sizeMm": 8,
       "gen": {
         "shape": "box",
         "pos": [
@@ -775,7 +775,7 @@
         "It also writes data back out to RAM."
       ],
       "stats": {},
-      "sizeMm": 7,
+      "sizeMm": 3,
       "gen": {
         "shape": "box",
         "pos": [
@@ -808,7 +808,7 @@
         "Getting data across the bus takes far longer than reading it from cache."
       ],
       "stats": {},
-      "sizeMm": 60,
+      "sizeMm": 100,
       "gen": {
         "shape": "trace",
         "path": "memory-bus",
@@ -836,7 +836,7 @@
         "Its contents are lost when the power goes off."
       ],
       "stats": {},
-      "sizeMm": 130,
+      "sizeMm": 133,
       "gen": {
         "shape": "stick",
         "pos": [
@@ -869,7 +869,7 @@
         "The controller can read both sticks at once."
       ],
       "stats": {},
-      "sizeMm": 130,
+      "sizeMm": 133,
       "gen": {
         "shape": "stick",
         "pos": [
@@ -905,7 +905,7 @@
         "A faster clock means more steps every second, but also more heat."
       ],
       "stats": {},
-      "sizeMm": 12,
+      "sizeMm": 5,
       "gen": {
         "shape": "box",
         "pos": [
@@ -937,7 +937,7 @@
         "Designers lay out the clock wires very carefully for that reason."
       ],
       "stats": {},
-      "sizeMm": 40,
+      "sizeMm": 50,
       "gen": {
         "shape": "trace",
         "path": "clock-tree",
@@ -963,7 +963,7 @@
         "They get warm, so they often have their own heatsinks."
       ],
       "stats": {},
-      "sizeMm": 60,
+      "sizeMm": 50,
       "gen": {
         "shape": "box",
         "pos": [
@@ -996,7 +996,7 @@
         "Most of the chip's contacts are for power and ground."
       ],
       "stats": {},
-      "sizeMm": 40,
+      "sizeMm": 50,
       "gen": {
         "shape": "trace",
         "path": "power-delivery",

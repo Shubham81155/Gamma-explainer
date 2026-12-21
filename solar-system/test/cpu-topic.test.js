@@ -1,0 +1,155 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { createCpuTopic, lidOpacity, DEFAULT_LAYERS } from '../src/topics/cpu/index.js';
+
+const data = JSON.parse(readFileSync(new URL('../src/data/cpu.json', import.meta.url), 'utf8'));
+const LAYERS = ['package', 'cores', 'cache', 'memory', 'power-clock'];
+
+function open(cameraPos = [0, 40, 0]) {
+  const world = new THREE.Group();
+  const scene = new THREE.Scene();
+  scene.add(world);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  camera.position.set(...cameraPos);
+  camera.lookAt(0, 1, 0);
+  const topic = createCpuTopic({ THREE, world, scene, camera }, data);
+  return { world, scene, camera, topic };
+}
+const lidMat = (topic) => topic.materialOf('lid');
+const down = (x, z) => { const r = new THREE.Raycaster(new THREE.Vector3(x, 60, z), new THREE.Vector3(0, -1, 0)); return r; };
+function triangles(root) {
+  let n = 0;
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    const g = o.geometry;
+    const t = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+    n += t * (o.isInstancedMesh ? o.count : 1);
+  });
+  return n;
+}
+
+test('the topic identifies itself and opens with every layer on', () => {
+  const { topic } = open();
+  assert.equal(topic.id, 'cpu');
+  assert.equal(topic.timeControls, false);
+  assert.deepEqual(DEFAULT_LAYERS, LAYERS);
+  for (const l of LAYERS) assert.equal(topic.isOn(l), true, l);
+  assert.equal(topic.bodies.length, data.bodies.length);
+  topic.dispose();
+});
+
+test('every built part sits inside the board', () => {
+  const { topic, world } = open();
+  const board = new THREE.Box3(new THREE.Vector3(-30.01, -1, -20.01), new THREE.Vector3(30.01, 12, 20.01));
+  for (const b of topic.bodies) {
+    const box = new THREE.Box3().setFromObject(b.mesh);
+    assert.ok(!box.isEmpty(), `${b.def.id} is empty`);
+    assert.ok(board.containsBox(box), `${b.def.id} sticks out: ${JSON.stringify(box.min)} ${JSON.stringify(box.max)}`);
+  }
+  assert.ok(world.children.length > 0);
+  topic.dispose();
+});
+
+test('lidOpacity is 1 far away, 0 close up and falls steadily between', () => {
+  assert.equal(lidOpacity(30), 1);
+  assert.equal(lidOpacity(22), 1);
+  assert.equal(lidOpacity(12), 0);
+  assert.equal(lidOpacity(10), 0);
+  let last = 1;
+  for (let d = 22; d >= 12; d -= 0.5) { const v = lidOpacity(d); assert.ok(v <= last + 1e-9, `rises at ${d}`); last = v; }
+  assert.ok(lidOpacity(17) > 0 && lidOpacity(17) < 1);
+});
+
+test('a still camera keeps the scene idle', () => {
+  const { topic } = open();
+  assert.equal(topic.update(0.016), false);
+  assert.equal(topic.update(0.016), false);
+  assert.equal(topic.update(0.016), false);
+  topic.dispose();
+});
+
+test('moving the camera in fades the lid once, then idles again', () => {
+  const { topic, camera } = open([0, 30, 0]);
+  assert.equal(lidMat(topic).opacity, 1);
+  camera.position.set(0, 10, 0);
+  assert.equal(topic.update(0.016), true);
+  assert.equal(lidMat(topic).opacity, 0);
+  assert.equal(topic.update(0.016), false);
+  topic.dispose();
+});
+
+test('revealing a die part opens the lid and shows the part', () => {
+  const { topic } = open();
+  assert.equal(lidMat(topic).opacity, 1);
+  assert.equal(topic.reveal('alu'), true);
+  assert.equal(topic.update(0.016), true);
+  assert.equal(lidMat(topic).opacity, 0);
+  assert.equal(topic.isItemVisible('alu'), true);
+  topic.dispose();
+});
+
+test('picking through the lid: closed gives the lid, open reaches the die parts', () => {
+  const { topic } = open();
+  assert.equal(topic.pick(down(0, 0)), 'lid');
+  topic.reveal('alu');
+  topic.update(0.016);
+  assert.equal(topic.pick(down(0, 0)), 'core-3');
+  assert.equal(topic.pick(down(-1.9, -3.5)), 'alu');
+  assert.equal(topic.pick(down(100, 100)), null);
+  topic.dispose();
+});
+
+test('isolating the cache shows only cache parts and opens the lid', () => {
+  const { topic } = open();
+  topic.isolate('cache');
+  topic.update(0.016);
+  assert.equal(lidMat(topic).opacity, 0);
+  const ids = topic.visibleIds();
+  assert.ok(ids.length >= 3);
+  for (const id of ids) assert.ok(data.bodies.find((b) => b.id === id).systems.includes('cache'), id);
+  topic.dispose();
+});
+
+test('reset brings back all layers and the closed lid', () => {
+  const { topic } = open();
+  topic.isolate('cache');
+  topic.reveal('alu');
+  topic.update(0.016);
+  topic.reset();
+  topic.update(0.016);
+  for (const l of LAYERS) assert.equal(topic.isOn(l), true, l);
+  assert.equal(lidMat(topic).opacity, 1);
+  topic.dispose();
+});
+
+test('dispose removes everything it added, and reopening leaves the same counts', () => {
+  const { world, scene, camera } = open();
+  world.clear(); scene.clear(); scene.add(world);
+  const before = [world.children.length, scene.children.length];
+  for (let i = 0; i < 2; i++) {
+    const topic = createCpuTopic({ THREE, world, scene, camera }, data);
+    assert.ok(world.children.length > before[0]);
+    topic.dispose();
+    topic.dispose();
+    assert.deepEqual([world.children.length, scene.children.length], before);
+    assert.equal(scene.background, null);
+  }
+});
+
+test('everything shown stays under 150,000 triangles', () => {
+  const { topic, world } = open();
+  topic.showAll();
+  const n = triangles(world);
+  assert.ok(n < 150000, `triangles: ${n}`);
+  assert.ok(n > 500, `suspiciously few: ${n}`);
+  topic.dispose();
+});
+
+test('the info rows say how big the real part is', () => {
+  const { topic } = open();
+  const rows = topic.infoRows(data.bodies.find((b) => b.id === 'die'));
+  assert.ok(rows.some(([k, v]) => /size/i.test(k) && /mm/.test(v)));
+  topic.dispose();
+});

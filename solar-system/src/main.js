@@ -7,12 +7,15 @@ import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
+import { createCpuTopic } from './topics/cpu/index.js';
+import cpuData from './data/cpu.json';
 import { pickBody, showLabel } from './topic-hooks.js';
 import { createFraming } from './framing.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = {
   'solar-system': createSolarSystemTopic,
+  'cpu': (env) => createCpuTopic(env, cpuData),
 };
 const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 

@@ -8,13 +8,17 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const near = (a, b) => assert.ok(dist(a, b) < 1e-9, `${JSON.stringify(a)} != ${JSON.stringify(b)}`);
 
 test('landing lists the single Solar System topic, available', () => {
-  assert.deepEqual(LANDING_TOPICS.map((t) => t.id), ['solar-system']);
+  assert.deepEqual(LANDING_TOPICS.map((t) => t.id), ['solar-system', 'cpu']);
   assert.equal(LANDING_TOPICS[0].label, 'Solar System');
   assert.equal(LANDING_TOPICS[0].available, true);
+  assert.equal(LANDING_TOPICS[1].label, 'CPU');
+  assert.equal(LANDING_TOPICS[1].available, true);
 });
 
 test('canOpen needs a listed, available topic with a builder', () => {
   assert.equal(canOpen('solar-system', ['solar-system']), true);
+  assert.equal(canOpen('cpu', ['solar-system', 'cpu']), true);
+  assert.equal(canOpen('cpu', ['solar-system']), false);
   assert.equal(canOpen('solar-system', []), false);
   assert.equal(canOpen('zzz', ['solar-system']), false);
   assert.equal(canOpen(undefined, ['solar-system']), false);
