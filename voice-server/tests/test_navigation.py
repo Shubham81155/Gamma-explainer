@@ -66,7 +66,7 @@ checks += [
     ("topic home is valid", v({"id": "home"}) == {"name": "topic", "args": {"id": "home"}}),
     ("topic solar-system is valid", v({"id": "solar-system"}) is not None),
     ("a topic that is not registered is not a valid action", v({"id": "ocean"}) is None),
-    ("only the solar system is registered", list(topics.NAV) == ["solar-system"] and list(topics.NAMES) == ["solar-system"]),
+    ("the solar system and the CPU are registered", list(topics.NAV) == ["solar-system", "cpu"] and list(topics.NAMES) == ["solar-system", "cpu"]),
     ("unknown topic id is invalid", v({"id": "zzz"}) is None),
     ("non-string id is invalid and does not raise", v({"id": ["x"]}) is None),
     ("missing args is invalid", lesson.validate_action("topic", None, solar) is None),

@@ -66,8 +66,8 @@
       "name": "Power and clock",
       "aliases": [
         "power",
-        "clock",
-        "power and clock"
+        "power and clock",
+        "power clock"
       ],
       "summary": "What keeps the chip running: steady power and a clock that sets the pace.",
       "facts": [
@@ -826,8 +826,7 @@
         "memory stick",
         "main memory",
         "dimm",
-        "random access memory",
-        "memory"
+        "random access memory"
       ],
       "summary": "A stick of main memory that holds the programs and data in use.",
       "facts": [
@@ -987,8 +986,7 @@
       ],
       "aliases": [
         "power delivery",
-        "power tracks",
-        "power"
+        "power tracks"
       ],
       "summary": "Wide copper tracks that carry power from the regulators to the socket.",
       "facts": [

@@ -377,6 +377,11 @@ window.solar = {
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
   setTopic,
+  // Topic-specific voice commands: a topic without layers or animations simply ignores them.
+  layer: (id, visible) => activeTopic?.setLayer?.(id, visible),
+  isolate: (id) => activeTopic?.isolate?.(id),
+  animate: (id, on) => { if (id === 'all') activeTopic?.stopAnimations?.(); else activeTopic?.animate?.(id, on); dirty = true; },
+  tempo: (direction) => { activeTopic?.tempo?.(direction); },
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------

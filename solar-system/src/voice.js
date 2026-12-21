@@ -100,6 +100,10 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
     else if (name === 'pause') s.pause(true);
     else if (name === 'play') s.pause(false);
     else if (name === 'reset') s.reset();
+    else if (name === 'layer' && args?.id) s.layer(args.id, !!args.visible);
+    else if (name === 'isolate' && args?.id) s.isolate(args.id);
+    else if (name === 'animate') s.animate(args?.id, !!args.on);
+    else if (name === 'tempo') s.tempo(args?.direction);
   }
 
   // ----- socket -----
