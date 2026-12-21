@@ -220,3 +220,22 @@ test('revealing a core internal opens the lid', () => {
   assert.equal(lidMat(topic).opacity, 0);
   topic.dispose();
 });
+
+test('labels: big parts are labelled from afar, small ones only up close, and hidden parts never', () => {
+  const { topic } = open([0, 40, 0]);
+  const body = (id) => topic.bodies.find((b) => b.def.id === id);
+  assert.equal(topic.labelInfo(body('motherboard'), null, 60)?.show, true);
+  assert.equal(topic.labelInfo(body('ram'), null, 60)?.show, true);
+  assert.equal(topic.labelInfo(body('core-0'), null, 60), null, 'under the closed lid');
+  assert.equal(topic.labelInfo(body('vrm-chokes'), null, 60), null, 'small part, far away');
+  assert.equal(topic.labelInfo(body('vrm-chokes'), null, 20)?.show, true, 'small part, close');
+  topic.setLayer('memory', false);
+  assert.equal(topic.labelInfo(body('ram'), null, 20), null, 'layer off');
+  topic.reveal('alu');
+  topic.update(0.016);
+  assert.equal(topic.labelInfo(body('core-0'), null, 15)?.show, true, 'lid open');
+  assert.equal(topic.labelInfo(body('alu'), null, 15)?.show, true);
+  assert.equal(topic.labelInfo(body('alu'), null, 45), null, 'internals need the camera near');
+  assert.ok(topic.labelInfo(body('motherboard'), null, 20).priority > topic.labelInfo(body('alu'), null, 15).priority);
+  topic.dispose();
+});

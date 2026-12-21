@@ -202,9 +202,17 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     bodies,
     home: { pos: new THREE.Vector3(0, 34, 46), target: new THREE.Vector3(0, 1, 0) },
     timeControls: false,
-    labels: 'selected',
     infoRows: (d) => [...Object.entries(d.stats ?? {}), ...(d.sizeMm ? [['Real size (about)', `${d.sizeMm} mm`]] : [])],
     focusDistance: (b) => Math.max(4, b.radius * 3.2),
+    // Every visible part is labelled: the big ones always, the small ones only when the camera is close (in the chip's own units).
+    labelInfo: (body, _camera, distance) => {
+      const item = body.def;
+      if (!layers.isItemVisible(item.id)) return null;
+      if (underLid.has(item.id) && lidNow > 0.5) return null;
+      const scale = root.getWorldScale(new THREE.Vector3()).x || 1;
+      if (item.label === 'near' && distance / scale > 30) return null;
+      return { show: true, priority: Math.min(60, Math.sqrt(item.sizeMm ?? 4) * 3) };
+    },
     update,
     pick,
     reveal: (id) => {

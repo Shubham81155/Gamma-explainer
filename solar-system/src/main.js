@@ -9,7 +9,8 @@ import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
 import { createCpuTopic } from './topics/cpu/index.js';
 import cpuData from './data/cpu.json';
-import { pickBody, showLabel } from './topic-hooks.js';
+import { pickBody, labelState } from './topic-hooks.js';
+import { placeLabels } from './labels.js';
 import { createFraming } from './framing.js';
 
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
@@ -205,6 +206,11 @@ function setTopic(id, { animate = true } = {}) {
     l.textContent = b.def.name;
     labelsEl.appendChild(l);
     b.label = l;
+    const lead = document.createElement('div');   // thin line from a moved label back to its part
+    lead.className = 'leader';
+    lead.style.display = 'none';
+    labelsEl.appendChild(lead);
+    b.leader = lead;
   });
   titleEl.textContent = activeTopic.title;
   document.getElementById('scale-note').textContent = activeTopic.notes;
@@ -314,16 +320,34 @@ function frame(_time, xrFrame) {
   if (dirty) {
     renderer.render(scene, camera);
     dirty = false;
-    // labels
+    // labels: project each body, ask the topic which to show, then place them so none overlap
     if (labelsEl.style.display !== 'none') {
+      const cands = [];
       for (const b of bodies) {
         (b.focus ?? b.mesh).getWorldPosition(vp);
         const dist = vp.distanceTo(camera.position);
         vp.project(camera);
-        const vis = vp.z < 1 && dist > b.radius * 1.5 && showLabel(activeTopic, b, selected);
-        b.label.style.display = vis ? '' : 'none';
-        if (vis) b.label.style.transform = `translate(-50%,-140%) translate(${(vp.x * 0.5 + 0.5) * innerWidth}px, ${(-vp.y * 0.5 + 0.5) * innerHeight - b.radius * 0}px)`;
+        const st = vp.z < 1 ? labelState(activeTopic, b, selected, camera, dist) : { show: false };
+        b.labelShown = false;
+        if (!st.show) continue;
+        const w = b.labelW ??= b.label.offsetWidth || 60, h = b.labelH ??= b.label.offsetHeight || 20;
+        cands.push({ id: b.def.id, body: b, x: (vp.x * 0.5 + 0.5) * innerWidth, y: (-vp.y * 0.5 + 0.5) * innerHeight - h, w, h, priority: st.priority, selected: b === selected, ax: (vp.x * 0.5 + 0.5) * innerWidth, ay: (-vp.y * 0.5 + 0.5) * innerHeight });
       }
+      const placed = placeLabels(cands, { width: innerWidth, height: innerHeight });
+      for (const c of cands) {
+        const p = placed.get(c.id), b = c.body;
+        b.label.style.display = p ? '' : 'none';
+        b.leader.style.display = 'none';
+        if (!p) continue;
+        const lx = c.x + p.dx, ly = c.y + p.dy;
+        b.label.style.transform = `translate(-50%,-50%) translate(${lx}px, ${ly}px)`;
+        if (p.dx || p.dy) {
+          const len = Math.hypot(lx - c.ax, ly - c.ay), ang = Math.atan2(ly - c.ay, lx - c.ax);
+          b.leader.style.display = '';
+          b.leader.style.cssText += `;left:${c.ax}px;top:${c.ay}px;width:${len}px;transform:rotate(${ang}rad)`;
+        }
+      }
+      for (const b of bodies) if (!cands.some((c) => c.body === b)) { b.label.style.display = 'none'; b.leader.style.display = 'none'; }
     }
   }
 }
