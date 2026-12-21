@@ -125,6 +125,7 @@ function select(id) {
   const b = byId[id];
   if (!b) return false;
   selected = b;
+  activeTopic?.setSelected?.(id);
   bodies.forEach((x) => { x.label.classList.toggle('sel', x === b); });
   fillInfo(b.def);
   infoEl.hidden = false;
@@ -137,6 +138,7 @@ function select(id) {
   return true;
 }
 function clearSelection() {
+  activeTopic?.setSelected?.(null);
   selected = null; following = null; focus = null;
   infoEl.hidden = true;
   bodies.forEach((x) => { x.label.classList.remove('sel'); });
@@ -246,8 +248,11 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  canvas.style.cursor = pickBody(activeTopic, bodies, ray) ? 'pointer' : 'default';
+  const hoverId = pickBody(activeTopic, bodies, ray);
+  canvas.style.cursor = hoverId ? 'pointer' : 'default';
+  if (activeTopic?.hover?.(hoverId)) dirty = true;      // a topic may outline the part under the pointer
 });
+canvas.addEventListener('pointerleave', () => { if (activeTopic?.hover?.(null)) dirty = true; });
 
 // Toggles
 document.getElementById('t-orbits').onchange = (e) => { activeTopic?.setOrbitsVisible?.(e.target.checked); dirty = true; };

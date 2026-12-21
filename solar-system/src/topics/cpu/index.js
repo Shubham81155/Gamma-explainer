@@ -5,8 +5,17 @@ import { buildPanel } from '../shared/panel.js';
 import { createAnimator } from '../shared/animator.js';
 import { createShapes } from './shapes.js';
 import { partBounds } from './validate.js';
+import { createHighlight } from './highlight.js';
 import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
 
+// Selecting a bus or trace lights it together with the parts it joins.
+export const ROUTES = {
+  'memory-bus': ['memory-controller', 'ram'],
+  'pcie-bus': ['pcie-controller', 'pcie-x16'],
+  'chipset-link': ['system-agent', 'chipset'],
+  'm2-bus': ['pcie-controller', 'm2-slot'],
+  'power-delivery': ['vrm-mosfets', 'socket'],
+};
 export const DEFAULT_LAYERS = ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock', 'cooling'];
 const BG = 0x0a1224;
 const CHIP = [0, 1, 0];                 // centre of the chip, which the lid fade measures the camera's distance from
@@ -73,9 +82,13 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     setVisible: (item, v) => { anchors.get(item.id).visible = v; },
   });
 
+  // ---- outlines: hover, selection and bus routes ----
+  let lidNow = 1;
+  const shown = (id) => layers.isItemVisible(id) && !(underLid.has(id) && lidNow > 0.5);
+  const highlight = createHighlight({ THREE, anchors, isShown: shown });
+
   // ---- the lid ----
   let lidForced = false;                  // a part under the lid was asked for: keep the lid open until reset
-  let lidNow = 1;
   const chip = new THREE.Vector3(...CHIP);
   // Distance is measured in the chip's own units, so it still works in AR where the whole `world` is scaled down to table size.
   const chipWorld = new THREE.Vector3();
@@ -87,6 +100,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   };
   function applyLid(v) {
     lidNow = v;
+    highlight.refresh();
     for (const id of ['lid', 'thermal-paste']) {
       const m = shapes.materialOf(id);
       if (!m) continue;
@@ -100,7 +114,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
 
   let disposed = false;
   const syncDecor = () => { for (const d of decorations.values()) d.visible = layers.isOn('core-internals'); };
-  const changed = () => { syncDecor(); panel?.sync(layers.isOn); ui?.layersChanged?.(); };
+  const changed = () => { syncDecor(); highlight.refresh(); panel?.sync(layers.isOn); ui?.layersChanged?.(); };
 
   // ---- animations: opt-in, nothing runs until asked ----
   const { modules, prerequisites } = createCpuAnimations({
@@ -189,6 +203,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     animator.dispose();
     world.remove(root);
     lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
+    highlight.dispose();
     shapes.dispose();
     panel?.destroy();
     if (scene.background === background) scene.background = null;
@@ -208,6 +223,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     labelInfo: (body, _camera, distance) => {
       const item = body.def;
       if (!layers.isItemVisible(item.id)) return null;
+      if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
       if (underLid.has(item.id) && lidNow > 0.5) return null;
       const scale = root.getWorldScale(new THREE.Vector3()).x || 1;
       if (item.label === 'near' && distance / scale > 30) return null;
@@ -222,6 +238,9 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
       if (ok) changed();
       return ok;
     },
+    hover: (id) => highlight.hover(id ?? null),
+    setSelected: (id) => { const changedSel = highlight.select(id ?? null); highlight.route(ROUTES[id] ? [id, ...ROUTES[id]] : []); return changedSel; },
+    highlighted: highlight.highlighted,
     reset, setLayer, isolate, showAll,
     isOn: layers.isOn,
     isLayerOn: layers.isOn,
