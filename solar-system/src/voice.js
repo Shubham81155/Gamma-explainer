@@ -27,7 +27,7 @@ class Down extends AudioWorkletProcessor {
 }
 registerProcessor('down', Down);`;
 
-export function createVoice({ orb, getSelected, getTopic, ui }) {
+export function createVoice({ orb, getSelected, getTopic, getBuild = () => null, ui }) {
   let ws = null, retry = 0, sttAvailable = false, connected = false;
   let ctx = null, analyser = null, level = 0;
   let micOn = false, micStream = null, micNode = null, micSrc = null, workletLoaded = false;
@@ -104,6 +104,7 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
     else if (name === 'isolate' && args?.id) s.isolate(args.id);
     else if (name === 'animate') s.animate(args?.id, !!args.on);
     else if (name === 'tempo') s.tempo(args?.direction);
+    else if (name === 'build' && args?.op) s.build(args.op, { part: args.part, slot: args.slot });
   }
 
   // ----- socket -----
@@ -173,7 +174,7 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
       quiet = isLoud ? 0 : quiet + 1;
       if (quiet >= 800 / FRAME_MS || sent > 16000 * 15) {                 // 800 ms of silence or 15 s max
         inSpeech = false; loud = 0; orb.setLevel(0);
-        send({ type: 'utterance.end', selected: getSelected(), topic: getTopic() });
+        send({ type: 'utterance.end', selected: getSelected(), topic: getTopic(), build: getBuild() });
       }
     }
   }

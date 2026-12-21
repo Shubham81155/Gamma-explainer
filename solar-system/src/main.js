@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createOrb } from './orb.js';
+import { createTransition } from './transition.js';
 import { createVoice } from './voice.js';
 import { createAR } from './ar.js';
 import { resolveHash } from './topics/registry.js';
@@ -9,6 +10,7 @@ import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { createSolarSystemTopic } from './topics/solar-system.js';
 import { createCpuTopic } from './topics/cpu/index.js';
 import cpuData from './data/cpu.json';
+import cpuBuild from './data/cpu-build.json';
 import { pickBody, labelState } from './topic-hooks.js';
 import { placeLabels } from './labels.js';
 import { createFraming } from './framing.js';
@@ -16,7 +18,7 @@ import { createFraming } from './framing.js';
 // Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
 const TOPIC_BUILDERS = {
   'solar-system': createSolarSystemTopic,
-  'cpu': (env) => createCpuTopic(env, cpuData),
+  'cpu': (env) => createCpuTopic(env, cpuData, cpuBuild),
 };
 const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
 
@@ -123,6 +125,7 @@ function fillInfo(d) {
 }
 
 function select(id) {
+  if (activeTopic?.onSelect?.(id)) return true;   // CPU build mode turns a click into a placement
   framing.cancel();
   activeTopic?.reveal?.(id);   // a topic with hidden layers turns the part's layer on first
   const b = byId[id];
@@ -389,7 +392,7 @@ for (const t of LANDING_TOPICS) {
   b.dataset.topic = t.id;
   if (canOpen(t.id, BUILDER_IDS)) {
     b.textContent = t.label;
-    b.onclick = () => setTopic(t.id);
+    b.onclick = () => transitionTo(t.id);
   } else {
     b.textContent = `${t.label} (coming soon)`;
     b.disabled = true;
@@ -397,7 +400,21 @@ for (const t of LANDING_TOPICS) {
   }
   landingTopicsEl.appendChild(b);
 }
-document.getElementById('home-btn').onclick = () => { goHome(); };
+document.getElementById('home-btn').onclick = () => { transitionTo('home'); };
+
+// Build mode commands (voice and buttons). Returns the text Gamma or the page should say, or null if there is nothing to say.
+function buildOp(op, args) {
+  const b = activeTopic?.build;
+  if (!b) return null;
+  if (op === 'start') b.start();
+  else if (op === 'exit') b.exit();
+  else if (op === 'undo') b.undo();
+  else if (op === 'reset') b.reset();
+  else if (op === 'power') b.powerOn();
+  else if (op === 'place') { const s = args.part ? b.stepFor(args.part) : b.current(); if (s) b.place(s.id, args.slot ?? null); }
+  dirty = true;
+  return b.hint();
+}
 
 // Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
@@ -409,17 +426,34 @@ window.solar = {
   selected: () => (selected ? selected.def.id : null),
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
-  setTopic,
+  setTopic: (id) => transitionTo(id),   // the voice layer and buttons get the transition; deep links call setTopic directly
   // Topic-specific voice commands: a topic without layers or animations simply ignores them.
   layer: (id, visible) => activeTopic?.setLayer?.(id, visible),
   isolate: (id) => activeTopic?.isolate?.(id),
   animate: (id, on) => { if (id === 'all') activeTopic?.stopAnimations?.(); else activeTopic?.animate?.(id, on); dirty = true; },
   tempo: (direction) => { activeTopic?.tempo?.(direction); },
+  build: (op, args = {}) => buildOp(op, args),
+  buildState: () => (activeTopic?.build?.active() ? activeTopic.build.placed() : null),   // ids of placed steps while building, else null
 };
 
 // ---------- AI Orb (visual only; voice pipeline comes later) ----------
 const orb = createOrb(document.getElementById('orb'), { size: 300 });   // drawn large; CSS (--orb-size) scales it for the corner
 window.orb = orb;   // debugging handle: orb.setState('LISTENING')
+
+// Topic changes fade out, swap and fade in with the orb in its TRAVELLING look (see transition.js, style.css body.tx-out).
+const transition = createTransition({
+  swap: (id) => setTopic(id),
+  setPhase: (p) => document.body.classList.toggle('tx-out', p === 'out'),
+  orb,
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  mode: () => (renderer.xr.isPresenting ? 'instant' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : 'full'),
+});
+function transitionTo(id) {
+  const current = activeTopic ? activeTopic.id : 'home';
+  if (id === current) return Promise.resolve(setTopic(id));   // same topic: just reset its view, no effect
+  if (id !== 'home' && !TOPIC_BUILDERS[id]) return Promise.resolve(false);
+  return transition.go(id);
+}
 
 // The orb reacts when a planet is chosen (placeholder for "the orb will explain this")
 window.addEventListener('planet:selected', () => { if (orb.getState() === 'IDLE') { /* later: send planet context to the orb */ } });
@@ -436,6 +470,7 @@ const voice = createVoice({
   orb,
   getSelected: () => window.solar.selected(),
   getTopic: () => window.solar.topic(),
+  getBuild: () => window.solar.buildState(),
   ui: {
     setStatus: (t, ok) => { statusEl.textContent = ok ? '' : t; statusEl.hidden = ok; statusEl.classList.toggle('bad', !ok); },   // only show problems
     setMic: (enabled, sttOk, on = false) => {

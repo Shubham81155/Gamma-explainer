@@ -6,6 +6,8 @@ import { createAnimator } from '../shared/animator.js';
 import { createShapes } from './shapes.js';
 import { partBounds } from './validate.js';
 import { createHighlight } from './highlight.js';
+import { createBuild } from './build.js';
+import { buildBuildPanel } from './build-panel.js';
 import { createTextures } from './textures.js';
 import { createEnvironment as makeEnvironment } from './environment.js';
 import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
@@ -36,7 +38,7 @@ const radiusOf = (item, paths) => {
   return Math.min(6, Math.max(...max.map((v, i) => v - min[i])) / 2);
 };
 
-export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, createEnvironment = makeEnvironment }, data) {
+export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, createEnvironment = makeEnvironment }, data, buildData = null) {
   const textures = createTextures(THREE);
   const shapes = createShapes(THREE, data, { textures });
   const root = new THREE.Group();
@@ -119,7 +121,10 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
   // ---- outlines: hover, selection and bus routes ----
   let lidNow = 1;
   const covered = (id) => underLid.has(id) && lidNow > 0.5 && explodeNow < 0.15;   // under a closed lid, not yet lifted clear
-  const shown = (id) => layers.isItemVisible(id) && !covered(id);
+  // Build mode shows its own set of parts (the bare board plus what has been placed); `null` means the layers decide, as in explore.
+  let buildView = null;
+  const itemVisible = (id) => (buildView ? buildView.has(id) : layers.isItemVisible(id));
+  const shown = (id) => itemVisible(id) && !covered(id);
   const highlight = createHighlight({ THREE, anchors, isShown: shown });
 
   // ---- the lid ----
@@ -214,7 +219,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     changed();
   }
   reset();
-  if (ui?.panel) {
+  function showLayerPanel() {
+    if (!ui?.panel) return;
     panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
       onToggle: setLayer, onIsolate: isolate, onAll: showAll,
       animations: CPU_ANIMATIONS, onAnimate: animate,
@@ -223,11 +229,116 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     });
     panel.sync(layers.isOn);
     panel.syncAnimations(animator.isRunning, animator.tempo());
+    if (build) {     // the entry to Build mode sits under the layer list
+      const btn = ui.panel.ownerDocument.createElement('button');
+      btn.className = 'tp-buildbtn';
+      btn.textContent = 'Build a PC';
+      btn.title = 'Start from an empty motherboard and place each part';
+      btn.addEventListener('click', startBuild);
+      ui.panel.querySelector?.('.tp-list')?.append(btn);
+    }
   }
+
+  // ---- build mode: an empty board, then each part placed in order (logic in build.js, steps in cpu-build.json) ----
+  const build = buildData ? createBuild(buildData) : null;
+  const BUILD_LAYERS = ['package', 'memory', 'io', 'power-clock', 'cooling'];
+  const startHidden = new Set(buildData?.hidden ?? []);
+  const drops = new Map();                // part id -> seconds since it was dropped onto the board
+  const DROP_SECONDS = 0.5, DROP_HEIGHT = 7;
+  let buildPanelUi = null;
+  const visibleIds = () => (buildView
+    ? [...buildView].filter((id) => data.bodies.find((i) => i.id === id)?.pickable !== false)
+    : layers.visibleIds());
+
+  function syncBuild(message, kind) {
+    const before = buildView ?? new Set();
+    const now = new Set(data.bodies.filter((i) => i.systems.some((x) => BUILD_LAYERS.includes(x)) && !startHidden.has(i.id)).map((i) => i.id));
+    build.revealed().forEach((id) => now.add(id));
+    buildView = now;
+    for (const item of data.bodies) {
+      const a = anchors.get(item.id);
+      const v = now.has(item.id);
+      a.visible = v;
+      if (v && !before.has(item.id) && before.size && !reducedMotion) drops.set(item.id, 0);
+      if (!v) { drops.delete(item.id); a.position.y = homeY.get(item.id); }
+    }
+    highlight.ghost(build.ghosts());
+    highlight.route(build.doneTargets());
+    highlight.refresh();
+    buildPanelUi?.sync({ tray: build.tray(), holding: build.holding(), complete: build.complete() });
+    if (message) buildPanelUi?.message(message, kind);
+    ui?.layersChanged?.();
+  }
+  function startBuild() {
+    if (!build || build.isActive()) return build?.isActive() ?? false;
+    stopAnimations();
+    setExplode(0);
+    lidForced = false;
+    BUILD_LAYERS.forEach((id) => layers.ensureBuilt(id));
+    build.start();
+    highlight.select(null);
+    buildPanelUi = buildBuildPanel(ui.panel.ownerDocument, ui.panel, {
+      title: buildData.title, intro: buildData.intro,
+      onPick: (id) => { if (build.hold(id)) syncBuild(`Now click where the ${build.stepById(id).part} goes.`, 'info'); },
+      onUndo: undoBuild, onReset: resetBuild, onPower: powerOn, onExit: exitBuild,
+    });
+    buildPanelUi.setTray(build.tray());
+    syncBuild();
+    return true;
+  }
+  function exitBuild() {
+    if (!build?.isActive()) return false;
+    build.exit();
+    buildView = null;
+    drops.clear();
+    highlight.ghost([]); highlight.route([]);
+    buildPanelUi?.destroy(); buildPanelUi = null;
+    showLayerPanel();
+    reset();
+    for (const item of data.bodies) { const a = anchors.get(item.id); a.visible = layers.isItemVisible(item.id); a.position.y = homeY.get(item.id); }
+    highlight.refresh();
+    ui?.layersChanged?.();
+    return true;
+  }
+  function placePart(stepId, slotId = null) {
+    if (!build?.isActive()) return { ok: false, message: 'Start building first.' };
+    const r = build.place(stepId, slotId);
+    syncBuild(r.ok ? (build.complete() ? `${r.message} ${buildData.complete}` : r.message) : r.message, r.ok ? 'ok' : 'error');
+    return r;
+  }
+  function undoBuild() {
+    if (!build?.isActive()) return false;
+    const s = build.undo();
+    syncBuild(s ? `Took the ${s.part} off. ${build.hint()}` : 'Nothing to undo yet.', 'info');
+    return !!s;
+  }
+  function resetBuild() {
+    if (!build?.isActive()) return false;
+    build.reset();
+    syncBuild(buildData.intro, 'info');
+    return true;
+  }
+  function powerOn() {
+    if (!build?.isActive() || !build.complete()) return false;
+    exitBuild();
+    ui?.showCaption?.('Powered on: an instruction runs through the chip you just built.');
+    return animate('fetch-execute', true);
+  }
+  // A click on a board part while building: place the held part there, or (nothing held) the next part if this is its spot.
+  function onSelect(id) {
+    if (!build?.isActive()) return false;
+    const held = build.holding() ?? (build.ghosts().includes(id) ? build.current()?.id : null);
+    if (!held) { buildPanelUi?.message('Pick a part from the tray, then click the glowing spot where it goes.', 'info'); return true; }
+    placePart(held, id);
+    return true;
+  }
+  const buildHint = () => (build?.isActive() ? build.hint() : null);
+
+  showLayerPanel();
 
   function pick(raycaster) {
     root.updateMatrixWorld(true);
-    const targets = layers.visibleIds().map((id) => anchors.get(id));
+    const targets = visibleIds().map((id) => anchors.get(id));
     let paste = null;
     for (const hit of raycaster.intersectObjects(targets, true)) {
       const id = hit.object.userData.partId;
@@ -241,7 +352,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
   // The fan only turns while the clock animation runs.
   let rotor = null;
   function spinFan(dt) {
-    if (!animator.isRunning('clock') || !layers.isItemVisible('fan')) return false;
+    if (!animator.isRunning('clock') || !itemVisible('fan')) return false;
     rotor ??= (() => { let r = null; anchors.get('fan').traverse((o) => { if (o.userData.spin) r = o; }); return r; })();
     if (!rotor) return false;
     rotor.rotation.y += dt * 12 * animator.tempo();
@@ -254,6 +365,13 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     const v = lidTarget();
     if (Math.abs(v - lidNow) >= 1e-3) { applyLid(v); redraw = true; }
     if (animator.update(dt)) redraw = true;
+    for (const [id, t] of drops) {
+      const next = t + dt / DROP_SECONDS;
+      const a = anchors.get(id);
+      if (next >= 1) { drops.delete(id); a.position.y = homeY.get(id); }
+      else { drops.set(id, next); a.position.y = homeY.get(id) + DROP_HEIGHT * (1 - next) * (1 - next); }
+      redraw = true;
+    }
     return redraw;
   }
 
@@ -285,7 +403,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     // Every visible part is labelled: the big ones always, the small ones only when the camera is close (in the chip's own units).
     labelInfo: (body, _camera, distance) => {
       const item = body.def;
-      if (!layers.isItemVisible(item.id)) return null;
+      if (!itemVisible(item.id)) return null;
       if (covered(item.id)) return null;
       if (item.id === 'lid' && lidNow < 0.5) return null;      // a faded lid has nothing to label
       if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
@@ -309,8 +427,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     reset, setLayer, isolate, showAll,
     isOn: layers.isOn,
     isLayerOn: layers.isOn,
-    isItemVisible: layers.isItemVisible,
-    visibleIds: layers.visibleIds,
+    isItemVisible: itemVisible,
+    visibleIds,
     materialOf: shapes.materialOf,
     openLid,
     animate, tempo, stopAnimations, isRunning: animator.isRunning, isAnimating: animator.isRunning,
@@ -321,6 +439,12 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
       onEnter() { scene.background = null; },
       onExit() { scene.background = background; },
     },
+    onSelect,
+    build: build ? {
+      start: startBuild, exit: exitBuild, place: placePart, undo: undoBuild, reset: resetBuild, powerOn, hint: buildHint,
+      active: () => build.isActive(), complete: () => build.complete(), current: () => build.current(), stepFor: build.stepForPart,
+      holding: build.holding, placed: build.placed,
+    } : null,
     dispose,
   };
 }

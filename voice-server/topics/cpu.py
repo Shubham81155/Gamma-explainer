@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 
+from . import cpu_build
 from .base import Topic, has
 
 DATA_PATH = Path(__file__).resolve().parent.parent.parent / "solar-system" / "src" / "data" / "cpu.json"
@@ -216,7 +217,7 @@ TOPIC = Topic(
     help_phrases=("what parts", "list the parts", "what layers", "which layers"),
     filler=frozenset("cpu processor chip part parts layer layers".split()),
     rules=rules,
-    actions={"layer": _layer, "isolate": _isolate, "animate": _animate, "tempo": _tempo},
+    actions={"layer": _layer, "isolate": _isolate, "animate": _animate, "tempo": _tempo, "build": cpu_build.valid_action},
     intent_hints=('{"action":"animate","id":"<' + "|".join(ANIMATIONS) + '>","on":true|false}', '{"action":"tempo","direction":"up|down"}',
                   '{"action":"isolate","id":"<' + "|".join(SYSTEMS) + '>"}', '{"action":"layer","id":"<' + "|".join(SYSTEMS) + '>","visible":true|false}'),
 )

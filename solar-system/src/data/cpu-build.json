@@ -1,0 +1,177 @@
+{
+  "title": "Build a PC",
+  "intro": "This is a bare motherboard. Pick a part from the tray, then click the glowing spot where it goes.",
+  "hidden": [
+    "substrate",
+    "die",
+    "thermal-paste",
+    "lid",
+    "heatsink",
+    "fan",
+    "ram",
+    "ram-2",
+    "power-delivery",
+    "memory-bus",
+    "pcie-bus",
+    "chipset-link",
+    "m2-bus",
+    "clock-tree",
+    "core-0",
+    "core-1",
+    "core-2",
+    "core-3",
+    "decoupling-caps",
+    "memory-controller",
+    "memory-phy",
+    "system-agent",
+    "pcie-controller",
+    "power-management",
+    "integrated-graphics",
+    "thermal-sensors",
+    "pll"
+  ],
+  "steps": [
+    {
+      "id": "cpu",
+      "part": "CPU",
+      "title": "Fit the CPU",
+      "reveal": [
+        "substrate",
+        "die",
+        "thermal-paste",
+        "lid",
+        "decoupling-caps",
+        "memory-controller",
+        "memory-phy",
+        "system-agent",
+        "pcie-controller",
+        "power-management",
+        "integrated-graphics",
+        "thermal-sensors",
+        "pll"
+      ],
+      "targets": [
+        "socket"
+      ],
+      "requires": [],
+      "lesson": "Lift the socket lever, match the small gold triangle on the chip to the one on the socket, lower the chip straight down without sliding it, then close the lever. The pins in the socket must never bend.",
+      "wrongOrder": "",
+      "wrong": {
+        "retention-lever": "The lever only holds the chip down. The chip itself goes into the socket under it.",
+        "ram-slot-1": "That is a memory slot. The CPU goes in the big square socket in the middle."
+      }
+    },
+    {
+      "id": "paste",
+      "part": "Thermal paste",
+      "title": "Add thermal paste",
+      "reveal": [],
+      "targets": [
+        "lid"
+      ],
+      "requires": [
+        "cpu"
+      ],
+      "lesson": "Put a pea-sized dot of paste on the middle of the chip's metal lid. Even polished metal has tiny gaps, and paste fills them so heat can pass into the cooler. Too much just squeezes out and makes a mess.",
+      "wrongOrder": "Paste goes on the CPU, so fit the CPU first.",
+      "wrong": {
+        "socket": "Paste goes on top of the chip's metal lid, not in the socket."
+      }
+    },
+    {
+      "id": "cooler",
+      "part": "Cooler",
+      "title": "Mount the cooler",
+      "reveal": [
+        "heatsink",
+        "fan"
+      ],
+      "targets": [
+        "lid",
+        "socket"
+      ],
+      "requires": [
+        "paste"
+      ],
+      "lesson": "Lower the heatsink flat onto the paste and tighten its screws a little at a time, in a cross pattern, so it presses evenly. Then plug the fan into the fan header. Without paste and a cooler a busy chip overheats in seconds.",
+      "wrongOrder": "The cooler sits on the paste. Add paste to the CPU first, or the chip would overheat.",
+      "wrong": {}
+    },
+    {
+      "id": "ram-a",
+      "part": "RAM stick 1",
+      "title": "Install the first RAM stick",
+      "reveal": [
+        "ram",
+        "memory-bus"
+      ],
+      "targets": [
+        "ram-slot-1"
+      ],
+      "requires": [],
+      "lesson": "Open the clips on the slot, line the notch in the stick up with the key in the slot, and press both ends down until the clips click. On this board the first stick goes in slot 1.",
+      "wrongOrder": "",
+      "wrong": {
+        "ram-slot-2": "Slot 2 works, but the first stick goes in slot 1 here. Real boards differ, so check the manual.",
+        "ram-slot-3": "Fill slot 1 first, then slot 3.",
+        "ram-slot-4": "Fill slot 1 first, then slot 3."
+      }
+    },
+    {
+      "id": "ram-b",
+      "part": "RAM stick 2",
+      "title": "Install the second RAM stick",
+      "reveal": [
+        "ram-2"
+      ],
+      "targets": [
+        "ram-slot-3"
+      ],
+      "requires": [
+        "ram-a"
+      ],
+      "lesson": "Put the second stick in slot 3, leaving slot 2 empty between them. Two matching sticks in the right pair of slots run in dual channel, which lets the chip read both at the same time and doubles the memory bandwidth.",
+      "wrongOrder": "Install the first RAM stick first.",
+      "wrong": {
+        "ram-slot-1": "Slot 1 already holds a stick.",
+        "ram-slot-2": "Leave slot 2 empty so the pair sits in alternating slots for dual channel.",
+        "ram-slot-4": "Use slot 3 so the two sticks alternate with a gap."
+      }
+    },
+    {
+      "id": "atx",
+      "part": "24-pin power",
+      "title": "Plug in the 24-pin power",
+      "reveal": [],
+      "targets": [
+        "atx-24pin"
+      ],
+      "requires": [],
+      "lesson": "The big 24-pin cable from the power supply feeds the whole board: the chipset, the RAM and the slots. It only fits one way, and the clip on the side locks it in.",
+      "wrongOrder": "",
+      "wrong": {
+        "cpu-power-8pin": "That small header is the CPU's own power. The 24-pin plug is the large one on the board edge."
+      }
+    },
+    {
+      "id": "eps",
+      "part": "8-pin CPU power",
+      "title": "Plug in the 8-pin CPU power",
+      "reveal": [
+        "power-delivery"
+      ],
+      "targets": [
+        "cpu-power-8pin"
+      ],
+      "requires": [
+        "atx"
+      ],
+      "lesson": "A fast CPU can draw well over 100 watts, so it has its own cable. Power flows into the voltage regulators next to the socket, which turn 12 volts into the roughly 1 volt the chip needs.",
+      "wrongOrder": "Plug in the 24-pin board power first.",
+      "wrong": {
+        "atx-24pin": "That large header is for the 24-pin cable. The CPU cable is the small 8-pin header near the top."
+      }
+    }
+  ],
+  "complete": "The build is complete. Press Power on to watch an instruction run through the chip you just assembled."
+}

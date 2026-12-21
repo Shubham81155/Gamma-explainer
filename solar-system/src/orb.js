@@ -4,31 +4,8 @@ import * as THREE from 'three';
 // State machine. States change only through setState() so that the voice
 // pipeline (added later) can drive the orb with real events.
 // ---------------------------------------------------------------------------
-export const STATES = ['IDLE', 'LISTENING', 'PROCESSING', 'SPEAKING', 'INTERRUPTED', 'ERROR', 'RECONNECTING'];
-
-const ALLOWED = {
-  IDLE: ['LISTENING', 'SPEAKING', 'ERROR', 'RECONNECTING'],
-  LISTENING: ['IDLE', 'PROCESSING', 'ERROR', 'RECONNECTING'],
-  PROCESSING: ['SPEAKING', 'IDLE', 'LISTENING', 'INTERRUPTED', 'ERROR', 'RECONNECTING'],
-  SPEAKING: ['IDLE', 'LISTENING', 'INTERRUPTED', 'ERROR', 'RECONNECTING'],
-  INTERRUPTED: ['LISTENING', 'IDLE', 'ERROR'],
-  ERROR: ['IDLE', 'RECONNECTING'],
-  RECONNECTING: ['IDLE', 'ERROR'],
-};
-// A stuck state is a bug. Every busy state has a time limit and a recovery path.
-const TIMEOUT_MS = { PROCESSING: 30000, SPEAKING: 90000, LISTENING: 600000, INTERRUPTED: 1500, ERROR: 4000, RECONNECTING: 15000 };
-const RECOVER_TO = { PROCESSING: 'ERROR', SPEAKING: 'ERROR', LISTENING: 'IDLE', INTERRUPTED: 'LISTENING', ERROR: 'IDLE', RECONNECTING: 'ERROR' };
-
-// Per-state look: color, ring spin speed, core pulse, how strongly audio level drives the core.
-const LOOK = {
-  IDLE:         { color: 0x38bdf8, spin: 0.25, pulse: 0.15, react: 0.0 },
-  LISTENING:    { color: 0x22e07a, spin: 0.7,  pulse: 0.25, react: 1.0 },
-  PROCESSING:   { color: 0xa855f7, spin: 2.2,  pulse: 0.7,  react: 0.0 },
-  SPEAKING:     { color: 0x2dd4bf, spin: 0.9,  pulse: 0.2,  react: 1.0 },
-  INTERRUPTED:  { color: 0xfbbf24, spin: 1.4,  pulse: 0.6,  react: 0.0 },
-  ERROR:        { color: 0xef4444, spin: 0.1,  pulse: 0.9,  react: 0.0 },
-  RECONNECTING: { color: 0xf97316, spin: 1.0,  pulse: 0.8,  react: 0.0 },
-};
+import { STATES, ALLOWED, TIMEOUT_MS, RECOVER_TO, LOOK } from './orb-states.js';
+export { STATES };
 
 const CORE_VERT = /* glsl */ `
   uniform float uTime; uniform float uLevel; uniform float uWave;

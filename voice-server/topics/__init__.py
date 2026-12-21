@@ -18,6 +18,40 @@ COMING_SOON = {}
 # Spoken names that mean each topic, for "open the solar system" style requests. Order is the order shown on the landing.
 NAV = {"solar-system": ("solar system", "planets"), "cpu": ("cpu", "processor", "computer chip")}
 NAMES = {"solar-system": "Solar System", "cpu": "CPU"}
+# Spoken while the browser transitions to a topic (falls back to "Opening the <name>."), and a one-line description for the language model.
+INTROS = {"solar-system": "Opening the Solar System. Let's go and see the planets.",
+          "cpu": "Opening the CPU. Let's look inside a computer."}
+DESCRIPTIONS = {"solar-system": "the Sun, the planets and the Moon, their orbits, size and moons",
+                "cpu": "the processor chip: cores, cache, buses, and how an instruction runs"}
+# "The same idea in <to>": a short bridge line per (from, to) pair, said before the transition.
+BRIDGES = {("solar-system", "cpu"): "An orbit's speed is a lot like the CPU clock: both set the rhythm everything else follows. Let's see it in the CPU.",
+           ("cpu", "solar-system"): "The CPU clock keeps time like an orbit does: a steady cycle that everything else follows. Let's see the planets.",
+           ("home", "cpu"): "Let's look at the CPU.", ("home", "solar-system"): "Let's look at the Solar System."}
+
+
+def intro(topic_id):
+    name = display_name(topic_id)
+    return INTROS.get(topic_id) or (f"Opening the {name}." if name else "Okay.")
+
+
+def bridge(src, dst):
+    return BRIDGES.get((src, dst))
+
+
+def topic_of(body_id):
+    """Id of the registered topic that owns a body id, or None."""
+    for topic in _REGISTRY.values():
+        if body_id in topic.bodies:
+            return topic.id
+    return None
+
+
+def suggest(visited, current=None):
+    """Id of a registered topic not yet seen (and not the open one), else None."""
+    for tid in NAV:
+        if tid in _REGISTRY and tid not in visited and tid != current:
+            return tid
+    return None
 
 
 def registered_ids() -> list:

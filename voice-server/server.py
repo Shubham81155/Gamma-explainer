@@ -7,6 +7,7 @@ Protocol (browser <-> server)
   browser -> server  binary : PCM16 mono 16 kHz audio of ONE utterance (sent while the user speaks)
   browser -> server  JSON   : {"type":"utterance.end","selected":"earth","topic":"solar-system"}   process the buffered audio
                               {"type":"text","text":"...","selected":"earth","topic":"solar-system"} typed input (testing / accessibility)
+                              "build" is optional: the ids of the CPU build steps already placed while Build mode is open.
                               "topic" is optional: missing or unknown means "solar-system"; "home" means the landing (no topic open).
                               {"type":"interrupt"}                           barge-in: stop everything now
   server -> browser  JSON   : {"type":"ready"} {"type":"state","state":"PROCESSING|SPEAKING|LISTENING"}
@@ -231,7 +232,7 @@ def llm_blocking(text: str, selected, topic, recent=()):
         if name and name != "none":
             act = lesson.validate_action(name, {k: v for k, v in intent.items() if k != "action"}, topic)
             if act:                                      # only whitelisted, validated actions reach the browser
-                return [act], ["Okay."], []
+                return [act], [topics.intro(act["args"]["id"]) if act["name"] == "topic" and act["args"]["id"] != "home" else "Okay."], []
     if not results:
         return [], [topic.not_sure], []
     sentences, sources = kb_answer(text, selected, results, recent)
@@ -279,6 +280,7 @@ class Session:
         self.remembering = MEM is not None                 # 'stop remembering' pauses saving for this session
         self.pending_forget = False
         self.recent = []                                   # the last few questions, for follow-ups
+        self.visited = {t for t in (topics.topic_of(b) for b in self.heard) if t}   # topics covered before (memory) or this visit
         self.loop = asyncio.get_running_loop()
 
     async def send(self, obj):
@@ -291,7 +293,7 @@ class Session:
         if self.task and not self.task.done():
             self.task.cancel()
 
-    async def handle(self, source, selected, topic, home=False):
+    async def handle(self, source, selected, topic, home=False, build=None):
         """source: bytes (audio) or str (typed text)."""
         m = {}
         t0 = time.perf_counter()
@@ -313,7 +315,9 @@ class Session:
                 await self.speak(cmd, m, t0)
                 return
 
-            reply = lesson.interpret(text, selected, topic, home)
+            if not home:
+                self.visited.add(topic.id)
+            reply = lesson.interpret(text, selected, topic, home, self.visited, build)
             m["route"] = reply.matched
             if reply.matched == "greeting" and not home and MEM and lesson.memory_body_name(self.last_body) and MEM.summary()["questions"]:
                 reply.say = [f"Welcome back. Last time we looked at {lesson.memory_body_name(self.last_body)}. "
@@ -430,10 +434,16 @@ class Session:
                 await self.send({"type": "state", "state": "LISTENING"})
                 return
             self.cancel()
-            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home"))
+            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home", _build(d)))
         elif kind == "text":
             self.cancel()
-            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home"))
+            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home", _build(d)))
+
+
+def _build(d):
+    """Ids of the CPU build steps already placed (sent by the browser while Build mode is open), or None."""
+    b = d.get("build")
+    return [x for x in b if isinstance(x, str)][:20] if isinstance(b, list) else None
 
 
 async def handler(ws):

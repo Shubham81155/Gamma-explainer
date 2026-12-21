@@ -1,9 +1,9 @@
 // Outlines for the hovered part, the selected part and a bus route. An outline is a box of thin lines parented to the part's own anchor,
 // so it follows the part (explode, layers) and never touches its materials, which the animations also use.
 export function createHighlight({ THREE, anchors, isShown }) {
-  const COLOURS = { hover: 0x9fd0ff, select: 0xffffff, route: 0x66ffb2 };
+  const COLOURS = { hover: 0x9fd0ff, select: 0xffffff, route: 0x66ffb2, ghost: 0xffc857 };
   const outlines = new Map();            // `${kind}:${id}` -> LineSegments
-  const state = { hover: null, selected: null, route: [] };
+  const state = { hover: null, selected: null, route: [], ghost: [] };
   const box = new THREE.Box3(), inv = new THREE.Matrix4(), tmp = new THREE.Box3();
 
   // Bounds of everything under the anchor, measured in the anchor's own space (outlines themselves are skipped).
@@ -24,7 +24,7 @@ export function createHighlight({ THREE, anchors, isShown }) {
     const anchor = anchors.get(id);
     const b = anchor && localBounds(anchor);
     if (!b) return null;
-    const pad = kind === 'select' ? 0.18 : 0.1;
+    const pad = kind === 'select' || kind === 'ghost' ? 0.18 : 0.1;
     const size = b.getSize(new THREE.Vector3()).addScalar(pad * 2), centre = b.getCenter(new THREE.Vector3());
     const geometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x, size.y, size.z));
     const material = new THREE.LineBasicMaterial({ color: COLOURS[kind], transparent: true, opacity: 0.95, depthTest: false });
@@ -64,11 +64,18 @@ export function createHighlight({ THREE, anchors, isShown }) {
       for (const id of state.route) show('route', id);
       apply();
     },
+    // Build mode: parts that may take the next piece glow amber.
+    ghost(ids) {
+      for (const id of state.ghost) drop(`ghost:${id}`);
+      state.ghost = [...ids];
+      for (const id of state.ghost) show('ghost', id);
+      apply();
+    },
     refresh: apply,
     highlighted: () => ({
       hover: state.hover, selected: state.selected, route: [...state.route],
       visible: [...new Set([...outlines].filter(([, l]) => { let o = l; while (o) { if (!o.visible) return false; o = o.parent; } return true; }).map(([k]) => k.slice(k.indexOf(':') + 1)))],
     }),
-    dispose() { for (const key of [...outlines.keys()]) drop(key); state.hover = state.selected = null; state.route = []; },
+    dispose() { for (const key of [...outlines.keys()]) drop(key); state.hover = state.selected = null; state.route = []; state.ghost = []; },
   };
 }

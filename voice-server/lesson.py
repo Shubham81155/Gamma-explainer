@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, field
 
 import topics
+from topics import cpu_build
 from topics.base import has as _has
 
 # Actions the server may send to the browser. The time actions only exist for topics with time controls.
@@ -136,9 +137,10 @@ def _topic_names():
     return " or the ".join(n for n in names if n)
 
 
-def interpret(text, selected=None, topic=None, home=False):
-    """Turn a transcript into actions + speech. `home` is true while the browser shows the landing (no topic open)."""
-    reply = _interpret(text, selected, topic, home)
+def interpret(text, selected=None, topic=None, home=False, visited=(), build=None):
+    """Turn a transcript into actions + speech. `home` is true while the browser shows the landing (no topic open).
+    `visited` are the topic ids already opened (for "what next")."""
+    reply = _interpret(text, selected, topic, home, visited, build)
     return _for_landing(reply, _topic(topic)) if home else reply
 
 
@@ -155,7 +157,7 @@ def _for_landing(reply, topic):
     return reply
 
 
-def _interpret(text, selected, topic, home):
+def _interpret(text, selected, topic, home, visited=(), build=None):
     topic = _topic(topic)
     bodies = topic.bodies
     t = _norm(text)
@@ -174,9 +176,30 @@ def _interpret(text, selected, topic, home):
     nav = _nav_target(t)
     if nav and (home or "whole" not in t.split()):
         if nav in topics.registered_ids():
-            return Reply([act("topic", {"id": nav})], [f"Opening the {topics.display_name(nav)}."], matched="open-topic")
+            return Reply([act("topic", {"id": nav})], [topics.intro(nav)], matched="open-topic")
         built = " and the ".join(topics.display_name(i) for i in topics.registered_ids() if topics.display_name(i))
         return Reply(say=[f"The {topics.display_name(nav)} isn't ready yet. I can open the {built}."], matched="coming-soon")
+
+    # --- CPU build mode ("start building", "place the cooler", "what goes next") ---
+    if topic.id == "cpu" and not home:
+        res = cpu_build.interpret(t, build)
+        if res:
+            actions, say, matched = res
+            return Reply([a for a in (act(n, args) for n, args in actions) if a], say, matched=matched)
+
+    # --- "the same idea in the CPU" and "what should I see next" ---
+    if _has(t, "same idea", "same thing", "like this", "like that", "equivalent", "counterpart"):
+        dst = next((tid for tid, names in topics.NAV.items() if any(_has(t, n) for n in names)), None)
+        src = "home" if home else topic.id
+        if dst and dst != src and dst in topics.registered_ids():
+            line = topics.bridge(src, dst) or topics.intro(dst)
+            return Reply([act("topic", {"id": dst})], [line], matched="bridge")
+    if _has(t, "what next", "what now", "what else can i see", "what should i see", "what should i look at", "what should we look at",
+            "what should i explore", "what should we do next", "suggest something", "surprise me"):
+        nxt = topics.suggest(set(visited), None if home else topic.id)
+        if nxt:
+            return Reply(say=[f"You haven't seen the {topics.display_name(nxt)} yet. Say open the {topics.display_name(nxt)} and I'll take you there."], matched="suggest")
+        return Reply(say=["You've seen everything I have. Pick any part, or ask me a question."], matched="suggest")
 
     # --- the topic's own commands (topic-specific actions) ---
     if topic.rules:
@@ -274,8 +297,11 @@ def intent_system_prompt(topic):
     if topic.time_controls:
         parts += ['{"action":"speed","direction":"up|down"}', '{"action":"pause"}', '{"action":"play"}']
     parts += list(topic.intent_hints)
-    parts += ['{"action":"reset"}', '{"action":"none"}']
+    ids = ["home"] + topics.registered_ids()
+    desc = "; ".join(f"{i} = {topics.DESCRIPTIONS.get(i, topics.display_name(i))}" for i in ids[1:])
+    parts += [f'{{"action":"topic","id":"<{"|".join(ids)}>"}}', '{"action":"reset"}', '{"action":"none"}']
     return ("Convert the user request into JSON only. Allowed: " + "; ".join(parts) +
+            f". Topic ids: home = the start screen; {desc}. Use topic when the user wants to see, learn or move to a different subject than the open one"
             ". Use none if the request is a question or chat.")
 
 
