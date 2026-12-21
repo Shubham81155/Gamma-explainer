@@ -118,7 +118,17 @@ export const board = [
   part('front-panel-header', 'Front panel header', ['io'], box([4, 0.5, -18.7], [8, 1, 1.8], 'plastic'),
     'Pins that connect the case\'s power button, lights and front ports.',
     ['Tiny wires from the case plug in here.', 'The power button on the case works by connecting two of these pins.'], 30, ['front panel', 'power button header', 'case header']),
-  part('fan-header', 'Fan header', ['cooling'], box([-6, 0.5, -16.5], [4, 1, 1.6], 'plastic'),
+  part('fan-header', 'Fan header', ['io'], box([-6, 0.5, -16.5], [4, 1, 1.6], 'plastic'),
     'A small connector that powers and controls the CPU cooler\'s fan.',
     ['The board can speed the fan up when the chip gets hot.', 'A fourth pin carries the speed signal.'], 15, ['cpu fan header', 'fan connector', 'fan plug']),
+  part('heatsink', 'Heatsink', ['cooling'], comp([0, 0, 0], [box([0, 1.85, 0], [22, 0.5, 22], 'heatsink'), ...range(14, (i) => box([-9.1 + i * 1.4, 4.6, 0], [0.45, 5, 21.5], 'heatsink')),
+    ...range(3, (i) => cyl([0, 2.5, -5 + i * 5], 0.5, 21.6, 'copper', 'x'))]),
+    'A block of metal fins that sits on the lid and carries the chip\'s heat away.',
+    ['Heat flows from the lid into the base, along copper pipes and into thin fins.', 'Many thin fins give the air a very large surface to cool.', 'Without it a busy chip would overheat within seconds.'], 110, ['heat sink', 'cpu heatsink', 'fins', 'radiator']),
+  part('fan', 'Fan', ['cooling'], comp([0, 0, 0], [
+    box([0, 7.85, -10.4], [22, 1.4, 1.2], 'plastic'), box([0, 7.85, 10.4], [22, 1.4, 1.2], 'plastic'), box([-10.4, 7.85, 0], [1.2, 1.4, 20], 'plastic'), box([10.4, 7.85, 0], [1.2, 1.4, 20], 'plastic'),
+    { ...cyl([0, 7.85, 0], 1.6, 1.4, 'plastic'), spin: true },
+    ...range(7, (i) => { const a = (i / 7) * Math.PI * 2; return { ...box([Math.cos(a) * 5.3, 7.85, Math.sin(a) * 5.3], [2.6, 0.12, 7.2], 'plastic'), rot: [0, Math.PI / 2 - a, 0.35], spin: true }; })]),
+    'The fan that blows air through the heatsink\'s fins.',
+    ['Moving air carries the heat away from the fins.', 'The board speeds the fan up when the chip is busy and slows it when idle.', 'In this model it spins only while the clock animation runs.'], 120, ['cpu fan', 'cooling fan', 'fan blades']),
 ];

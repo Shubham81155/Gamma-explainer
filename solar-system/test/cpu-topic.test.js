@@ -30,18 +30,20 @@ function triangles(root) {
   return n;
 }
 
-test('the topic identifies itself and opens with every layer on', () => {
+test('the topic identifies itself and opens with every layer on but the cooler', () => {
   const { topic } = open();
   assert.equal(topic.id, 'cpu');
   assert.equal(topic.timeControls, false);
-  assert.deepEqual(DEFAULT_LAYERS, LAYERS);
-  for (const l of LAYERS) assert.equal(topic.isOn(l), true, l);
+  assert.deepEqual(DEFAULT_LAYERS, LAYERS.filter((l) => l !== 'cooling'));
+  for (const l of DEFAULT_LAYERS) assert.equal(topic.isOn(l), true, l);
+  assert.equal(topic.isOn('cooling'), false);
   assert.equal(topic.bodies.length, data.bodies.length);
   topic.dispose();
 });
 
 test('every built part sits inside the board', () => {
   const { topic, world } = open();
+  topic.setLayer('cooling', true);        // parts are only built once their layer is on
   const board = new THREE.Box3(new THREE.Vector3(-30.01, -1, -20.01), new THREE.Vector3(30.01, 12, 20.01));
   for (const b of topic.bodies) {
     const box = new THREE.Box3().setFromObject(b.mesh);
@@ -112,14 +114,16 @@ test('isolating the cache shows only cache parts and opens the lid', () => {
   topic.dispose();
 });
 
-test('reset brings back all layers and the closed lid', () => {
+test('reset brings back the default layers (cooler off) and the closed lid', () => {
   const { topic } = open();
   topic.isolate('cache');
   topic.reveal('alu');
   topic.update(0.016);
+  topic.setLayer('cooling', true);
   topic.reset();
   topic.update(0.016);
-  for (const l of LAYERS) assert.equal(topic.isOn(l), true, l);
+  for (const l of DEFAULT_LAYERS) assert.equal(topic.isOn(l), true, l);
+  assert.equal(topic.isOn('cooling'), false);
   assert.equal(lidMat(topic).opacity, 1);
   topic.dispose();
 });

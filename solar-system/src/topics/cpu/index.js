@@ -6,6 +6,8 @@ import { createAnimator } from '../shared/animator.js';
 import { createShapes } from './shapes.js';
 import { partBounds } from './validate.js';
 import { createHighlight } from './highlight.js';
+import { createTextures } from './textures.js';
+import { createEnvironment as makeEnvironment } from './environment.js';
 import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
 
 // Selecting a bus or trace lights it together with the parts it joins.
@@ -16,7 +18,8 @@ export const ROUTES = {
   'm2-bus': ['pcie-controller', 'm2-slot'],
   'power-delivery': ['vrm-mosfets', 'socket'],
 };
-export const DEFAULT_LAYERS = ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock', 'cooling'];
+// The cooler is off at first: it hides the chip. Turn on the Cooling layer to fit it.
+export const DEFAULT_LAYERS = ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock'];
 const BG = 0x0a1224;
 const CHIP = [0, 1, 0];                 // centre of the chip, which the lid fade measures the camera's distance from
 const FAR = 22, NEAR = 12;              // lid fully closed beyond FAR units, fully open inside NEAR units
@@ -33,13 +36,26 @@ const radiusOf = (item, paths) => {
   return Math.min(6, Math.max(...max.map((v, i) => v - min[i])) / 2);
 };
 
-export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
-  const shapes = createShapes(THREE, data);
+export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, createEnvironment = makeEnvironment }, data) {
+  const textures = createTextures(THREE);
+  const shapes = createShapes(THREE, data, { textures });
   const root = new THREE.Group();
   world.add(root);
   const lights = [new THREE.HemisphereLight(0xffffff, 0x223355, 1.2), new THREE.DirectionalLight(0xffffff, 1.6)];
   lights[1].position.set(10, 30, 20);
   lights.forEach((l) => scene.add(l));
+  // Realism needs a renderer: shadows from the key light and an environment map for reflections on metal.
+  const shadowsBefore = renderer?.shadowMap?.enabled;
+  let environment = null;
+  if (renderer) {
+    renderer.shadowMap.enabled = true;
+    const key = lights[1];
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 140 });
+    key.shadow.bias = -0.0005; key.shadow.normalBias = 0.05;
+    environment = createEnvironment(THREE, renderer, scene);
+  }
   const background = new THREE.Color(BG);
   scene.background = background;
 
@@ -73,6 +89,11 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
       decorations.set(item.id, d);
       holder.add(d);
     }
+    holder.traverse((o) => {
+      if (!o.isMesh) return;
+      o.receiveShadow = true;
+      o.castShadow = item.id !== 'lid' && item.id !== 'thermal-paste' && item.gen.shape !== 'trace';   // the faded lid must not shade the die
+    });
     holder.position.copy(anchors.get(item.id).position).negate();
     anchors.get(item.id).add(holder);
   }
@@ -210,8 +231,19 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     return paste;
   }
 
+  // The fan only turns while the clock animation runs.
+  let rotor = null;
+  function spinFan(dt) {
+    if (!animator.isRunning('clock') || !layers.isItemVisible('fan')) return false;
+    rotor ??= (() => { let r = null; anchors.get('fan').traverse((o) => { if (o.userData.spin) r = o; }); return r; })();
+    if (!rotor) return false;
+    rotor.rotation.y += dt * 12 * animator.tempo();
+    return true;
+  }
+
   function update(dt) {
     let redraw = false;
+    if (spinFan(dt)) redraw = true;
     const v = lidTarget();
     if (Math.abs(v - lidNow) >= 1e-3) { applyLid(v); redraw = true; }
     if (animator.update(dt)) redraw = true;
@@ -225,7 +257,10 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     world.remove(root);
     lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
     highlight.dispose();
+    environment?.dispose();
+    if (renderer) renderer.shadowMap.enabled = shadowsBefore;
     shapes.dispose();
+    textures.dispose();
     panel?.destroy();
     if (scene.background === background) scene.background = null;
   }

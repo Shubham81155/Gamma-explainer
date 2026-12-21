@@ -2393,7 +2393,7 @@
       "name": "Fan header",
       "type": "component",
       "systems": [
-        "cooling"
+        "io"
       ],
       "aliases": [
         "cpu fan header",
@@ -2422,6 +2422,523 @@
         "role": "plastic"
       },
       "label": "near"
+    },
+    {
+      "id": "heatsink",
+      "name": "Heatsink",
+      "type": "component",
+      "systems": [
+        "cooling"
+      ],
+      "aliases": [
+        "heat sink",
+        "cpu heatsink",
+        "fins",
+        "radiator"
+      ],
+      "summary": "A block of metal fins that sits on the lid and carries the chip's heat away.",
+      "facts": [
+        "Heat flows from the lid into the base, along copper pipes and into thin fins.",
+        "Many thin fins give the air a very large surface to cool.",
+        "Without it a busy chip would overheat within seconds."
+      ],
+      "stats": {},
+      "sizeMm": 110,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              1.85,
+              0
+            ],
+            "size": [
+              22,
+              0.5,
+              22
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -9.1,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -7.699999999999999,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -6.3,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -4.9,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -3.5,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -2.0999999999999996,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -0.7000000000000011,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0.6999999999999993,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              2.0999999999999996,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3.5,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              4.9,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              6.299999999999999,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              7.6999999999999975,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              9.1,
+              4.6,
+              0
+            ],
+            "size": [
+              0.45,
+              5,
+              21.5
+            ],
+            "role": "heatsink"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              2.5,
+              -5
+            ],
+            "radius": 0.5,
+            "height": 21.6,
+            "role": "copper",
+            "axis": "x"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              2.5,
+              0
+            ],
+            "radius": 0.5,
+            "height": 21.6,
+            "role": "copper",
+            "axis": "x"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              2.5,
+              5
+            ],
+            "radius": 0.5,
+            "height": 21.6,
+            "role": "copper",
+            "axis": "x"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fan",
+      "name": "Fan",
+      "type": "component",
+      "systems": [
+        "cooling"
+      ],
+      "aliases": [
+        "cpu fan",
+        "cooling fan",
+        "fan blades"
+      ],
+      "summary": "The fan that blows air through the heatsink's fins.",
+      "facts": [
+        "Moving air carries the heat away from the fins.",
+        "The board speeds the fan up when the chip is busy and slows it when idle.",
+        "In this model it spins only while the clock animation runs."
+      ],
+      "stats": {},
+      "sizeMm": 120,
+      "gen": {
+        "shape": "composite",
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "items": [
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              7.85,
+              -10.4
+            ],
+            "size": [
+              22,
+              1.4,
+              1.2
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              0,
+              7.85,
+              10.4
+            ],
+            "size": [
+              22,
+              1.4,
+              1.2
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -10.4,
+              7.85,
+              0
+            ],
+            "size": [
+              1.2,
+              1.4,
+              20
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "box",
+            "pos": [
+              10.4,
+              7.85,
+              0
+            ],
+            "size": [
+              1.2,
+              1.4,
+              20
+            ],
+            "role": "plastic"
+          },
+          {
+            "shape": "cyl",
+            "pos": [
+              0,
+              7.85,
+              0
+            ],
+            "radius": 1.6,
+            "height": 1.4,
+            "role": "plastic",
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              5.3,
+              7.85,
+              0
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              1.5707963267948966,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3.304495949851288,
+              7.85,
+              4.1437068570805575
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              0.6731984257692414,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1.1793609499684659,
+              7.85,
+              5.167117934563665
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -0.2243994752564138,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -4.7751349998828205,
+              7.85,
+              2.2995838173230587
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -1.121997376282069,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -4.775134999882821,
+              7.85,
+              -2.2995838173230574
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -2.019595277307724,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              -1.1793609499684672,
+              7.85,
+              -5.167117934563665
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -2.9171931783333793,
+              0.35
+            ],
+            "spin": true
+          },
+          {
+            "shape": "box",
+            "pos": [
+              3.3044959498512867,
+              7.85,
+              -4.143706857080558
+            ],
+            "size": [
+              2.6,
+              0.12,
+              7.2
+            ],
+            "role": "plastic",
+            "rot": [
+              0,
+              -3.8147910793590345,
+              0.35
+            ],
+            "spin": true
+          }
+        ]
+      }
     },
     {
       "id": "die",

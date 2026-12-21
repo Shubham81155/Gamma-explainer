@@ -18,7 +18,7 @@ export const ROLES = {
   heatsink: { color: 0x9aa1ab, metalness: 0.8, roughness: 0.4 },
 };
 
-export function createShapes(THREE, data) {
+export function createShapes(THREE, data, { textures = null } = {}) {
   const layerColour = new Map(data.systems.map((s) => [s.id, new THREE.Color(s.colour)]));
   const paths = new Map((data.paths ?? []).map((p) => [p.id, p]));
   const materials = new Map();           // part id -> its main material
@@ -28,6 +28,7 @@ export function createShapes(THREE, data) {
     const r = ROLES[role];
     if (!r) throw new Error(`unknown role: ${role}`);
     const m = new THREE.MeshStandardMaterial({ color: r.color, metalness: r.metalness, roughness: r.roughness });
+    if (textures && role === 'copper') { m.map = textures.copperDetail; m.color.set(0xffffff); }
     disposables.push(m);
     return m;
   };
@@ -36,6 +37,8 @@ export function createShapes(THREE, data) {
     const colour = PART_COLOUR[item.id] !== undefined ? new THREE.Color(PART_COLOUR[item.id]) : layerColour.get(item.systems[0]).clone();
     const m = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.6, metalness: 0.15, ...(METAL[item.id] ?? {}) });
     if (item.id === 'lid') { m.transparent = true; }
+    const mapped = { motherboard: 'board', die: 'die', lid: 'lidBrushed' }[item.id];
+    if (textures && mapped) { m.map = textures[mapped]; m.color.set(0xffffff); }
     if (item.systems[0] === 'cores' || item.systems[0] === 'cache') { m.emissive = colour.clone(); m.emissiveIntensity = 0.12; }
     materials.set(item.id, m);
     disposables.push(m);
@@ -84,8 +87,8 @@ export function createShapes(THREE, data) {
   }
   function primitive(g, m, at = [0, 0, 0]) {
     const pos = g.pos.map((v, i) => v + at[i]);
-    if (g.shape === 'box') { const o = new THREE.Mesh(geo(new THREE.BoxGeometry(...g.size)), m); o.position.set(...pos); return o; }
-    if (g.shape === 'cyl') { const o = new THREE.Mesh(geo(cylGeometry(g)), m); o.position.set(...pos); return o; }
+    if (g.shape === 'box') { const o = new THREE.Mesh(geo(new THREE.BoxGeometry(...g.size)), m); o.position.set(...pos); if (g.rot) o.rotation.set(...g.rot); return o; }
+    if (g.shape === 'cyl') { const o = new THREE.Mesh(geo(cylGeometry(g)), m); o.position.set(...pos); if (g.rot) o.rotation.set(...g.rot); return o; }
     if (g.shape === 'grid') {
       const [nx, nz] = g.count, [w, h, d] = g.size, cx = w / nx, cz = d / nz;
       const o = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(cx * 0.45, h, cz * 0.45)), m, nx * nz);
@@ -105,11 +108,17 @@ export function createShapes(THREE, data) {
     if (g.shape === 'composite') {
       const group = new THREE.Group();
       const fallback = layerColour.get(item.systems[0]).clone();
+      // Items marked `spin` go in a rotor group that turns about the vertical axis through the board's origin (the chip's centre).
+      let firstMaterial;
+      const rotor = new THREE.Group();
+      rotor.userData.spin = true;
       for (const it of g.items) {
         const m = it.role ? roleMaterial(it.role) : (() => { const x = new THREE.MeshStandardMaterial({ color: fallback, roughness: 0.6, metalness: 0.15 }); disposables.push(x); return x; })();
-        group.add(primitive(it, m, g.pos));
+        firstMaterial ??= m;
+        (it.spin ? rotor : group).add(primitive(it, m, g.pos));
       }
-      materials.set(item.id, group.children[0]?.material);
+      if (rotor.children.length) group.add(rotor);
+      materials.set(item.id, firstMaterial);
       group.traverse((o) => { o.userData.partId = item.id; });
       return group;
     }

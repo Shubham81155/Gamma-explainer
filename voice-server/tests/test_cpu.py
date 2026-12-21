@@ -91,7 +91,7 @@ for text, pid in [("what does the FPU do", "fpu"), ("what is branch prediction",
                   ("what is the TLB", "tlb"), ("show the memory controller", "memory-controller"), ("what does the load store unit do", "load-store"),
                   ("tell me about the integrated graphics", "integrated-graphics"), ("what is the thermal paste", "thermal-paste"), ("show me the vector unit", "vector-unit"),
                   ("where is the lever", "retention-lever"), ("tell me about the rear ports", "rear-io"), ("show the m2 slot", "m2-slot"), ("what are the chokes", "vrm-chokes"),
-                  ("show the vrm", "vrm-mosfets"), ("tell me about the ring", "ring-interconnect")]:
+                  ("show the vrm", "vrm-mosfets"), ("show the fan", "fan"), ("what does the heatsink do", "heatsink"), ("where is the cpu fan header", "fan-header"), ("show the vrm heatsink", "vrm-heatsink"), ("tell me about the ring", "ring-interconnect")]:
     ok(f"{text!r} selects {pid}", first(ask(text)) == ("select", (("id", pid),)))
 ok("'what does the FPU do' explains it", "decimal" in says(ask("what does the FPU do")))
 ok("'show the cooling' isolates the cooling layer", first(ask("show the cooling")) == ("isolate", (("id", "cooling"),)))
