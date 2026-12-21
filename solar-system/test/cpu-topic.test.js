@@ -169,3 +169,54 @@ test('in AR the lid fades by distance in the chip\'s own units, not in metres', 
   assert.equal(topic.materialOf('lid').opacity, 0);
   topic.dispose();
 });
+
+const internalsOfCore0 = () => data.bodies.filter((b) => b.systems.includes('core-internals') && b.gen.pos && b.gen.pos[0] < -2.7 && b.gen.pos[2] < -1.9);
+const decorOf = (topic, id) => { let found = null; topic.bodies.find((b) => b.def.id === id).mesh.traverse((o) => { if (o.isInstancedMesh && o.userData.decor) found = o; }); return found; };
+
+test('cores 1 to 3 are drawn with the same internal layout as core 0, as decoration', () => {
+  const { topic } = open();
+  const n = internalsOfCore0().length;
+  assert.ok(n >= 15, `core 0 internals: ${n}`);
+  for (const id of ['core-1', 'core-2', 'core-3']) assert.equal(decorOf(topic, id).count, n, id);
+  assert.equal(decorOf(topic, 'core-0'), null);
+  topic.dispose();
+});
+
+test('tapping a decorated core selects the core, never an internal of core 0', () => {
+  const { topic } = open();
+  topic.reveal('alu');
+  topic.update(0.016);
+  assert.equal(topic.pick(down(0.5, -3.7)), 'core-1');
+  assert.equal(topic.pick(down(-5.7, 0.0)), 'core-2');
+  topic.dispose();
+});
+
+test('the decoration follows the Core internals layer', () => {
+  const { topic } = open();
+  assert.equal(decorOf(topic, 'core-1').visible, true);
+  topic.setLayer('core-internals', false);
+  assert.equal(decorOf(topic, 'core-1').visible, false);
+  assert.equal(topic.isItemVisible('core-1'), true);
+  topic.setLayer('core-internals', true);
+  assert.equal(decorOf(topic, 'core-1').visible, true);
+  topic.dispose();
+});
+
+test('isolating the core internals opens the lid and shows only those parts', () => {
+  const { topic } = open();
+  topic.isolate('core-internals');
+  topic.update(0.016);
+  assert.equal(lidMat(topic).opacity, 0);
+  const ids = topic.visibleIds();
+  assert.ok(ids.length >= 15);
+  for (const id of ids) assert.ok(data.bodies.find((b) => b.id === id).systems.includes('core-internals'), id);
+  topic.dispose();
+});
+
+test('revealing a core internal opens the lid', () => {
+  const { topic } = open();
+  topic.reveal('fpu');
+  topic.update(0.016);
+  assert.equal(lidMat(topic).opacity, 0);
+  topic.dispose();
+});

@@ -161,8 +161,27 @@ export function createShapes(THREE, data) {
     return obj;
   }
 
+  // The internals of one core drawn as a single non-labelled instanced mesh (for the cores that are not shown part by part).
+  // `templates` are the box parts of the detailed core; `offset` moves them onto another core. Taps on it select `coreId`.
+  function decorate(coreId, templates, offset) {
+    const mat = new THREE.MeshStandardMaterial({ color: layerColour.get('core-internals').clone(), roughness: 0.6, metalness: 0.15, emissive: layerColour.get('core-internals').clone(), emissiveIntensity: 0.1 });
+    disposables.push(mat);
+    const mesh = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(1, 1, 1)), mat, templates.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+    templates.forEach((t, i) => {
+      p.set(t.gen.pos[0] + offset[0], t.gen.pos[1] + offset[1], t.gen.pos[2] + offset[2]);
+      sc.set(...t.gen.size);
+      mesh.setMatrixAt(i, m.compose(p, q, sc));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.userData.decor = true;
+    mesh.userData.partId = coreId;
+    return mesh;
+  }
+
   return {
     build,
+    decorate,
     materialOf: (id) => materials.get(id),
     pathPoints: (id) => paths.get(id)?.points,
     dispose() { disposables.forEach((d) => d.dispose()); disposables.length = 0; materials.clear(); },

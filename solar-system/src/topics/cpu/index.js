@@ -49,9 +49,21 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     return { def: item, mesh: anchor, radius: radiusOf(item, data.paths) };
   });
 
+  // The internals of core 0 (box parts inside its footprint) are copied onto the other cores as decoration.
+  const core0 = data.bodies.find((i) => i.id === 'core-0');
+  const core0Internals = core0 ? data.bodies.filter((i) => i.systems.includes('core-internals') && i.gen.shape === 'box'
+    && Math.abs(i.gen.pos[0] - core0.gen.pos[0]) <= core0.gen.size[0] / 2 && Math.abs(i.gen.pos[2] - core0.gen.pos[2]) <= core0.gen.size[2] / 2) : [];
+  const decorations = new Map();          // core id -> its decoration mesh
+
   function buildItem(item) {
     const holder = new THREE.Group();     // parts are generated in board space, so the holder is offset back from the anchor
     holder.add(shapes.build(item));
+    if (item.decor === 'core-internals') {
+      const offset = item.gen.pos.map((v, i) => v - core0.gen.pos[i]);
+      const d = shapes.decorate(item.id, core0Internals, offset);
+      decorations.set(item.id, d);
+      holder.add(d);
+    }
     holder.position.copy(anchors.get(item.id).position).negate();
     anchors.get(item.id).add(holder);
   }
@@ -87,7 +99,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   const openLid = () => { lidForced = true; };
 
   let disposed = false;
-  const changed = () => { panel?.sync(layers.isOn); ui?.layersChanged?.(); };
+  const syncDecor = () => { for (const d of decorations.values()) d.visible = layers.isOn('core-internals'); };
+  const changed = () => { syncDecor(); panel?.sync(layers.isOn); ui?.layersChanged?.(); };
 
   // ---- animations: opt-in, nothing runs until asked ----
   const { modules, prerequisites } = createCpuAnimations({
@@ -122,7 +135,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   function isolate(id) {
     const ok = layers.isolate(id);
     if (ok) {
-      if (id === 'cores' || id === 'cache') openLid();
+      if (id === 'cores' || id === 'cache' || id === 'core-internals') openLid();
       changed();
       const s = data.systems.find((x) => x.id === id);
       ui?.showInfo?.(infoOfSystem(s));
