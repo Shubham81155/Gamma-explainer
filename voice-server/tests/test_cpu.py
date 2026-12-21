@@ -56,7 +56,11 @@ for text, lid in [("show the cache", "cache"), ("show me the cores", "cores"), (
     ok(f"{text!r} isolates {lid}", first(r) == ("isolate", (("id", lid),)))
 ok("'hide the package' hides the package layer", first(ask("hide the package")) == ("layer", (("id", "package"), ("visible", False))))
 ok("'turn on the cache' shows the cache layer", first(ask("turn on the cache")) == ("layer", (("id", "cache"), ("visible", True))))
-ok("'what does the cache do' explains the layer", first(ask("what does the cache do"))[0] == "isolate")
+r = ask("what does the cache do")
+ok("'what does the cache do' explains the layer without changing the view", r.matched == "system" and not (names(r) & COMMANDS) and len(r.say) >= 3)
+ok("'tell me about the cache' explains without isolating", not (names(ask("tell me about the cache")) & COMMANDS))
+for text in ("what is a cache", "what is a cache miss", "what is the cache hit rate", "what is a core", "what are multiple cores"):
+    ok(f"{text!r} does not change the view", not (names(ask(text, selected="alu")) & COMMANDS))
 ok("'show all the layers' turns every layer on", [a["args"]["id"] for a in ask("show all the layers").actions] == LAYERS)
 ok("'show everything' resets", ask("show everything").matched == "reset")
 
@@ -71,6 +75,15 @@ for text in ("stop", "stop the animation", "enough"):
 ok("'stop the clock' stops the clock", first(ask("stop the clock")) == ("animate", (("id", "clock"), ("on", False))))
 ok("'faster' raises the tempo", first(ask("faster")) == ("tempo", (("direction", "up"),)))
 ok("'slow down' lowers the tempo", first(ask("slow down")) == ("tempo", (("direction", "down"),)))
+
+# ---- parts whose names contain an animation phrase ----
+for text, pid in [("show the clock tree", "clock-tree"), ("show the clock wires", "clock-tree"), ("show me an instruction decoder", "instruction-decoder"),
+                  ("show the clock generator", "clock"), ("show core 1", "core-1"), ("show core one", "core-1"), ("show core 0", "core-0"),
+                  ("show core two", "core-2"), ("show core three", "core-3")]:
+    ok(f"{text!r} selects {pid}", first(ask(text)) == ("select", (("id", pid),)))
+ok("'make the clock tick faster' changes the tempo", first(ask("make the clock tick faster")) == ("tempo", (("direction", "up"),)))
+ok("'show me the cores working on mars' is not an animation", "animate" not in names(ask("show me the cores working on mars")))
+ok("'run an instruction now' still starts it", first(ask("run an instruction now")) == ("animate", (("id", "fetch-execute"), ("on", True))))
 
 # ---- phrases that must NOT be commands ----
 for text in ("my computer is slow", "why is the clock important", "what is a clock cycle", "how fast is the clock", "tell me about mars",

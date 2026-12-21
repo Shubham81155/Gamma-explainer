@@ -372,9 +372,7 @@
       ],
       "aliases": [
         "core zero",
-        "first core",
-        "core 1",
-        "core one"
+        "first core"
       ],
       "summary": "The first core, shown enlarged so you can see what is inside a core.",
       "facts": [
@@ -407,7 +405,7 @@
       ],
       "aliases": [
         "second core",
-        "core two"
+        "core one"
       ],
       "summary": "The second core. It is a copy of the first.",
       "facts": [
@@ -439,7 +437,7 @@
       ],
       "aliases": [
         "third core",
-        "core three"
+        "core two"
       ],
       "summary": "The third core, another copy of the first.",
       "facts": [
@@ -471,7 +469,7 @@
       ],
       "aliases": [
         "fourth core",
-        "core four"
+        "core three"
       ],
       "summary": "The fourth core.",
       "facts": [
@@ -899,7 +897,7 @@
       ],
       "summary": "The clock generator that sets the pace for the whole chip.",
       "facts": [
-        "The clock ticks billions of times each second.",
+        "The board's clock keeps a steady beat, and the chip multiplies it up to billions of ticks each second.",
         "Each tick, every part of the chip moves one step.",
         "A faster clock means more steps every second, but also more heat."
       ],

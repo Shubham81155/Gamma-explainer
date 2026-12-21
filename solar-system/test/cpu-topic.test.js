@@ -153,3 +153,19 @@ test('the info rows say how big the real part is', () => {
   assert.ok(rows.some(([k, v]) => /size/i.test(k) && /mm/.test(v)));
   topic.dispose();
 });
+
+test('in AR the lid fades by distance in the chip\'s own units, not in metres', () => {
+  const world = new THREE.Group();
+  const scene = new THREE.Scene(); scene.add(world);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  const k = 0.012;                       // AR: one scene unit is 1.2 cm
+  world.scale.setScalar(k);
+  world.position.set(0, 0, -1);          // placed a metre in front of the viewer
+  camera.position.set(0, 0.5, 0);        // about 42 units from the chip: far
+  const topic = createCpuTopic({ THREE, world, scene, camera }, data);
+  assert.equal(topic.materialOf('lid').opacity, 1);
+  camera.position.set(0, 0.012 * 3, -1 + 0.012 * 4);   // 5 scene units from the chip: close
+  assert.equal(topic.update(0.016), true);
+  assert.equal(topic.materialOf('lid').opacity, 0);
+  topic.dispose();
+});

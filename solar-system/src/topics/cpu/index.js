@@ -73,7 +73,14 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   let lidForced = false;                  // a part under the lid was asked for: keep the lid open until reset
   let lidNow = 1;
   const chip = new THREE.Vector3(...CHIP);
-  const lidTarget = () => (lidForced ? 0 : lidOpacity(camera.position.distanceTo(chip)));
+  // Distance is measured in the chip's own units, so it still works in AR where the whole `world` is scaled down to table size.
+  const chipWorld = new THREE.Vector3();
+  const lidTarget = () => {
+    if (lidForced) return 0;
+    root.updateWorldMatrix(true, false);
+    chipWorld.copy(chip).applyMatrix4(root.matrixWorld);
+    return lidOpacity(camera.position.distanceTo(chipWorld) / (root.getWorldScale(new THREE.Vector3()).x || 1));
+  };
   function applyLid(v) {
     lidNow = v;
     const m = shapes.materialOf('lid');

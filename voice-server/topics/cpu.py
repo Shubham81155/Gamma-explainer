@@ -104,6 +104,20 @@ def _animation_in(t):
     return best[0] if best else None
 
 
+_FILLER = r"(?:(?:me|the|a|an|my|it|this|that) )*"
+
+
+def _animation_command(c):
+    """The animation a sentence asks for, or None. The sentence must be just a start verb, fillers and the animation phrase, so a
+    part name that contains the phrase ("the clock tree") or a longer sentence ("the cores working on mars") is never a command."""
+    start = "|".join(re.escape(v) for v in sorted(START, key=len, reverse=True))
+    for aid, aliases in ANIMATIONS.items():
+        alt = "|".join(re.escape(a) for a in sorted(aliases, key=len, reverse=True))
+        if re.fullmatch(rf"(?:{start}) {_FILLER}(?:{alt})(?: now| again)?", c) or c in {a for a in aliases if a not in BARE_OK}:
+            return aid
+    return None
+
+
 def animation_rules(t):
     """Start / stop an animation or change its tempo. Only imperative sentences count, so questions fall through."""
     c = _command(t)
@@ -118,12 +132,12 @@ def animation_rules(t):
             return [("animate", {"id": aid, "on": False})], [f"Stopping the {ANIM_NAMES[aid]}."], "animate-stop"
         if rest in STOP_ALL_REST:
             return [("animate", {"id": "all", "on": False})], ["Everything stopped."], "animate-stop"
-    if c in TEMPO_UP:
+    if c in TEMPO_UP or (_starts(c, ("make", "go", "run")) and c.endswith(" faster")):
         return [("tempo", {"direction": "up"})], ["Faster."], "tempo"
-    if c in TEMPO_DOWN:
+    if c in TEMPO_DOWN or (_starts(c, ("make", "go", "run")) and c.endswith(" slower")):
         return [("tempo", {"direction": "down"})], ["Slower."], "tempo"
-    aid = _animation_in(c)
-    if aid and (_starts(c, START) or c in {a for a in ANIMATIONS[aid] if a not in BARE_OK}):
+    aid = _animation_command(c)
+    if aid:
         return [("animate", {"id": aid, "on": True})], [f"Showing the {ANIM_NAMES[aid]}."], "animate"
     return None
 
@@ -150,7 +164,13 @@ def rules(t, topic, mentioned, form):
     if has(t, *EXPLAIN):
         if mentioned and form == sform:
             return None
-        return [("isolate", {"id": sid})], [s["summary"]] + list(s["facts"]), "system"
+        rest = t
+        for p in sorted(EXPLAIN, key=len, reverse=True):
+            rest = re.sub(r"\b" + re.escape(p) + r"\b", " ", rest, count=1)
+        rest = re.sub(r"\b(?:a|an|the|all|about|do|does|work|works|mean|means)\b", " ", rest)
+        if " ".join(rest.split()) != sform:
+            return None                   # "what is a cache miss": a question about something more specific than the layer
+        return [], [s["summary"]] + list(s["facts"]), "system"
     if has(t, *SHOW):
         return [("isolate", {"id": sid})], [f"Showing the {name}.", s["summary"]], "isolate"
     return None

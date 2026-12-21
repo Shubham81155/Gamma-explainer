@@ -4,7 +4,7 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
 
     mic audio -> STT (Whisper on onnxruntime) -> scripted lesson rules -> (fallback) local LLM via Ollama -> TTS (Piper) -> browser
 
-- `topics/`  one module per topic (`solar_system.py`) plus `base.py` (the `Topic` definition) and `__init__.py` (registry:
+- `topics/`  one module per topic (`solar_system.py`, `cpu.py`) plus `base.py` (the `Topic` definition) and `__init__.py` (registry:
   `get(id)`, `find_body(id)`, `register(topic)`). A topic carries its lesson data and its own wording, attribute questions and
   superlatives. The browser sends `"topic": "<id>"` with each voice message (`utterance.end` and `text`); missing, unknown or
   non-string means `solar-system`. Actions are validated against the active topic's ids, and speed/pause/play only exist for
@@ -13,7 +13,7 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
   bare topic name answers with a `topic` action (`{"id": "solar-system"}`); "main menu" / "start screen" / "back to the start"
   answers with `{"id": "home"}`. Topics listed in `topics.COMING_SOON` (empty now) get a spoken "isn't
   ready yet" and no action.
-  A topic may add its own commands through `Topic.rules` and `Topic.actions` (none of the registered topics do now). `topic` ids are
+  A topic may add its own commands through `Topic.rules` and `Topic.actions` (the CPU does: layer, isolate, animate and tempo). `topic` ids are
   validated: only `home` or a registered topic.
 - `lesson.py`  rules that answer from the active topic's data (default: `solar-system/src/data/solar-system.json`) (commands, moons/year/day/distance,
   "which planet has the shortest day", "tell me about X", fact lookup). No LLM involved, so first audio in ~0.1-0.5 s.
@@ -45,6 +45,7 @@ Latency: about 3-4.5 s to first audio for retrieved answers on this CPU (scripte
 
 ## Tests
     .venv\Scripts\python.exe -I tests/test_lesson_rules.py   # pins the solar-system rule answers (asserts), no models needed
+    .venv\Scripts\python.exe -I tests/test_cpu.py            # CPU parts, layers, animation commands, phrase collisions
     .venv\Scripts\python.exe -I tests/test_topics.py         # topic registry and topic-aware rules/actions
     .venv\Scripts\python.exe -I tests/test_topic_routing.py  # per-topic LLM intent prompt, memory name lookups
     .venv\Scripts\python.exe -I tests/test_navigation.py     # open a topic, coming-soon topics, back to the landing
