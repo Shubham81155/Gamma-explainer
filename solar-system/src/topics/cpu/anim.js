@@ -53,7 +53,14 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
   }
   const unglowAll = () => { for (const id of saved.keys()) glow(id, false); saved.clear(); };
   let lastCaption = null;
-  const say = (text) => { if (text !== lastCaption) { lastCaption = text; caption(text); } };
+  // Each animation has its own caption slot; the one that started most recently is shown, so two together do not fight over the text.
+  const texts = new Map(), order = [];
+  const sayFor = (id) => (text) => {
+    if (text == null) { texts.delete(id); const i = order.indexOf(id); if (i >= 0) order.splice(i, 1); }
+    else { texts.set(id, text); if (!order.includes(id)) order.push(id); }
+    const top = order.length ? texts.get(order[order.length - 1]) : null;
+    if (top !== lastCaption) { lastCaption = top; caption(top); }
+  };
 
   const needs = (...layers) => () => { layers.forEach((l) => setLayer(l, true)); openLid(); };
   const prerequisites = {
@@ -66,11 +73,12 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
   // A module that owns one set of streams, created on start and removed on stop.
   function streamModule(id, specsFor, onFrame, onStop = () => {}) {
     let streams = null, clock = 0;
+    const say = sayFor(id);
     return {
       id,
       start() { clock = 0; streams = createStreams(THREE, root, specsFor(() => clock), { name: id }); },
       stop() { streams?.dispose(); streams = null; unglowAll(); say(null); onStop(); },
-      update(dt, _t, tempo) { clock += dt * tempo; onFrame(clock); streams?.update(clock); },
+      update(dt, _t, tempo) { clock += dt * tempo; onFrame(clock, say); streams?.update(clock); },
     };
   }
 
@@ -90,7 +98,7 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
       id: stage, points: segments[stage], count: 1, speed: L / STAGE_SECONDS, gap: 3 * L, offset: -i / 4,
       size: 0.35, colour: 0xffe27a, trail: 4, isVisible: () => currentStage === stage,
     };
-  }), (t) => {
+  }), (t, say) => {
     currentStage = stageAt(t);
     const chain = STAGE_CHAIN[currentStage];
     const p = (t % STAGE_SECONDS) / STAGE_SECONDS;
@@ -101,14 +109,14 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
 
   // ---- clock tick ----
   const clockModule = {
-    id: 'clock', clock: 0,
+    id: 'clock', clock: 0, say: sayFor('clock'),
     start() { this.clock = 0; },
-    stop() { unglowAll(); say(null); },
+    stop() { unglowAll(); this.say(null); },
     update(dt, _t, tempo) {
       this.clock += dt * tempo;
       const on = tickAt(this.clock);
       for (const id of CLOCK_PARTS) glow(id, on);
-      say(on ? 'Tick: every part takes one step' : 'Waiting for the next tick');
+      this.say(on ? 'Tick: every part takes one step' : 'Waiting for the next tick');
     },
   };
 
@@ -122,7 +130,7 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
       { id: 'hit', points: hitPath, count: 1, speed: lh / HIT.seconds, gap: lh * (HIT.period / HIT.seconds - 1), size: 0.4, colour: 0x66ff99, trail: 4, isVisible: () => true },
       { id: 'miss', points: missPath, count: 1, speed: lm / MISS.seconds, gap: lm * (MISS.period / MISS.seconds - 1), size: 0.4, colour: 0xff6655, trail: 4, isVisible: () => true },
     ];
-  }, (t) => {
+  }, (t, say) => {
     const { hit, miss } = cacheProgress(t);
     glow('l1-cache', hit > 0 && hit < 1);
     glow('ram', miss >= 0.5 && miss < 1);
@@ -131,13 +139,13 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
 
   // ---- multicore ----
   const multicoreModule = {
-    id: 'multicore', clock: 0,
+    id: 'multicore', clock: 0, say: sayFor('multicore'),
     start() { this.clock = 0; },
-    stop() { unglowAll(); say(null); },
+    stop() { unglowAll(); this.say(null); },
     update(dt, _t, tempo) {
       this.clock += dt * tempo;
       for (let i = 0; i < 4; i++) glow(CORES[i], 0.5 + 0.5 * Math.sin(2 * Math.PI * (this.clock + i * 0.25)));
-      say('Four cores work at once, each on its own job');
+      this.say('Four cores work at once, each on its own job');
     },
   };
 

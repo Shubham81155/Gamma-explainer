@@ -201,3 +201,21 @@ test('starting an animation turns the core internals back on too', () => {
   assert.equal(topic.isOn('core-internals'), true);
   topic.dispose();
 });
+
+test('final review: two animations at once give a steady caption, not one that flips every frame', () => {
+  const world = new THREE.Group();
+  const scene = new THREE.Scene(); scene.add(world);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  const captions = [];
+  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { showCaption: (t) => captions.push(t) } }, data);
+  topic.animate('clock', true);
+  topic.animate('multicore', true);
+  for (let i = 0; i < 20; i++) topic.update(0.05);
+  const flips = captions.filter((t, i) => i && t !== captions[i - 1]).length;
+  assert.ok(flips <= 4, `caption changed ${flips} times in 20 frames`);
+  assert.ok(captions.at(-1)?.startsWith('Four cores'), 'the most recently started animation is captioned');
+  topic.animate('multicore', false);
+  topic.update(0.05);
+  assert.ok(captions.at(-1)?.match(/^(Tick|Waiting)/), 'the caption falls back to the one still running');
+  topic.dispose();
+});

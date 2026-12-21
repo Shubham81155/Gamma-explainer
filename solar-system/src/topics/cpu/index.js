@@ -286,9 +286,9 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     labelInfo: (body, _camera, distance) => {
       const item = body.def;
       if (!layers.isItemVisible(item.id)) return null;
-      if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
       if (covered(item.id)) return null;
       if (item.id === 'lid' && lidNow < 0.5) return null;      // a faded lid has nothing to label
+      if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
       const scale = root.getWorldScale(new THREE.Vector3()).x || 1;
       if (item.label === 'near' && distance / scale > 30) return null;
       return { show: true, priority: Math.min(60, Math.sqrt(item.sizeMm ?? 4) * 3) };

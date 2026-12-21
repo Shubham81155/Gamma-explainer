@@ -261,3 +261,15 @@ test('labels: the lid label goes with the lid, and the big flat parts are labell
   assert.equal(body('ram').labelAnchor, undefined, 'other parts keep the default');
   topic.dispose();
 });
+
+test('final review: a hovered die part is not labelled once the lid has closed over it', () => {
+  const { topic } = open([0, 40, 0]);
+  const fpu = topic.bodies.find((b) => b.def.id === 'fpu');
+  topic.reveal('fpu'); topic.update(0.016);
+  topic.hover('fpu');
+  assert.equal(topic.labelInfo(fpu, null, 15)?.show, true);
+  topic.reset(); topic.update(0.016);
+  topic.hover('fpu');
+  assert.equal(topic.labelInfo(fpu, null, 60), null);
+  topic.dispose();
+});

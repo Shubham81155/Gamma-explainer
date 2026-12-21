@@ -336,9 +336,10 @@ function frame(_time, xrFrame) {
         const dist = vp.distanceTo(camera.position);
         vp.project(camera);
         const st = vp.z < 1 ? labelState(activeTopic, b, selected, camera, dist) : { show: false };
-        b.labelShown = false;
         if (!st.show) continue;
-        const w = b.labelW ??= b.label.offsetWidth || 60, h = b.labelH ??= b.label.offsetHeight || 20;
+        // A hidden label has no size: show it first so it can be measured, and keep only a real measurement.
+        if (!b.labelW) { b.label.style.display = ''; if (b.label.offsetWidth) { b.labelW = b.label.offsetWidth; b.labelH = b.label.offsetHeight; } }
+        const w = b.labelW || 60, h = b.labelH || 20;
         cands.push({ id: b.def.id, body: b, x: (vp.x * 0.5 + 0.5) * innerWidth, y: (-vp.y * 0.5 + 0.5) * innerHeight - h, w, h, priority: st.priority, selected: b === selected, ax: (vp.x * 0.5 + 0.5) * innerWidth, ay: (-vp.y * 0.5 + 0.5) * innerHeight });
       }
       const placed = placeLabels(cands, { width: innerWidth, height: innerHeight });
