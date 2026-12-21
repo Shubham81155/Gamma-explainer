@@ -18,10 +18,10 @@ export const paths = [
 export const board = [
   part('motherboard', 'Motherboard', ['package'], { shape: 'slab', pos: [0, -0.4, 0], size: [60, 0.8, 40] },
     'The large circuit board that everything plugs into.',
-    ['It connects the CPU to memory, storage and the rest of the computer.', 'Thin copper tracks inside the board carry signals between parts.', 'This model shows only a small part of a real board.'], 244, ['board', 'mainboard', 'circuit board', 'pcb']),
+    ['It connects the CPU to memory, storage and the rest of the computer.', 'Thin copper tracks inside the board carry signals between parts.', 'This model shows only a small part of a real board.'], 244, ['board', 'mainboard', 'circuit board', 'pcb'], { labelAt: [-26, 0.4, 17.5] }),
   part('socket', 'Socket', ['package'], { shape: 'slab', pos: [0, 0.25, 0], size: [26, 0.5, 26] },
     'The holder on the board that the chip sits in.',
-    ['The socket lines up the chip\'s contacts with the board.', 'Its tiny springy contacts press against the chip\'s underside so every connection touches.'], 55, ['cpu socket', 'holder']),
+    ['The socket lines up the chip\'s contacts with the board.', 'Its tiny springy contacts press against the chip\'s underside so every connection touches.'], 55, ['cpu socket', 'holder'], { labelAt: [-6, 0.5, 13.2] }),
   part('retention-lever', 'Socket lever', ['package'], comp([13.4, 0.9, 0], [cyl([0, 0, 0], 0.22, 20, 'silver', 'z'), box([0, 0, 10.5], [0.5, 0.5, 3.2], 'silver')]),
     'The metal lever that clamps the chip into the socket.',
     ['Lifting the lever releases the chip; pushing it down locks the chip against the contacts.', 'Clamping evenly matters because a chip has over a thousand contacts.'], 60, ['retention lever', 'lever', 'clamp', 'socket lever']),

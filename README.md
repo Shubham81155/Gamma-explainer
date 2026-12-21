@@ -11,9 +11,12 @@ Everything runs on your own machine: speech recognition, the language model and 
 - **Solar System.** Eight planets, the Sun and the Moon on orbits, with a speed slider, orbit lines, labels and a guided tour.
   Click a planet for its facts, or ask Gamma: "how many moons does Jupiter have?", "which planet has the shortest day?",
   "tell me more about Mars".
-- **CPU.** A schematic processor on a motherboard. Zoom in and the lid fades to show the die: cores, caches, memory controller and
-  more, about 26 tappable parts in five layers. Ask "what does the ALU do", "show the cache", or watch "run an instruction", "show a cache miss",
-  "show the clock", "show multicore". Animations only run when you ask.
+- **CPU.** A schematic processor on a full motherboard: 74 tappable parts in eight layers (package, cores, core internals, cache, memory and buses,
+  I/O, power and clock, cooling). Every visible part has a label that never overlaps another; small parts label when you move close. Hover or tap
+  a part to outline it; tapping a bus lights the bus and the parts it joins. Zoom in and the lid fades to show the die, or drag the **Explode** slider
+  to lift the layers apart. The **Cooling** layer (off at first) fits a heatsink and fan. Ask "what does the ALU do", "show the cache",
+  "show the cooling", or watch "run an instruction", "show a cache miss", "show the clock", "show multicore". Animations only run when you ask.
+  Everything, including the board and metal surfaces, is generated in code: no downloaded models or textures.
 - **Voice.** Talk to Gamma by microphone. She answers from the lesson data first (fast), then from a local knowledge base built
   from NASA and Wikipedia text (with sources shown), and only then from a small local language model.
 - **Memory.** Gamma remembers what you covered so "tell me more" continues across visits. "What do you remember?" and

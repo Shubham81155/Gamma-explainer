@@ -243,3 +243,21 @@ test('labels: big parts are labelled from afar, small ones only up close, and hi
   assert.ok(topic.labelInfo(body('motherboard'), null, 20).priority > topic.labelInfo(body('alu'), null, 15).priority);
   topic.dispose();
 });
+
+test('labels: the lid label goes with the lid, and the big flat parts are labelled at an edge, not on top of the chip', () => {
+  const { topic } = open([0, 40, 0]);
+  const body = (id) => topic.bodies.find((b) => b.def.id === id);
+  assert.equal(topic.labelInfo(body('lid'), null, 60)?.show, true);
+  topic.reveal('alu');
+  topic.update(0.016);
+  assert.equal(topic.labelInfo(body('lid'), null, 15), null, 'a faded lid has no label');
+  for (const id of ['motherboard', 'socket']) {
+    const b = body(id);
+    assert.ok(b.labelAnchor, `${id} has a label anchor`);
+    topic.update(0.016);
+    const p = b.labelAnchor.getWorldPosition(new THREE.Vector3());
+    assert.ok(Math.abs(p.x) > 9 || Math.abs(p.z) > 9, `${id} label point is outside the die area: ${p.toArray()}`);
+  }
+  assert.equal(body('ram').labelAnchor, undefined, 'other parts keep the default');
+  topic.dispose();
+});

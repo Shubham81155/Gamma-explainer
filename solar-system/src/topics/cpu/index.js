@@ -71,7 +71,14 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     anchor.visible = false;
     root.add(anchor);
     anchors.set(item.id, anchor);
-    return { def: item, mesh: anchor, radius: radiusOf(item, data.paths) };
+    const body = { def: item, mesh: anchor, radius: radiusOf(item, data.paths) };
+    if (item.labelAt) {                   // big flat parts are labelled at an edge, so the label does not sit on the chip
+      const point = new THREE.Object3D();
+      point.position.set(...item.labelAt).sub(anchor.position);
+      anchor.add(point);
+      body.labelAnchor = point;
+    }
+    return body;
   });
 
   // The internals of core 0 (box parts inside its footprint) are copied onto the other cores as decoration.
@@ -281,6 +288,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
       if (!layers.isItemVisible(item.id)) return null;
       if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
       if (covered(item.id)) return null;
+      if (item.id === 'lid' && lidNow < 0.5) return null;      // a faded lid has nothing to label
       const scale = root.getWorldScale(new THREE.Vector3()).x || 1;
       if (item.label === 'near' && distance / scale > 30) return null;
       return { show: true, priority: Math.min(60, Math.sqrt(item.sizeMm ?? 4) * 3) };

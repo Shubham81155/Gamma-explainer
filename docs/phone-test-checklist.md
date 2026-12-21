@@ -49,9 +49,12 @@ The voice server only listens on the PC itself; the phone reaches it through the
 - [ ] Without the voice server (stop it on the PC): the page should say it is offline and the Solar System button should still work.
 
 ## CPU topic
-- [ ] Open the CPU (button, or say **"open the CPU"**). A chip on a green board appears; the Layers panel has five layers and four animation buttons.
+- [ ] Open the CPU (button, or say **"open the CPU"**). A chip on a green board appears with labels on its parts; the Layers panel has eight layers (Cooling is off), an Explode slider and four animation buttons.
 - [ ] Pinch-zoom in towards the chip: the metal lid fades and the die shows. Zoom out and the lid comes back.
 - [ ] Tap the lid, then zoom in and tap a core: each shows its explanation card.
+- [ ] Tap a part: it gets an outline and its card. Tap "Memory bus": the bus and the RAM and memory controller light up. Labels stay readable and none overlap.
+- [ ] Drag the **Explode** slider to the right: the lid, die and substrate lift apart; back to zero they settle exactly.
+- [ ] Switch **Cooling** on: a heatsink and fan appear on the chip. Say "show the cooling" and "show the fan".
 - [ ] Try the animations from the panel and by voice ("run an instruction", "show a cache miss", "show the clock", "show multicore", "stop"). Note whether it stays smooth on the phone.
 - [ ] Say "what does the ALU do" and "show the cache". Then **Enter AR** with the CPU open and check it sits on the surface at a sensible size.
 

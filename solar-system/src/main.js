@@ -332,7 +332,7 @@ function frame(_time, xrFrame) {
     if (labelsEl.style.display !== 'none') {
       const cands = [];
       for (const b of bodies) {
-        (b.focus ?? b.mesh).getWorldPosition(vp);
+        (b.labelAnchor ?? b.focus ?? b.mesh).getWorldPosition(vp);
         const dist = vp.distanceTo(camera.position);
         vp.project(camera);
         const st = vp.z < 1 ? labelState(activeTopic, b, selected, camera, dist) : { show: false };
