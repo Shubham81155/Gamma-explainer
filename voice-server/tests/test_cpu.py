@@ -47,7 +47,7 @@ ok("explaining a part selects it", first(r) == ("select", (("id", "control-unit"
 ok("'what is the biggest cache' goes to L3", first(ask("which cache is the biggest")) == ("select", (("id", "l3-cache"),)))
 ok("'which cache is the fastest' goes to L1", first(ask("which cache is the fastest")) == ("select", (("id", "l1-cache"),)))
 ok("'how big is the die' gives a real size", "millimetres" in says(ask("how big is the die")))
-ok("'which layer is the alu in' names the layer", "cores" in says(ask("which layer is the alu in")))
+ok("'which layer is the alu in' names the layer", "core internals" in says(ask("which layer is the alu in")))
 
 # ---- layers ----
 for text, lid in [("show the cache", "cache"), ("show me the cores", "cores"), ("only the package", "package"), ("show the power and clock", "power-clock"),

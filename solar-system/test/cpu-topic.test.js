@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { createCpuTopic, lidOpacity, DEFAULT_LAYERS } from '../src/topics/cpu/index.js';
 
 const data = JSON.parse(readFileSync(new URL('../src/data/cpu.json', import.meta.url), 'utf8'));
-const LAYERS = ['package', 'cores', 'cache', 'memory', 'power-clock'];
+const LAYERS = ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock', 'cooling'];
 
 function open(cameraPos = [0, 40, 0]) {
   const world = new THREE.Group();

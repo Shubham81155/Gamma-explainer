@@ -2,11 +2,14 @@ import { ROLES } from './shapes.js';
 
 // Checks the CPU lesson data (src/data/cpu.json). Returns a list of problems; empty means valid.
 export const REQUIRED_IDS = [
-  'motherboard', 'socket', 'substrate', 'lid', 'pins', 'die',
-  'core-0', 'core-1', 'core-2', 'core-3',
-  'control-unit', 'alu', 'registers', 'instruction-decoder', 'program-counter',
-  'l1-cache', 'l2-cache', 'l3-cache', 'memory-controller', 'memory-bus', 'ram',
-  'clock', 'vrm', 'power-delivery',
+  // board and package
+  'motherboard', 'socket', 'retention-lever', 'substrate', 'thermal-paste', 'lid', 'pins', 'die',
+  'decoupling-caps', 'vrm-mosfets', 'vrm-chokes', 'vrm-caps', 'vrm-heatsink', 'cpu-power-8pin', 'atx-24pin', 'battery', 'clock', 'clock-tree', 'power-delivery',
+  'ram-slot-1', 'ram-slot-2', 'ram-slot-3', 'ram-slot-4', 'ram', 'ram-2', 'memory-bus',
+  'pcie-x16', 'pcie-x1', 'pcie-bus', 'm2-slot', 'm2-bus', 'sata-ports', 'chipset', 'chipset-link', 'chipset-heatsink', 'bios-chip', 'rear-io', 'front-panel-header', 'fan-header',
+  // die
+  'core-0', 'core-1', 'core-2', 'core-3', 'control-unit', 'alu', 'registers', 'instruction-decoder', 'program-counter',
+  'l1-cache', 'l2-cache', 'l3-cache', 'memory-controller',
 ];
 export const SHAPES = {
   box: ['pos', 'size'],
@@ -49,4 +52,24 @@ export function validateCpu(data) {
   }
   for (const id of REQUIRED_IDS) if (!seen.has(id)) problems.push(`missing required part: ${id}`);
   return problems;
+}
+
+// Axis-aligned bounds {min, max} of a part's shape in board space (composites include their items). Used by tests and layout checks.
+export function partBounds(g, paths = []) {
+  const box = (pos, ext) => ({ min: pos.map((v, i) => v - ext[i] / 2), max: pos.map((v, i) => v + ext[i] / 2) });
+  const union = (a, b) => ({ min: a.min.map((v, i) => Math.min(v, b.min[i])), max: a.max.map((v, i) => Math.max(v, b.max[i])) });
+  if (g.shape === 'box' || g.shape === 'slab' || g.shape === 'grid') return box(g.pos, g.size);
+  if (g.shape === 'stick') return box(g.pos, [g.size[0] * 2.4, g.size[1], g.size[2]]);
+  if (g.shape === 'cyl') {
+    const d = g.radius * 2, ext = g.axis === 'x' ? [g.height, d, d] : g.axis === 'z' ? [d, d, g.height] : [d, g.height, d];
+    return box(g.pos, ext);
+  }
+  if (g.shape === 'trace') {
+    const pts = paths.find((p) => p.id === g.path)?.points ?? [[0, 0, 0]];
+    return { min: [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]))), max: [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i]))) };
+  }
+  if (g.shape === 'composite') {
+    return g.items.map((it) => { const b = partBounds({ ...it, pos: it.pos.map((v, i) => v + g.pos[i]) }, paths); return b; }).reduce(union);
+  }
+  throw new Error(`no bounds for shape ${g.shape}`);
 }

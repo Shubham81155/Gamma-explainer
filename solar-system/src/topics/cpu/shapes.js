@@ -32,7 +32,7 @@ export function createShapes(THREE, data) {
     return m;
   };
   const material = (item) => {
-    if (item.gen.role && item.gen.shape !== 'composite') { const m = roleMaterial(item.gen.role); materials.set(item.id, m); return m; }
+    if (item.gen.role && item.gen.shape !== 'composite') { const m = roleMaterial(item.gen.role); if (item.id === 'thermal-paste') m.transparent = true; materials.set(item.id, m); return m; }
     const colour = PART_COLOUR[item.id] !== undefined ? new THREE.Color(PART_COLOUR[item.id]) : layerColour.get(item.systems[0]).clone();
     const m = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.6, metalness: 0.15, ...(METAL[item.id] ?? {}) });
     if (item.id === 'lid') { m.transparent = true; }

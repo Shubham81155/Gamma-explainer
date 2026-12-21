@@ -4,9 +4,10 @@ import { createLayerManager } from '../shared/layers.js';
 import { buildPanel } from '../shared/panel.js';
 import { createAnimator } from '../shared/animator.js';
 import { createShapes } from './shapes.js';
+import { partBounds } from './validate.js';
 import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
 
-export const DEFAULT_LAYERS = ['package', 'cores', 'cache', 'memory', 'power-clock'];
+export const DEFAULT_LAYERS = ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock', 'cooling'];
 const BG = 0x0a1224;
 const CHIP = [0, 1, 0];                 // centre of the chip, which the lid fade measures the camera's distance from
 const FAR = 22, NEAR = 12;              // lid fully closed beyond FAR units, fully open inside NEAR units
@@ -18,12 +19,9 @@ export function lidOpacity(distance) {
 }
 
 // Rough half-size of a part: it sets how far the camera stands when the part is selected and when its label hides.
-const radiusOf = (item, pathPoints) => {
-  const g = item.gen;
-  if (g.size) return Math.max(...g.size) / 2;
-  const pts = pathPoints(g.path);
-  const span = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])) - Math.min(...pts.map((p) => p[i])));
-  return Math.min(6, Math.max(...span) / 2);
+const radiusOf = (item, paths) => {
+  const { min, max } = partBounds(item.gen, paths);
+  return Math.min(6, Math.max(...max.map((v, i) => v - min[i])) / 2);
 };
 
 export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
@@ -36,15 +34,9 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   const background = new THREE.Color(BG);
   scene.background = background;
 
-  const centreOf = (g) => {
-    if (g.pos) return g.pos;
-    const pts = shapes.pathPoints(g.path);
-    return [0, 1, 2].map((i) => pts.reduce((s, p) => s + p[i], 0) / pts.length);
-  };
+  const centreOf = (g) => { const { min, max } = partBounds(g, data.paths); return min.map((v, i) => (v + max[i]) / 2); };
   // Parts that sit under the lid: only visible once the lid has faded.
-  const underLid = new Set(data.bodies
-    .filter((i) => i.id !== 'lid' && i.gen.pos && i.gen.pos[1] >= 0.8 && i.gen.pos[1] < 1.2 && Math.abs(i.gen.pos[0]) < 8 && Math.abs(i.gen.pos[2]) < 8)
-    .map((i) => i.id));
+  const underLid = new Set(data.bodies.filter((i) => i.under === 'lid').map((i) => i.id));
 
   const anchors = new Map();
   const bodies = data.bodies.map((item) => {
@@ -54,7 +46,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     anchor.visible = false;
     root.add(anchor);
     anchors.set(item.id, anchor);
-    return { def: item, mesh: anchor, radius: radiusOf(item, shapes.pathPoints) };
+    return { def: item, mesh: anchor, radius: radiusOf(item, data.paths) };
   });
 
   function buildItem(item) {
@@ -83,12 +75,14 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   };
   function applyLid(v) {
     lidNow = v;
-    const m = shapes.materialOf('lid');
-    if (!m) return;
-    m.opacity = v;
-    m.depthWrite = v >= 0.99;
-    const a = anchors.get('lid');
-    if (a) a.children.forEach((c) => { c.visible = v > 0.01; });
+    for (const id of ['lid', 'thermal-paste']) {
+      const m = shapes.materialOf(id);
+      if (!m) continue;
+      m.opacity = v;
+      m.depthWrite = v >= 0.99;
+      const a = anchors.get(id);
+      if (a) a.children.forEach((c) => { c.visible = v > 0.01; });
+    }
   }
   const openLid = () => { lidForced = true; };
 
@@ -158,12 +152,14 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   function pick(raycaster) {
     root.updateMatrixWorld(true);
     const targets = layers.visibleIds().map((id) => anchors.get(id));
+    let paste = null;
     for (const hit of raycaster.intersectObjects(targets, true)) {
       const id = hit.object.userData.partId;
       if (id === 'lid' && lidNow < 0.5) continue;      // a faded lid lets taps through to the die
+      if (id === 'thermal-paste') { paste ??= id; continue; }   // the paste is a thin film: whatever lies under it is what was meant
       if (id) return id;
     }
-    return null;
+    return paste;
   }
 
   function update(dt) {
