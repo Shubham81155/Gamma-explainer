@@ -1,3 +1,5 @@
+import { ROLES } from './shapes.js';
+
 // Checks the CPU lesson data (src/data/cpu.json). Returns a list of problems; empty means valid.
 export const REQUIRED_IDS = [
   'motherboard', 'socket', 'substrate', 'lid', 'pins', 'die',
@@ -12,7 +14,10 @@ export const SHAPES = {
   grid: ['pos', 'size', 'count'],
   stick: ['pos', 'size', 'chips'],
   trace: ['path', 'width'],
+  cyl: ['pos', 'radius', 'height'],
+  composite: ['pos', 'items'],
 };
+const ITEM_SHAPES = ['box', 'cyl', 'grid'];
 const BRANDS = /\b(intel|amd|ryzen|core i\d?|apple|snapdragon|nvidia)\b/i;
 
 export function validateCpu(data) {
@@ -28,6 +33,15 @@ export function validateCpu(data) {
     const need = SHAPES[b.gen?.shape];
     if (!need) problems.push(`${b.id}: unknown shape ${b.gen?.shape}`);
     else for (const f of need) if (b.gen[f] === undefined) problems.push(`${b.id}: gen.${f} missing`);
+    if (b.gen?.role && !ROLES[b.gen.role]) problems.push(`${b.id}: unknown role ${b.gen.role}`);
+    if (b.gen?.shape === 'composite') {
+      for (const [n, it] of (b.gen.items ?? []).entries()) {
+        if (it.shape === 'composite') { problems.push(`${b.id}: nested composite in item ${n}`); continue; }
+        if (!ITEM_SHAPES.includes(it.shape)) { problems.push(`${b.id}: item ${n} unknown shape ${it.shape}`); continue; }
+        for (const f of SHAPES[it.shape]) if (it[f] === undefined) problems.push(`${b.id}: item ${n} ${f} missing`);
+        if (it.role && !ROLES[it.role]) problems.push(`${b.id}: item ${n} unknown role ${it.role}`);
+      }
+    }
     if (b.gen?.shape === 'trace' && !paths.has(b.gen.path)) problems.push(`${b.id}: unknown path ${b.gen.path}`);
     if (!Array.isArray(b.facts) || b.facts.length < 2 || b.facts.length > 4) problems.push(`${b.id}: needs 2 to 4 facts`);
     const text = [b.name, b.summary, ...(b.facts ?? []), ...(b.aliases ?? [])].join(' ');

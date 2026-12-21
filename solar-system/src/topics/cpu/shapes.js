@@ -6,13 +6,33 @@ const PART_COLOUR = {
 };
 const METAL = { lid: { metalness: 0.8, roughness: 0.35 }, pins: { metalness: 0.9, roughness: 0.3 }, die: { metalness: 0.5, roughness: 0.4 }, clock: { metalness: 0.7, roughness: 0.3 } };
 
+// Named materials for real-looking parts. A part's `gen.role` (or a composite item's `role`) picks one; no role means the layer colour.
+export const ROLES = {
+  copper: { color: 0xb87333, metalness: 0.9, roughness: 0.35 },
+  gold: { color: 0xd4af37, metalness: 0.95, roughness: 0.28 },
+  'black-chip': { color: 0x14171c, metalness: 0.2, roughness: 0.55 },
+  silver: { color: 0xc4c9d0, metalness: 0.85, roughness: 0.3 },
+  plastic: { color: 0x2a2d33, metalness: 0.05, roughness: 0.7 },
+  pcb: { color: 0x0f3d2a, metalness: 0.1, roughness: 0.65 },
+  ceramic: { color: 0xd9d4c7, metalness: 0.05, roughness: 0.6 },
+  heatsink: { color: 0x9aa1ab, metalness: 0.8, roughness: 0.4 },
+};
+
 export function createShapes(THREE, data) {
   const layerColour = new Map(data.systems.map((s) => [s.id, new THREE.Color(s.colour)]));
   const paths = new Map((data.paths ?? []).map((p) => [p.id, p]));
   const materials = new Map();           // part id -> its main material
   const disposables = [];
 
+  const roleMaterial = (role) => {
+    const r = ROLES[role];
+    if (!r) throw new Error(`unknown role: ${role}`);
+    const m = new THREE.MeshStandardMaterial({ color: r.color, metalness: r.metalness, roughness: r.roughness });
+    disposables.push(m);
+    return m;
+  };
   const material = (item) => {
+    if (item.gen.role && item.gen.shape !== 'composite') { const m = roleMaterial(item.gen.role); materials.set(item.id, m); return m; }
     const colour = PART_COLOUR[item.id] !== undefined ? new THREE.Color(PART_COLOUR[item.id]) : layerColour.get(item.systems[0]).clone();
     const m = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.6, metalness: 0.15, ...(METAL[item.id] ?? {}) });
     if (item.id === 'lid') { m.transparent = true; }
@@ -55,11 +75,49 @@ export function createShapes(THREE, data) {
     return g;
   }
 
+  // box / cyl / grid primitives, shared by single parts and composite items. `at` moves the primitive's `pos` (composites are relative).
+  function cylGeometry(g) {
+    const geometry = new THREE.CylinderGeometry(g.radius, g.radius, g.height, 20);
+    if (g.axis === 'x') geometry.rotateZ(Math.PI / 2);
+    else if (g.axis === 'z') geometry.rotateX(Math.PI / 2);
+    return geometry;
+  }
+  function primitive(g, m, at = [0, 0, 0]) {
+    const pos = g.pos.map((v, i) => v + at[i]);
+    if (g.shape === 'box') { const o = new THREE.Mesh(geo(new THREE.BoxGeometry(...g.size)), m); o.position.set(...pos); return o; }
+    if (g.shape === 'cyl') { const o = new THREE.Mesh(geo(cylGeometry(g)), m); o.position.set(...pos); return o; }
+    if (g.shape === 'grid') {
+      const [nx, nz] = g.count, [w, h, d] = g.size, cx = w / nx, cz = d / nz;
+      const o = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(cx * 0.45, h, cz * 0.45)), m, nx * nz);
+      const mat = new THREE.Matrix4();
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+        mat.makeTranslation(pos[0] - w / 2 + cx * (i + 0.5), pos[1], pos[2] - d / 2 + cz * (j + 0.5));
+        o.setMatrixAt(i * nz + j, mat);
+      }
+      o.instanceMatrix.needsUpdate = true;
+      return o;
+    }
+    throw new Error(`unknown primitive: ${g.shape}`);
+  }
+
   function build(item) {
     const g = item.gen;
+    if (g.shape === 'composite') {
+      const group = new THREE.Group();
+      const fallback = layerColour.get(item.systems[0]).clone();
+      for (const it of g.items) {
+        const m = it.role ? roleMaterial(it.role) : (() => { const x = new THREE.MeshStandardMaterial({ color: fallback, roughness: 0.6, metalness: 0.15 }); disposables.push(x); return x; })();
+        group.add(primitive(it, m, g.pos));
+      }
+      materials.set(item.id, group.children[0]?.material);
+      group.traverse((o) => { o.userData.partId = item.id; });
+      return group;
+    }
     const m = material(item);
     let obj;
-    if (g.shape === 'box') {
+    if (g.shape === 'cyl') {
+      obj = primitive(g, m);
+    } else if (g.shape === 'box') {
       obj = new THREE.Mesh(geo(new THREE.BoxGeometry(...g.size)), m);
       obj.position.set(...g.pos);
     } else if (g.shape === 'slab') {
