@@ -85,6 +85,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   }
   const openLid = () => { lidForced = true; };
 
+  let disposed = false;
   const changed = () => { panel?.sync(layers.isOn); ui?.layersChanged?.(); };
 
   // ---- animations: opt-in, nothing runs until asked ----
@@ -96,6 +97,9 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   const animator = createAnimator({
     modules, reducedMotion,
     onChange: () => { panel?.syncAnimations(animator.isRunning, animator.tempo()); ui?.layersChanged?.(); },
+    // The first animation frames the chip so the pulses are big enough to follow; the last one to stop gives the view back.
+    onStart: () => { if (animator.running().length === 1) ui?.frameView?.({ x: CHIP[0], y: CHIP[1], z: CHIP[2] }, 26, 1.2); },
+    onStop: () => { if (!disposed && animator.running().length === 0) ui?.releaseView?.(1); },
   });
   function animate(id, on) {
     if (!animator.has(id)) return false;
@@ -163,7 +167,6 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     return redraw;
   }
 
-  let disposed = false;
   function dispose() {
     if (disposed) return;
     disposed = true;

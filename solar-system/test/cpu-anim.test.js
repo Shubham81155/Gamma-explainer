@@ -137,3 +137,24 @@ test('each animation can be started, stopped and started again', () => {
   assert.equal(topic.update(0.016), false);
   topic.dispose();
 });
+
+test('the first animation frames the chip once and the last one gives the view back', () => {
+  const calls = [];
+  const world = new THREE.Group();
+  const scene = new THREE.Scene(); scene.add(world);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  camera.position.set(0, 40, 0);
+  const ui = { frameView: (...a) => calls.push(['frame', ...a]), releaseView: (...a) => calls.push(['release', ...a]) };
+  const topic = createCpuTopic({ THREE, world, scene, camera, ui }, data);
+  topic.animate('cache', true);
+  topic.animate('clock', true);
+  assert.equal(calls.filter((c) => c[0] === 'frame').length, 1);
+  assert.deepEqual(calls[0][1], { x: 0, y: 1, z: 0 });
+  topic.animate('cache', false);
+  assert.equal(calls.filter((c) => c[0] === 'release').length, 0);
+  topic.animate('clock', false);
+  assert.equal(calls.filter((c) => c[0] === 'release').length, 1);
+  topic.animate('multicore', true);
+  topic.dispose();
+  assert.equal(calls.filter((c) => c[0] === 'release').length, 1, 'no view change after dispose');
+});

@@ -29,6 +29,10 @@ The app shows one *topic* at a time. A topic is three things:
    needed, `setOrbitsVisible(v)`, `ar: { scale, lift, label, onEnter, onExit }`, `dispose()`),
 3. voice rules in `../voice-server/topics/<id>.py`.
 
+The CPU topic (`src/topics/cpu/`, data in `src/data/cpu.json`) is the larger example: its parts are described by small shape specs in the JSON and built
+lazily per layer through `src/topics/shared/` (`layers.js`, `panel.js`, `animator.js`, `streams.js`, which any topic with layers and on-demand animations can reuse).
+Deep links: `/#cpu` or `/#processor`. Voice commands for layers and animations reach the active topic through `window.solar.layer/isolate/animate/tempo`.
+
 To add one: write those three, add the builder to `TOPIC_BUILDERS` in `src/main.js`, add its ids to `TOPIC_META` in
 `src/topics/registry.js`, and register the Python topic in `../voice-server/topics/__init__.py`. `dispose()` must remove
 everything the topic added to `scene` and `world`.

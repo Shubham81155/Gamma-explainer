@@ -29,7 +29,7 @@ The voice server only listens on the PC itself; the phone reaches it through the
 ## Open it on the phone
 - [ ] In Chrome go to `https://<pc-ip>:5173/`.
 - [ ] Chrome warns the certificate is not trusted (it is a self-made development certificate). Tap **Advanced**, then **Proceed**. This is expected.
-- [ ] The landing shows Gamma (the orb), a prompt, a Talk button and one button, Solar System.
+- [ ] The landing shows Gamma (the orb), a prompt, a Talk button and two buttons, Solar System and CPU.
 - [ ] The status line under Talk reads **Voice ready (STT ...)**. If it says "Voice server offline. Retrying...", the voice server is not running or the proxy cannot reach it.
 
 ## Microphone
@@ -47,6 +47,13 @@ The voice server only listens on the PC itself; the phone reaches it through the
 - [ ] Deny test: in Chrome site settings, block the microphone, reload, tap Talk. It should say the microphone failed (the wording may show
   "NotAllowedError"; that is a known rough edge) and the buttons should still work without voice.
 - [ ] Without the voice server (stop it on the PC): the page should say it is offline and the Solar System button should still work.
+
+## CPU topic
+- [ ] Open the CPU (button, or say **"open the CPU"**). A chip on a green board appears; the Layers panel has five layers and four animation buttons.
+- [ ] Pinch-zoom in towards the chip: the metal lid fades and the die shows. Zoom out and the lid comes back.
+- [ ] Tap the lid, then zoom in and tap a core: each shows its explanation card.
+- [ ] Try the animations from the panel and by voice ("run an instruction", "show a cache miss", "show the clock", "show multicore", "stop"). Note whether it stays smooth on the phone.
+- [ ] Say "what does the ALU do" and "show the cache". Then **Enter AR** with the CPU open and check it sits on the surface at a sensible size.
 
 ## AR (Solar System)
 1. [ ] Open the Solar System (voice or button). An **Enter AR** button appears (it is hidden if the phone does not support AR; if it never appears,
