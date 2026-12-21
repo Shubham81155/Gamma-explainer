@@ -109,6 +109,8 @@ body.landing #sources{order:5;text-align:center}
 #topic-panel .tp-anim,#topic-panel .tp-tempo{padding:3px 8px;border-radius:999px;border:1px solid #2c3d6b;background:#121c36;color:#dbe6ff;font:12px system-ui;cursor:pointer}
 #topic-panel .tp-anim[aria-pressed=true]{background:#2a4fa8;border-color:#6d9bff;color:#fff}
 #topic-panel .tp-tempo{margin-left:auto}
+#topic-panel .tp-slider{display:flex;align-items:center;gap:8px;margin:2px 0 8px;color:#dbe6ff;font:13px system-ui}
+#topic-panel .tp-slider input{flex:1;min-width:0}
 #topic-panel .tp-all{margin-top:6px;width:100%;padding:4px;border-radius:8px;border:1px solid #2c3d6b;background:#121c36;color:#dbe6ff;cursor:pointer}
 /* Phones and short screens: the panel folds behind its "Layers" title (tap to open). */
 @media(max-width:700px),(max-height:520px){

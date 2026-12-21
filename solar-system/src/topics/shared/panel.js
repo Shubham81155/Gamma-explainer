@@ -1,6 +1,6 @@
 // The layer panel: one row per system (checkbox = layer on/off, name = isolate and explain) and a "Show all" button.
 // Built with the DOM passed in (`doc`) so it can be tested with a tiny fake.
-export function buildPanel(doc, panel, systems, { onToggle, onIsolate, onAll, animations = [], onAnimate = () => {}, onTempo = () => {} }) {
+export function buildPanel(doc, panel, systems, { onToggle, onIsolate, onAll, animations = [], onAnimate = () => {}, onTempo = () => {}, slider = null }) {
   const el = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const head = el('div', 'tp-head');
   const fold = el('button', 'tp-fold', 'Layers');
@@ -26,6 +26,17 @@ export function buildPanel(doc, panel, systems, { onToggle, onIsolate, onAll, an
     strip.append(tempoBtn);
     list.append(strip);
   }
+  // Optional slider row (for example "Explode"): a range input from 0 to 1.
+  let sliderInput = null;
+  if (slider) {
+    const row = el('label', 'tp-slider');
+    row.append(el('span', 'tp-slider-label', slider.label));
+    sliderInput = el('input'); sliderInput.type = 'range'; sliderInput.min = '0'; sliderInput.max = '1'; sliderInput.step = '0.01'; sliderInput.value = '0';
+    sliderInput.dataset.slider = slider.label.toLowerCase();
+    sliderInput.addEventListener('input', () => slider.onInput(Number(sliderInput.value)));
+    row.append(sliderInput);
+    list.append(row);
+  }
   const boxes = [];
   for (const s of systems) {
     const row = el('label', 'tp-row');
@@ -49,6 +60,7 @@ export function buildPanel(doc, panel, systems, { onToggle, onIsolate, onAll, an
       for (const b of animBtns) { const on = !!isRunning(b.dataset.animation); pressed.set(b.dataset.animation, on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
       tempoBtn.textContent = `${tempo}x`;
     },
+    syncSlider: (v) => { if (sliderInput) sliderInput.value = String(v); },
     destroy: () => panel.replaceChildren(),
   };
 }

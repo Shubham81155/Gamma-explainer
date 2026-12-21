@@ -82,9 +82,16 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     setVisible: (item, v) => { anchors.get(item.id).visible = v; },
   });
 
+  // ---- explode: the chip's layers lift apart (lid highest, then paste, die and what is on it, then the substrate) ----
+  const LIFT = { lid: 14, 'thermal-paste': 11, substrate: 3, heatsink: 24, fan: 24 };
+  const liftOf = (id) => LIFT[id] ?? (underLid.has(id) ? 7 : 0);
+  const homeY = new Map(bodies.map((b) => [b.def.id, b.mesh.position.y]));
+  let explodeNow = 0;
+
   // ---- outlines: hover, selection and bus routes ----
   let lidNow = 1;
-  const shown = (id) => layers.isItemVisible(id) && !(underLid.has(id) && lidNow > 0.5);
+  const covered = (id) => underLid.has(id) && lidNow > 0.5 && explodeNow < 0.15;   // under a closed lid, not yet lifted clear
+  const shown = (id) => layers.isItemVisible(id) && !covered(id);
   const highlight = createHighlight({ THREE, anchors, isShown: shown });
 
   // ---- the lid ----
@@ -93,6 +100,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   // Distance is measured in the chip's own units, so it still works in AR where the whole `world` is scaled down to table size.
   const chipWorld = new THREE.Vector3();
   const lidTarget = () => {
+    if (explodeNow > 0.02) return 1;      // a lifted lid is drawn solid: it has moved out of the way instead
     if (lidForced) return 0;
     root.updateWorldMatrix(true, false);
     chipWorld.copy(chip).applyMatrix4(root.matrixWorld);
@@ -156,9 +164,20 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     }
     return ok;
   }
+  function setExplode(v) {
+    const next = Math.min(1, Math.max(0, v));
+    if (next === explodeNow) return false;
+    explodeNow = next;
+    for (const b of bodies) { const l = liftOf(b.def.id); if (l) b.mesh.position.y = homeY.get(b.def.id) + l * explodeNow; }
+    applyLid(lidTarget());
+    panel?.syncSlider(explodeNow);
+    changed();
+    return true;
+  }
   function showAll() { layers.showAll(); changed(); }
   function reset() {
     stopAnimations();
+    setExplode(0);
     lidForced = false;
     layers.isolate(DEFAULT_LAYERS[0]);
     DEFAULT_LAYERS.slice(1).forEach((id) => layers.setLayer(id, true));
@@ -171,6 +190,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
       onToggle: setLayer, onIsolate: isolate, onAll: showAll,
       animations: CPU_ANIMATIONS, onAnimate: animate,
       onTempo: () => animator.setTempo(animator.tempo() >= 2 ? 0.5 : animator.tempo() * 2),
+      slider: { label: 'Explode', onInput: setExplode },
     });
     panel.sync(layers.isOn);
     panel.syncAnimations(animator.isRunning, animator.tempo());
@@ -224,7 +244,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
       const item = body.def;
       if (!layers.isItemVisible(item.id)) return null;
       if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
-      if (underLid.has(item.id) && lidNow > 0.5) return null;
+      if (covered(item.id)) return null;
       const scale = root.getWorldScale(new THREE.Vector3()).x || 1;
       if (item.label === 'near' && distance / scale > 30) return null;
       return { show: true, priority: Math.min(60, Math.sqrt(item.sizeMm ?? 4) * 3) };
@@ -241,6 +261,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
     hover: (id) => highlight.hover(id ?? null),
     setSelected: (id) => { const changedSel = highlight.select(id ?? null); highlight.route(ROUTES[id] ? [id, ...ROUTES[id]] : []); return changedSel; },
     highlighted: highlight.highlighted,
+    setExplode, explode: () => explodeNow,
     reset, setLayer, isolate, showAll,
     isOn: layers.isOn,
     isLayerOn: layers.isOn,
