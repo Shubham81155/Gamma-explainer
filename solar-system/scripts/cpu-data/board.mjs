@@ -42,7 +42,7 @@ export const board = [
     ['When the chip suddenly works harder, it needs a burst of current; the capacitors supply it.', 'Without them the voltage would dip and the chip could make mistakes.'], 2, ['decoupling capacitors', 'capacitors', 'caps', 'bypass capacitors'], { under: 'lid' }),
   part('vrm-mosfets', 'VRM transistors', ['power-clock'], comp([-22, 0.4, 0], range(12, (i) => box([i % 2 ? 0.9 : -0.9, 0, -10 + Math.floor(i / 2) * 4], [1.4, 0.6, 1.6], 'black-chip'))),
     'Fast switches that chop the power supply\'s voltage down to what the chip needs.',
-    ['They switch on and off hundreds of thousands of times a second.', 'More of them share the load, so each runs cooler.'], 40, ['mosfets', 'mosfet', 'power transistors', 'vrm transistors', 'power stages']),
+    ['They switch on and off hundreds of thousands of times a second.', 'More of them share the load, so each runs cooler.'], 40, ['mosfets', 'mosfet', 'power transistors', 'vrm transistors', 'power stages', 'vrm', 'voltage regulator', 'voltage regulators']),
   part('vrm-chokes', 'VRM chokes', ['power-clock'], comp([-17.8, 0.5, 0], range(6, (i) => box([0, 0, -10 + i * 4], [1.8, 1, 1.8], 'copper'))),
     'Coils of wire that smooth the switched power into a steady voltage.',
     ['A choke resists sudden changes in current, so the output stays smooth.', 'Each choke is paired with a transistor stage.'], 40, ['chokes', 'inductors', 'coils', 'vrm chokes']),

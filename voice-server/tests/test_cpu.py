@@ -85,8 +85,24 @@ ok("'make the clock tick faster' changes the tempo", first(ask("make the clock t
 ok("'show me the cores working on mars' is not an animation", "animate" not in names(ask("show me the cores working on mars")))
 ok("'run an instruction now' still starts it", first(ask("run an instruction now")) == ("animate", (("id", "fetch-execute"), ("on", True))))
 
+# ---- the full part list ----
+for text, pid in [("what does the FPU do", "fpu"), ("what is branch prediction", "branch-predictor"), ("where is the chipset", "chipset"), ("tell me about the BIOS", "bios-chip"),
+                  ("show the battery", "battery"), ("what does the PCIe slot do", "pcie-x16"), ("tell me about the reorder buffer", "reorder-buffer"),
+                  ("what is the TLB", "tlb"), ("show the memory controller", "memory-controller"), ("what does the load store unit do", "load-store"),
+                  ("tell me about the integrated graphics", "integrated-graphics"), ("what is the thermal paste", "thermal-paste"), ("show me the vector unit", "vector-unit"),
+                  ("where is the lever", "retention-lever"), ("tell me about the rear ports", "rear-io"), ("show the m2 slot", "m2-slot"), ("what are the chokes", "vrm-chokes"),
+                  ("show the vrm", "vrm-mosfets"), ("tell me about the ring", "ring-interconnect")]:
+    ok(f"{text!r} selects {pid}", first(ask(text)) == ("select", (("id", pid),)))
+ok("'what does the FPU do' explains it", "decimal" in says(ask("what does the FPU do")))
+ok("'show the cooling' isolates the cooling layer", first(ask("show the cooling")) == ("isolate", (("id", "cooling"),)))
+ok("'hide the I/O' hides the I/O layer", first(ask("hide the I/O")) == ("layer", (("id", "io"), ("visible", False))))
+ok("'show the core internals' isolates them", first(ask("show the core internals")) == ("isolate", (("id", "core-internals"),)))
+ok("'which layer is the chipset in' names the I/O layer", "i/o" in says(ask("which layer is the chipset in")))
+ok("'show all the layers' turns on all eight", len([a for a in ask("show all the layers").actions]) == 8)
+ok("'which cache is the fastest' still goes to L1 data", first(ask("which cache is the fastest")) == ("select", (("id", "l1-cache"),)))
+
 # ---- phrases that must NOT be commands ----
-for text in ("my computer is slow", "why is the clock important", "what is a clock cycle", "how fast is the clock", "tell me about mars",
+for text in ("the fan is loud", "why is the bus slow", "my battery is dead", "the chipset is hot", "what is a branch", "the board is green", "my computer is slow", "why is the clock important", "what is a clock cycle", "how fast is the clock", "tell me about mars",
              "what is the heart", "does the cache run out", "how many cores can a cpu have"):
     ok(f"{text!r} is not a command", not (names(ask(text)) & COMMANDS))
 ok("a bare 'clock' selects the part, it does not animate", first(ask("clock")) == ("select", (("id", "clock"),)))

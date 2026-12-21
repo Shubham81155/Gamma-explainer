@@ -86,7 +86,7 @@ export const die = [
   // --- shared blocks ---
   P('ring-interconnect', 'Ring interconnect', ['cores'], box([-2.7, 1.0, 1.95], [12.2, 0.1, 0.25]),
     'The on-chip network that links the cores, the L3 cache and the other blocks.',
-    ['Data hops along it like cars on a ring road.', 'Bigger chips use a grid, called a mesh, instead of a ring.'], 12, ['ring bus', 'interconnect', 'mesh', 'on chip network']),
+    ['Data hops along it like cars on a ring road.', 'Bigger chips use a grid, called a mesh, instead of a ring.'], 12, ['ring', 'ring bus', 'interconnect', 'mesh', 'on chip network']),
   P('l3-cache', 'L3 cache', ['cache'], box([-2.7, 1.0, 3.9], [12.2, 0.1, 3.6]),
     'The largest cache, shared by all the cores.',
     ['L3 is measured in megabytes and is shared between every core.', 'It is slower than L1 and L2 but much faster than main memory.', 'Cores can pass data to each other through it.'], 10, ['level 3 cache', 'l3', 'last level cache', 'shared cache']),

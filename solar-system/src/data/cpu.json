@@ -789,7 +789,10 @@
         "mosfet",
         "power transistors",
         "vrm transistors",
-        "power stages"
+        "power stages",
+        "vrm",
+        "voltage regulator",
+        "voltage regulators"
       ],
       "summary": "Fast switches that chop the power supply's voltage down to what the chip needs.",
       "facts": [
@@ -3268,6 +3271,7 @@
         "cores"
       ],
       "aliases": [
+        "ring",
         "ring bus",
         "interconnect",
         "mesh",
