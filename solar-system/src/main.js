@@ -55,6 +55,7 @@ function tex(file, srgb = true) {
   return t;
 }
 const panelEl = document.getElementById('topic-panel');
+const captionBar = document.getElementById('anim-caption');
 // A topic can ask the camera to frame what it is animating (and to give the view back). Skipped in AR, and while a part is selected
 // (the selection already steers the camera). Anything the user does with the camera cancels it.
 const framing = createFraming({ THREE, camera, controls });
@@ -62,6 +63,7 @@ controls.addEventListener('start', () => framing.cancel());
 const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: {
   frameView: (t, distance, seconds) => { if (renderer.xr.isPresenting || following) return; intro = null; framing.frameTo({ target: new THREE.Vector3(t.x, t.y, t.z), distance, seconds }); dirty = true; },
   releaseView: (seconds) => { framing.release(seconds); dirty = true; },
+  showCaption: (text) => { captionBar.textContent = text ?? ''; captionBar.hidden = !text; },
   panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
   // A topic changed which parts are visible: drop a selection that just disappeared, and redraw.
   layersChanged: () => { if (selected && activeTopic?.isItemVisible && !activeTopic.isItemVisible(selected.def.id)) clearSelection(); dirty = true; } } };

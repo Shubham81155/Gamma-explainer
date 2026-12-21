@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createCpuTopic } from '../src/topics/cpu/index.js';
-import { CPU_ANIMATIONS, stageAt, tickAt, cacheProgress } from '../src/topics/cpu/anim.js';
+import { CPU_ANIMATIONS, ANIMATION_PARTS, stageAt, tickAt, cacheProgress } from '../src/topics/cpu/anim.js';
 
 const data = JSON.parse(readFileSync(new URL('../src/data/cpu.json', import.meta.url), 'utf8'));
 function open() {
@@ -157,4 +157,47 @@ test('the first animation frames the chip once and the last one gives the view b
   topic.animate('multicore', true);
   topic.dispose();
   assert.equal(calls.filter((c) => c[0] === 'release').length, 1, 'no view change after dispose');
+});
+
+test('every part the animations touch exists in the lesson data', () => {
+  const ids = new Set(data.bodies.map((b) => b.id));
+  assert.ok(ANIMATION_PARTS.length >= 15);
+  for (const id of ANIMATION_PARTS) assert.ok(ids.has(id), `unknown part in an animation: ${id}`);
+});
+
+test('the fetch stage reaches the instruction cache before the fetch unit', () => {
+  const { topic } = open();
+  topic.animate('fetch-execute', true);
+  const first = {};
+  for (let i = 0; i < 20; i++) {                       // 20 frames of 0.05 s: the 1 s fetch stage
+    topic.update(0.05);
+    for (const id of ['ram', 'l3-cache', 'l1i-cache', 'fetch-unit']) if (first[id] === undefined && topic.materialOf(id).emissive.getHex() === 0xfff0b0) first[id] = i;
+  }
+  assert.ok(first.ram < first['l3-cache'] && first['l3-cache'] < first['l1i-cache'] && first['l1i-cache'] < first['fetch-unit'], JSON.stringify(first));
+  topic.dispose();
+});
+
+test('the animation names each step in a caption and clears it when it stops', () => {
+  const world = new THREE.Group();
+  const scene = new THREE.Scene(); scene.add(world);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  camera.position.set(0, 40, 0);
+  const captions = [];
+  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { showCaption: (t) => captions.push(t) } }, data);
+  topic.animate('fetch-execute', true);
+  for (let i = 0; i < 90; i++) topic.update(0.05);     // 4.5 s: all four stages
+  const texts = captions.filter(Boolean);
+  assert.ok(texts.some((t) => /^Fetch/.test(t)) && texts.some((t) => /^Decode/.test(t)) && texts.some((t) => /^Execute/.test(t)) && texts.some((t) => /^Write/.test(t)), texts.join(' | '));
+  assert.ok(texts.every((t, i) => i === 0 || t !== texts[i - 1]), 'a caption is only sent when it changes');
+  topic.stopAnimations();
+  assert.equal(captions.at(-1), null);
+  topic.dispose();
+});
+
+test('starting an animation turns the core internals back on too', () => {
+  const { topic } = open();
+  topic.setLayer('core-internals', false);
+  topic.animate('fetch-execute', true);
+  assert.equal(topic.isOn('core-internals'), true);
+  topic.dispose();
 });

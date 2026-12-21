@@ -121,3 +121,5 @@ body.landing #sources{order:5;text-align:center}
   #topic-panel:not(.open) .tp-list{display:none}
   #topic-panel:not(.open) .tp-head{margin-bottom:0}
 }
+#anim-caption{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(10,16,32,.88);border:1px solid #2c3d6b;color:#fff;padding:6px 16px;border-radius:999px;font:14px system-ui;z-index:6;max-width:80vw;text-align:center;pointer-events:none}
+#anim-caption[hidden]{display:none}

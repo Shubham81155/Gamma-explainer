@@ -127,6 +127,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui }, data) {
   // ---- animations: opt-in, nothing runs until asked ----
   const { modules, prerequisites } = createCpuAnimations({
     THREE, root, anchors, materialOf: shapes.materialOf, pathPoints: shapes.pathPoints, openLid,
+    nameOf: (id) => bodies.find((b) => b.def.id === id)?.def.name ?? id, caption: (t) => ui?.showCaption?.(t),
     setLayer: (id, v) => layers.setLayer(id, v),
   });
   const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
