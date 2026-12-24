@@ -4,16 +4,21 @@ Rules handle: commands (select / speed / pause / play / reset), attribute questi
 distance, size, tilt), "tell me about <body>", and fact lookup. Anything else returns need_llm=True.
 All spoken facts come from the lesson JSON, so a small model never improvises teaching content.
 """
+import json
 import re
+from pathlib import Path
 from dataclasses import dataclass, field
 
 import topics
 from topics import cpu_build
+import explain as xp
 from topics.base import has as _has
 
 # Actions the server may send to the browser. The time actions only exist for topics with time controls.
-ACTIONS = {"select", "speed", "pause", "play", "reset", "topic"}
-TIME_ACTIONS = {"speed", "pause", "play"}
+# The full list, with arguments, is solar-system/src/data/actions.json (tests keep it, this whitelist and the browser handlers in step).
+_ACTION_DATA = json.loads((Path(__file__).resolve().parent.parent / "solar-system" / "src" / "data" / "actions.json").read_text(encoding="utf-8"))["actions"]
+ACTIONS = {a["name"] for a in _ACTION_DATA if a["scope"] == "shared"}
+TIME_ACTIONS = {a["name"] for a in _ACTION_DATA if a.get("timeControls")}
 
 
 def _topic(topic):
@@ -48,6 +53,7 @@ class Reply:
     matched: str = ""                         # which rule matched (for logs)
     more: bool = False                        # "tell me more": server picks passages not yet spoken
     body: str = ""                            # body the request is about (may be empty)
+    compare: tuple = ()                       # (body id, body id) for a comparison: the server adds a grounded contrast sentence
     weak: bool = False                        # canned answer: prefer knowledge-base retrieval if it is confident
 
 
@@ -180,6 +186,18 @@ def _interpret(text, selected, topic, home, visited=(), build=None):
         built = " and the ".join(topics.display_name(i) for i in topics.registered_ids() if topics.display_name(i))
         return Reply(say=[f"The {topics.display_name(nav)} isn't ready yet. I can open the {built}."], matched="coming-soon")
 
+    # --- comparing two parts, in any topic ("how is cache different from RAM") ---
+    if xp.is_compare(t):
+        two = xp.find_two(t)
+        if two:
+            (a, _), (b, _) = two
+            return Reply(say=xp.compare_lines(a, b), compare=(a, b), matched="compare")
+    # --- re-explaining: "explain that simpler", "say that again" (the server holds the last answer) ---
+    if xp.is_repeat(t):
+        return Reply(matched="repeat", body=mentioned or "")
+    if xp.is_simpler(t):
+        return Reply(matched="simplify", body=mentioned or "")
+
     # --- CPU build mode ("start building", "place the cooler", "what goes next") ---
     if topic.id == "cpu" and not home:
         res = cpu_build.interpret(t, build)
@@ -275,7 +293,7 @@ def _interpret(text, selected, topic, home, visited=(), build=None):
     if target and explain and not rem:
         b = bodies[target]
         acts = [act("select", {"id": target})] if mentioned else []
-        return Reply(acts, _split_sentences(b["summary"]) + b["facts"], matched="explain")
+        return Reply(acts, _split_sentences(b["summary"]) + b["facts"], matched="explain", body=target)
 
     if mentioned and not rem:  # just a body name
         b = bodies[mentioned]

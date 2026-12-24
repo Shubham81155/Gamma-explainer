@@ -42,8 +42,17 @@ everything the topic added to `scene` and `world`.
 
 AR placement size comes from the active topic (`topic.ar.scale` metres per scene unit, `topic.ar.lift` metres above the surface).
 
-To add a topic to the landing: add it to `LANDING_TOPICS` in `src/landing.js` (set `available: true` once `TOPIC_BUILDERS` in
-`src/main.js` has a builder for it), and to `NAV` / `NAMES` (and remove it from `COMING_SOON`) in `../voice-server/topics/__init__.py`.
+To add a topic: (1) add an entry to `src/data/topics.json`, the one manifest read by the landing, the deep links and the voice server (id, label,
+spoken names, intro line, description, bridges); (2) add a loader to `TOPIC_LOADERS` in `src/main.js` (topics load on demand, so the landing stays light);
+(3) add the Python topic module under `../voice-server/topics/`. Voice actions are listed in `src/data/actions.json`; tests keep that list, the server
+whitelist and the browser handlers (`src/actions.js`) in step.
+
+## Real 3D model in Build mode
+Build mode loads `public/models/motherboard.glb` (CC0, see `../CREDITS.md`) as the board and places the generated CPU, cooler and RAM on its real
+socket and slots. Where each part goes is data: `board.layout` in `src/data/cpu-build.json` (positions in millimetres on the model, read off a
+top-down grid render), turned into transforms by `src/topics/cpu/board-layout.js`. The socket, slots and connectors the model already draws stay as
+invisible, clickable proxies. If the file is missing or fails to load, Build mode falls back to the generated board. To use another board model,
+replace the file and re-measure the `at` / `target` numbers.
 
 ## Hooks for the AI orb and voice actions
 `window.solar.select('earth')`, `.setSpeed(0..100)`, `.pause(true)`, `.reset()`, `.topic()` (active topic id, or `'home'` on the

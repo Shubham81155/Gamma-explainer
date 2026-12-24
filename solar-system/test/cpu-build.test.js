@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createBuild } from '../src/topics/cpu/build.js';
+import { createBuild } from '../src/topics/shared/build.js';
 
 const build = JSON.parse(readFileSync(new URL('../src/data/cpu-build.json', import.meta.url)));
 const cpu = JSON.parse(readFileSync(new URL('../src/data/cpu.json', import.meta.url)));

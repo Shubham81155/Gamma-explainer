@@ -2,25 +2,39 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createOrb } from './orb.js';
 import { createTransition } from './transition.js';
+import { buildOp } from './build-ops.js';
+import { createVoiceUi } from './voice-ui.js';
 import { createVoice } from './voice.js';
 import { createAR } from './ar.js';
 import { resolveHash } from './topics/registry.js';
 import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
-import { createSolarSystemTopic } from './topics/solar-system.js';
-import { createCpuTopic } from './topics/cpu/index.js';
-import cpuData from './data/cpu.json';
-import cpuBuild from './data/cpu-build.json';
 import { pickBody, labelState } from './topic-hooks.js';
 import { placeLabels } from './labels.js';
 import { createFraming } from './framing.js';
 
-// Topic builders: id -> (env) => topic. A topic owns its scene content; this file owns everything shared.
-const TOPIC_BUILDERS = {
-  'solar-system': createSolarSystemTopic,
-  'cpu': (env) => createCpuTopic(env, cpuData, cpuBuild),
+// Topics are loaded on demand, so the landing page does not pay for the scenes (the CPU's code, data and textures are the heaviest).
+// TOPIC_LOADERS: id -> async () => builder; a builder is (env) => topic. loadTopic() fills TOPIC_BUILDERS before a topic is opened.
+const TOPIC_LOADERS = {
+  'solar-system': async () => (await import('./topics/solar-system.js')).createSolarSystemTopic,
+  'cpu': async () => {
+    const [{ createCpuTopic }, data, build] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json')]);
+    return (env) => createCpuTopic({ ...env, loadGltf }, data.default, build.default);
+  },
 };
-const BUILDER_IDS = Object.keys(TOPIC_BUILDERS);
+const TOPIC_BUILDERS = {};
+// Loads a glTF/GLB file (the CPU topic's real motherboard model). The loader code is fetched only when a model is first needed.
+async function loadGltf(url) {
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+  return new GLTFLoader().loadAsync(url);
+}
+const BUILDER_IDS = Object.keys(TOPIC_LOADERS);
+async function loadTopic(id) {
+  if (!TOPIC_BUILDERS[id] && TOPIC_LOADERS[id]) {
+    try { TOPIC_BUILDERS[id] = await TOPIC_LOADERS[id](); } catch (e) { console.warn('[topic] failed to load', id, e); }
+  }
+  return !!TOPIC_BUILDERS[id];
+}
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('scene');
@@ -379,8 +393,11 @@ const ar = createAR({
 // Deep link: /#saturn opens with Saturn selected; /#solar-system picks a topic
 const hashTarget = resolveHash(location.hash);
 if (hashTarget && BUILDER_IDS.includes(hashTarget.topicId)) {
-  setTopic(hashTarget.topicId, { animate: false });
-  if (hashTarget.bodyId) select(hashTarget.bodyId);
+  loadTopic(hashTarget.topicId).then((ok) => {
+    if (!ok) { goHome(); return; }
+    setTopic(hashTarget.topicId, { animate: false });
+    if (hashTarget.bodyId) select(hashTarget.bodyId);
+  });
 } else {
   goHome();   // no topic yet: the page starts on the landing
 }
@@ -393,6 +410,7 @@ for (const t of LANDING_TOPICS) {
   if (canOpen(t.id, BUILDER_IDS)) {
     b.textContent = t.label;
     b.onclick = () => transitionTo(t.id);
+    b.addEventListener('pointerenter', () => loadTopic(t.id), { once: true });   // start loading while the pointer is still on the button
   } else {
     b.textContent = `${t.label} (coming soon)`;
     b.disabled = true;
@@ -401,20 +419,6 @@ for (const t of LANDING_TOPICS) {
   landingTopicsEl.appendChild(b);
 }
 document.getElementById('home-btn').onclick = () => { transitionTo('home'); };
-
-// Build mode commands (voice and buttons). Returns the text Gamma or the page should say, or null if there is nothing to say.
-function buildOp(op, args) {
-  const b = activeTopic?.build;
-  if (!b) return null;
-  if (op === 'start') b.start();
-  else if (op === 'exit') b.exit();
-  else if (op === 'undo') b.undo();
-  else if (op === 'reset') b.reset();
-  else if (op === 'power') b.powerOn();
-  else if (op === 'place') { const s = args.part ? b.stepFor(args.part) : b.current(); if (s) b.place(s.id, args.slot ?? null); }
-  dirty = true;
-  return b.hint();
-}
 
 // Public hook for the AI orb and the voice actions: window.solar.select('earth'), .setSpeed(0..100) ...
 window.solar = {
@@ -432,7 +436,7 @@ window.solar = {
   isolate: (id) => activeTopic?.isolate?.(id),
   animate: (id, on) => { if (id === 'all') activeTopic?.stopAnimations?.(); else activeTopic?.animate?.(id, on); dirty = true; },
   tempo: (direction) => { activeTopic?.tempo?.(direction); },
-  build: (op, args = {}) => buildOp(op, args),
+  build: (op, args = {}) => { const hint = buildOp(activeTopic?.build, op, args); dirty = true; return hint; },
   buildState: () => (activeTopic?.build?.active() ? activeTopic.build.placed() : null),   // ids of placed steps while building, else null
 };
 
@@ -448,10 +452,10 @@ const transition = createTransition({
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   mode: () => (renderer.xr.isPresenting ? 'instant' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : 'full'),
 });
-function transitionTo(id) {
+async function transitionTo(id) {
   const current = activeTopic ? activeTopic.id : 'home';
-  if (id === current) return Promise.resolve(setTopic(id));   // same topic: just reset its view, no effect
-  if (id !== 'home' && !TOPIC_BUILDERS[id]) return Promise.resolve(false);
+  if (id !== 'home' && !(await loadTopic(id))) return false;   // unknown topic, or its code failed to load
+  if (id === current) return setTopic(id);                      // same topic: just reset its view, no effect
   return transition.go(id);
 }
 
@@ -461,50 +465,13 @@ window.addEventListener('planet:selected', () => { if (orb.getState() === 'IDLE'
 new URLSearchParams(location.search).get('orb')?.split(',').forEach((s) => orb.setState(s.toUpperCase(), 'url test'));
 
 // ---------- Voice (mic, server link, captions) ----------
-const talkBtn = document.getElementById('talk');
-const statusEl = document.getElementById('voice-status');
-const captionEl = document.getElementById('caption');
-const sourcesEl = document.getElementById('sources');
-let captionTimer = null;
+const { talkBtn, ui: voiceUi } = createVoiceUi();
 const voice = createVoice({
   orb,
   getSelected: () => window.solar.selected(),
   getTopic: () => window.solar.topic(),
   getBuild: () => window.solar.buildState(),
-  ui: {
-    setStatus: (t, ok) => { statusEl.textContent = ok ? '' : t; statusEl.hidden = ok; statusEl.classList.toggle('bad', !ok); },   // only show problems
-    setMic: (enabled, sttOk, on = false) => {
-      talkBtn.disabled = !enabled || !sttOk;
-      talkBtn.textContent = on ? 'Mic on' : 'Talk';
-      talkBtn.classList.toggle('sel', on);
-      talkBtn.title = sttOk ? 'Toggle microphone. Headphones recommended.' : 'Speech recognition unavailable';
-    },
-    sources: (items) => {
-      sourcesEl.replaceChildren();
-      const good = items.filter((i) => typeof i.url === 'string' && /^https:\/\/(en\.wikipedia\.org|science\.nasa\.gov|nssdc\.gsfc\.nasa\.gov)\//.test(i.url));
-      sourcesEl.hidden = good.length === 0;
-      if (!good.length) return;
-      sourcesEl.append('Sources: ');
-      good.forEach((i, n) => {
-        const a = document.createElement('a'); a.href = i.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = i.title;
-        const lic = i.url.includes('wikipedia.org') ? 'Wikipedia, CC BY-SA 4.0' : 'NASA';
-        sourcesEl.append(a, ` (${lic})`, n < good.length - 1 ? ' · ' : '');
-      });
-    },
-    caption: (who, text, append = false) => {
-      clearTimeout(captionTimer);
-      captionEl.hidden = false;
-      if (append && captionEl.dataset.who === who) captionEl.lastChild.textContent += ' ' + text;
-      else {
-        captionEl.replaceChildren();
-        const w = document.createElement('b'); w.textContent = who + ': ';
-        const t = document.createElement('span'); t.textContent = text;
-        captionEl.append(w, t); captionEl.dataset.who = who;
-      }
-      captionTimer = setTimeout(() => { captionEl.hidden = true; }, 12000);
-    },
-  },
+  ui: voiceUi,
 });
 talkBtn.onclick = () => voice.toggleMic();
 // On the landing, tapping Gamma herself wakes her too.

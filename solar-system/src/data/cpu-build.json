@@ -173,5 +173,201 @@
       }
     }
   ],
-  "complete": "The build is complete. Press Power on to watch an instruction run through the chip you just assembled."
+  "complete": "The build is complete. Press Power on to watch an instruction run through the chip you just assembled.",
+  "entryLabel": "Build a PC",
+  "entryHint": "Start from an empty motherboard and place each part",
+  "layers": [
+    "package",
+    "memory",
+    "io",
+    "power-clock",
+    "cooling"
+  ],
+  "power": {
+    "animate": "fetch-execute",
+    "caption": "Powered on: an instruction runs through the chip you just built."
+  },
+  "board": {
+    "model": "/models/motherboard.glb",
+    "unitsPerMetre": 197,
+    "surfaceY": 0.0017,
+    "credit": "Motherboard model by grab3d.com (Cozy PC Parts Kit), CC0 1.0",
+    "proxies": [
+      "socket",
+      "ram-slot-1",
+      "ram-slot-2",
+      "ram-slot-3",
+      "ram-slot-4",
+      "atx-24pin",
+      "cpu-power-8pin"
+    ],
+    "traces": [
+      "memory-bus",
+      "power-delivery"
+    ],
+    "layout": [
+      {
+        "members": [
+          "socket",
+          "substrate",
+          "die",
+          "thermal-paste",
+          "lid",
+          "decoupling-caps",
+          "memory-controller",
+          "memory-phy",
+          "system-agent",
+          "pcie-controller",
+          "power-management",
+          "integrated-graphics",
+          "thermal-sensors",
+          "pll",
+          "heatsink",
+          "fan"
+        ],
+        "ref": "socket",
+        "at": [
+          -68,
+          -18
+        ],
+        "target": [
+          53,
+          58
+        ],
+        "rotY": 0
+      },
+      {
+        "members": [
+          "ram-slot-1"
+        ],
+        "ref": "ram-slot-1",
+        "at": [
+          -67.5,
+          41
+        ],
+        "target": [
+          145,
+          7.5
+        ],
+        "rotY": 90,
+        "stretch": true,
+        "heightMm": 8
+      },
+      {
+        "members": [
+          "ram-slot-2"
+        ],
+        "ref": "ram-slot-2",
+        "at": [
+          -67.5,
+          51
+        ],
+        "target": [
+          145,
+          7.5
+        ],
+        "rotY": 90,
+        "stretch": true,
+        "heightMm": 8
+      },
+      {
+        "members": [
+          "ram-slot-3"
+        ],
+        "ref": "ram-slot-3",
+        "at": [
+          -67.5,
+          62
+        ],
+        "target": [
+          145,
+          7.5
+        ],
+        "rotY": 90,
+        "stretch": true,
+        "heightMm": 8
+      },
+      {
+        "members": [
+          "ram-slot-4"
+        ],
+        "ref": "ram-slot-4",
+        "at": [
+          -67.5,
+          71
+        ],
+        "target": [
+          145,
+          7.5
+        ],
+        "rotY": 90,
+        "stretch": true,
+        "heightMm": 8
+      },
+      {
+        "members": [
+          "ram"
+        ],
+        "ref": "ram",
+        "at": [
+          -67.5,
+          41
+        ],
+        "target": [
+          133,
+          7
+        ],
+        "rotY": 90,
+        "stretch": true,
+        "heightMm": 34
+      },
+      {
+        "members": [
+          "ram-2"
+        ],
+        "ref": "ram-2",
+        "at": [
+          -67.5,
+          62
+        ],
+        "target": [
+          133,
+          7
+        ],
+        "rotY": 90,
+        "stretch": true,
+        "heightMm": 34
+      },
+      {
+        "members": [
+          "atx-24pin"
+        ],
+        "ref": "atx-24pin",
+        "at": [
+          -72,
+          112
+        ],
+        "target": [
+          52,
+          9
+        ],
+        "rotY": 90
+      },
+      {
+        "members": [
+          "cpu-power-8pin"
+        ],
+        "ref": "cpu-power-8pin",
+        "at": [
+          -140,
+          -96
+        ],
+        "target": [
+          16,
+          10
+        ],
+        "rotY": 0
+      }
+    ]
+  }
 }

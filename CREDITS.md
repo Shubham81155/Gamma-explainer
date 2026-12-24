@@ -8,3 +8,7 @@
 - **Planet textures**: Solar System Scope (solarsystemscope.com/textures), CC BY 4.0 (verify on their site).
 - **Models**: OpenAI Whisper (MIT; ONNX export by onnx-community), Piper voice en_US-lessac-medium, Xenova/all-MiniLM-L6-v2
   (Apache 2.0), Qwen2.5 1.5B via Ollama (check the model licence). Verify each licence before redistributing.
+
+## 3D models
+- `solar-system/public/models/motherboard.glb`: ATX motherboard, from the "Cozy PC Parts Kit" by grab3d.com, licensed CC0 1.0 (public domain;
+  no credit required, given here anyway). Used as the real board in the CPU topic's Build mode (see `src/topics/cpu/board.js`).

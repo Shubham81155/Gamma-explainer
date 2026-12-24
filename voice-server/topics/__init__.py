@@ -1,4 +1,7 @@
 """Topic registry. The voice server picks a topic per request; unknown or missing ids mean the default topic."""
+import json
+from pathlib import Path
+
 from .base import Topic
 
 DEFAULT_TOPIC_ID = "solar-system"
@@ -15,18 +18,17 @@ def get(topic_id=None) -> Topic:
 
 # Planned topics with no scene yet: the landing offers them as "coming soon", and asking for one never navigates. (Empty now; add an id here, plus its NAV and NAMES entries, while a new topic is still being written.)
 COMING_SOON = {}
+# Everything about which topics exist (names, spoken forms, intro lines, descriptions, bridges) lives in one manifest shared with the web app:
+# solar-system/src/data/topics.json. To add a topic, add an entry there, a topic module here, and a builder in the web app.
+_MANIFEST = json.loads((Path(__file__).resolve().parent.parent.parent / "solar-system" / "src" / "data" / "topics.json").read_text(encoding="utf-8"))
 # Spoken names that mean each topic, for "open the solar system" style requests. Order is the order shown on the landing.
-NAV = {"solar-system": ("solar system", "planets"), "cpu": ("cpu", "processor", "computer chip")}
-NAMES = {"solar-system": "Solar System", "cpu": "CPU"}
+NAV = {t["id"]: tuple(t["navNames"]) for t in _MANIFEST["topics"]}
+NAMES = {t["id"]: t["name"] for t in _MANIFEST["topics"]}
 # Spoken while the browser transitions to a topic (falls back to "Opening the <name>."), and a one-line description for the language model.
-INTROS = {"solar-system": "Opening the Solar System. Let's go and see the planets.",
-          "cpu": "Opening the CPU. Let's look inside a computer."}
-DESCRIPTIONS = {"solar-system": "the Sun, the planets and the Moon, their orbits, size and moons",
-                "cpu": "the processor chip: cores, cache, buses, and how an instruction runs"}
+INTROS = {t["id"]: t["intro"] for t in _MANIFEST["topics"]}
+DESCRIPTIONS = {t["id"]: t["description"] for t in _MANIFEST["topics"]}
 # "The same idea in <to>": a short bridge line per (from, to) pair, said before the transition.
-BRIDGES = {("solar-system", "cpu"): "An orbit's speed is a lot like the CPU clock: both set the rhythm everything else follows. Let's see it in the CPU.",
-           ("cpu", "solar-system"): "The CPU clock keeps time like an orbit does: a steady cycle that everything else follows. Let's see the planets.",
-           ("home", "cpu"): "Let's look at the CPU.", ("home", "solar-system"): "Let's look at the Solar System."}
+BRIDGES = {(b["from"], b["to"]): b["say"] for b in _MANIFEST["bridges"]}
 
 
 def intro(topic_id):

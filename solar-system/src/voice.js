@@ -3,6 +3,8 @@
 //   server events/audio -> orb states, actions on the 3D scene, spoken playback, captions.
 // The server only ever sends whitelisted actions; this file maps them to window.solar functions.
 
+import { runAction as runSolarAction } from './actions.js';
+
 // Over https (phone / AR) the page reaches the voice server through the dev server's /voice proxy (wss on the same host);
 // on plain http://localhost it connects directly.
 const WS_URL = location.protocol === 'https:'
@@ -91,21 +93,7 @@ export function createVoice({ orb, getSelected, getTopic, getBuild = () => null,
   }
 
   // ----- actions: server request -> existing scene API (whitelist) -----
-  function runAction(name, args) {
-    const s = window.solar; if (!s) return;
-    if (name === 'topic') { if (typeof args?.id === 'string') s.setTopic(args.id); return; }
-    if (s.topic() === 'home') return;          // on the landing there is no scene to act on
-    if (name === 'select' && args?.id) s.select(args.id);
-    else if (name === 'speed') s.speedBy(args?.direction === 'up' ? 1 : -1);
-    else if (name === 'pause') s.pause(true);
-    else if (name === 'play') s.pause(false);
-    else if (name === 'reset') s.reset();
-    else if (name === 'layer' && args?.id) s.layer(args.id, !!args.visible);
-    else if (name === 'isolate' && args?.id) s.isolate(args.id);
-    else if (name === 'animate') s.animate(args?.id, !!args.on);
-    else if (name === 'tempo') s.tempo(args?.direction);
-    else if (name === 'build' && args?.op) s.build(args.op, { part: args.part, slot: args.slot });
-  }
+  const runAction = (name, args) => runSolarAction(window.solar, name, args);
 
   // ----- socket -----
   function connect() {

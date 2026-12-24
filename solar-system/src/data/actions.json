@@ -1,0 +1,16 @@
+{
+  "_note": "Every action the voice server may send to the browser. 'scope' is 'shared' (any topic) or a topic id. The server's whitelist and the browser's handlers (src/actions.js) are both checked against this list by tests.",
+  "actions": [
+    { "name": "topic", "scope": "shared", "args": { "id": "home | a topic id" } },
+    { "name": "select", "scope": "shared", "args": { "id": "body id" } },
+    { "name": "speed", "scope": "shared", "args": { "direction": "up | down" }, "timeControls": true },
+    { "name": "pause", "scope": "shared", "args": {}, "timeControls": true },
+    { "name": "play", "scope": "shared", "args": {}, "timeControls": true },
+    { "name": "reset", "scope": "shared", "args": {} },
+    { "name": "layer", "scope": "cpu", "args": { "id": "layer id", "visible": "boolean" } },
+    { "name": "isolate", "scope": "cpu", "args": { "id": "layer id" } },
+    { "name": "animate", "scope": "cpu", "args": { "id": "animation id | all", "on": "boolean" } },
+    { "name": "tempo", "scope": "cpu", "args": { "direction": "up | down" } },
+    { "name": "build", "scope": "cpu", "args": { "op": "start | exit | undo | reset | power | place", "part": "step id (place)", "slot": "slot id (place)" } }
+  ]
+}
