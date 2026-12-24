@@ -20,6 +20,13 @@ Local voice backend for the solar-system explainer. Nothing leaves this machine.
 - `server.py`  WebSocket server on `ws://127.0.0.1:8765` (see the protocol in its docstring). Only whitelisted actions are sent.
 - LLM fallback (qwen2.5:1.5b by default) is used only when no rule matches; ~3 s to first audio.
 
+## Comparing, variety and simpler explanations (`explain.py`)
+- "How is cache different from RAM?", "Mars vs Earth", "compare the ALU and the Sun": both parts are found in any topic and each gets its
+  lesson line, then the local model adds ONE contrast sentence that must pass the same grounding check as knowledge-base answers.
+- Asking "tell me about X" again gives a different opener and a rotating pair of facts; the first time is always the full lesson.
+- "Explain that simpler" / "like I'm five" rewrites the last answer in plain words (a looser check: no invented numbers, short, related);
+  if the model is offline or strays, Gamma says the part's one-line summary. "Say that again" repeats the last answer exactly.
+
 ## Run
     python -m venv .venv
     .venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -56,7 +63,7 @@ Latency: about 3-4.5 s to first audio for retrieved answers on this CPU (scripte
 `stt_onnx.py` runs Whisper (base.en, int8) with onnxruntime only: numpy log-mel features, greedy decoding with the merged
 decoder's KV cache, and `tokenizers` for text. ~0.25x real time on this CPU. It replaced faster-whisper because Windows Smart
 App Control blocks ctranslate2's native DLL here (and earlier PyAV). Engine order at startup: onnx -> faster-whisper (if it
-loads) -> none (typed input only; the browser then disables the Talk button). Do not work around Smart App Control.
+loads) -> none (no speech input; the browser then disables the Talk button). Do not work around Smart App Control.
 Set `GAMMA_STT_ENGINE=faster-whisper` to force the old engine.
 
 ## Memory (one profile)

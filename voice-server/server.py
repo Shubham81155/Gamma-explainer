@@ -6,7 +6,7 @@ Listens on 127.0.0.1 only. Browser origins other than localhost are rejected.
 Protocol (browser <-> server)
   browser -> server  binary : PCM16 mono 16 kHz audio of ONE utterance (sent while the user speaks)
   browser -> server  JSON   : {"type":"utterance.end","selected":"earth","topic":"solar-system"}   process the buffered audio
-                              {"type":"text","text":"...","selected":"earth","topic":"solar-system"} typed input (testing / accessibility)
+                              "build" is optional: the ids of the CPU build steps already placed while Build mode is open.
                               "topic" is optional: missing or unknown means "solar-system"; "home" means the landing (no topic open).
                               {"type":"interrupt"}                           barge-in: stop everything now
   server -> browser  JSON   : {"type":"ready"} {"type":"state","state":"PROCESSING|SPEAKING|LISTENING"}
@@ -37,6 +37,7 @@ except Exception as _e:
 from websockets.asyncio.server import serve
 
 import lesson
+import explain as xp
 import topics
 sys.path.insert(0, str(Path(__file__).resolve().parent / "knowledge"))
 
@@ -66,7 +67,7 @@ if MEM_PATH.lower() != "off":
 # One worker thread for heavy models so STT, LLM and TTS never fight over the same CPU cores.
 POOL = ThreadPoolExecutor(max_workers=1)
 
-# STT engine order: onnxruntime Whisper (works under Smart App Control) -> faster-whisper -> none (typed input only).
+# STT engine order: onnxruntime Whisper (works under Smart App Control) -> faster-whisper -> none (no speech input; the browser disables the Talk button).
 STT, STT_ENGINE = None, None
 _onnx_dir = HERE / "models" / f"whisper-{STT_MODEL}"
 if os.environ.get("GAMMA_STT_ENGINE", "onnx") == "onnx" and _onnx_dir.exists():
@@ -82,7 +83,7 @@ if STT is None and WhisperModel is not None:
     except Exception as e:
         log.error("faster-whisper failed to load: %s", e)
 if STT is None:
-    log.error("Speech recognition UNAVAILABLE (typed input still works). faster-whisper import: %s", STT_IMPORT_ERROR)
+    log.error("Speech recognition UNAVAILABLE (voice input is off). faster-whisper import: %s", STT_IMPORT_ERROR)
 log.info("loading TTS voice %s ...", Path(VOICE_PATH).name)
 TTS = PiperVoice.load(VOICE_PATH)
 KB = None
@@ -231,7 +232,7 @@ def llm_blocking(text: str, selected, topic, recent=()):
         if name and name != "none":
             act = lesson.validate_action(name, {k: v for k, v in intent.items() if k != "action"}, topic)
             if act:                                      # only whitelisted, validated actions reach the browser
-                return [act], ["Okay."], []
+                return [act], [topics.intro(act["args"]["id"]) if act["name"] == "topic" and act["args"]["id"] != "home" else "Okay."], []
     if not results:
         return [], [topic.not_sure], []
     sentences, sources = kb_answer(text, selected, results, recent)
@@ -239,6 +240,32 @@ def llm_blocking(text: str, selected, topic, recent=()):
 
 
 # ---------------------------------------------------------------- memory commands
+def contrast_blocking(a_id, b_id):
+    """One grounded sentence on how two parts differ; [] if the model is offline or strays from the lesson facts."""
+    system, user = xp.contrast_prompt(a_id, b_id)
+    try:
+        out = _ollama([{"role": "system", "content": system}, {"role": "user", "content": user}], num_predict=60)
+    except Exception as e:
+        log.warning("contrast call failed: %s", e)
+        return []
+    sents = xp.split_sentences(out)[:1]
+    return sents if sents and grounded(out, xp.context_of(a_id, b_id)) else []
+
+
+def simplify_blocking(text, body):
+    """Rewrite `text` in plain words with the local model; fall back to the part's one-line summary if it strays."""
+    system, user = xp.simple_prompt(text)
+    try:
+        out = _ollama([{"role": "system", "content": system}, {"role": "user", "content": user}], num_predict=80)
+    except Exception as e:
+        log.warning("simplify call failed: %s", e)
+        out = ""
+    sents = xp.split_sentences(out)[:3]
+    if sents and xp.plain_ok(out, text):
+        return sents
+    return xp.simple_fallback([text], body)
+
+
 def _mnorm(text):
     return " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text.lower().replace("'", ""))).strip() + " "
 
@@ -279,6 +306,9 @@ class Session:
         self.remembering = MEM is not None                 # 'stop remembering' pauses saving for this session
         self.pending_forget = False
         self.recent = []                                   # the last few questions, for follow-ups
+        self.last_say = []                                 # the last answer spoken, for "say that again" and "explain that simpler"
+        self.explained = {}                                # body id -> how many times its overview was given (for variety)
+        self.visited = {t for t in (topics.topic_of(b) for b in self.heard) if t}   # topics covered before (memory) or this visit
         self.loop = asyncio.get_running_loop()
 
     async def send(self, obj):
@@ -291,17 +321,14 @@ class Session:
         if self.task and not self.task.done():
             self.task.cancel()
 
-    async def handle(self, source, selected, topic, home=False):
-        """source: bytes (audio) or str (typed text)."""
+    async def handle(self, source, selected, topic, home=False, build=None):
+        """source: the buffered audio (bytes)."""
         m = {}
         t0 = time.perf_counter()
         try:
             await self.send({"type": "state", "state": "PROCESSING"})
-            if isinstance(source, (bytes, bytearray)):
-                text = await self.run(stt_blocking, bytes(source), topic.stt_prompt)
-                m["stt_s"] = round(time.perf_counter() - t0, 2)
-            else:
-                text = source
+            text = await self.run(stt_blocking, bytes(source), topic.stt_prompt)
+            m["stt_s"] = round(time.perf_counter() - t0, 2)
             await self.send({"type": "transcript", "text": text})
             if not text.strip():
                 await self.send({"type": "state", "state": "LISTENING"})
@@ -313,11 +340,28 @@ class Session:
                 await self.speak(cmd, m, t0)
                 return
 
-            reply = lesson.interpret(text, selected, topic, home)
+            if not home:
+                self.visited.add(topic.id)
+            reply = lesson.interpret(text, selected, topic, home, self.visited, build)
             m["route"] = reply.matched
             if reply.matched == "greeting" and not home and MEM and lesson.memory_body_name(self.last_body) and MEM.summary()["questions"]:
                 reply.say = [f"Welcome back. Last time we looked at {lesson.memory_body_name(self.last_body)}. "
                              "Say tell me more to continue, or ask me anything."]
+            if reply.matched == "repeat":
+                reply = lesson.Reply(say=self.last_say or ["I haven't said anything yet."], matched="repeat")
+            elif reply.matched == "simplify":
+                named = topics.find_body(reply.body) if reply.body else None
+                src = " ".join(xp.split_sentences(named["summary"]) + named.get("facts", [])[:2]) if named else " ".join(x for x in self.last_say if x not in xp.LEADS)
+                if not src.strip():
+                    reply = lesson.Reply(say=["I don't have anything to simplify yet. Ask me about a part first."], matched="simplify")
+                else:
+                    reply = lesson.Reply(say=await self.run(simplify_blocking, src, named), matched="simplify")
+            elif reply.matched == "compare":
+                reply.say = reply.say + await self.run(contrast_blocking, *reply.compare)
+            elif reply.matched == "explain" and reply.body in topic.bodies:   # same question again: a different opener and other facts
+                n = self.explained.get(reply.body, 0)
+                reply.say = xp.vary_explain(topic.bodies[reply.body], n)
+                self.explained[reply.body] = n + 1
             if reply.more:                                 # new information about the current topic
                 body = reply.body or (self.last_body if self.last_body in topic.bodies else None) or (selected if selected in topic.bodies else None)
                 if not body:
@@ -352,6 +396,8 @@ class Session:
             if not reply.actions and selected in topic.bodies and reply.matched != "more":
                 self.last_body = selected
             self.recent = (self.recent + [text])[-3:]
+            if reply.say and reply.matched != "repeat":
+                self.last_say = list(reply.say)
             if MEM and self.remembering:
                 MEM.record(self.last_body if lesson.memory_body_name(self.last_body) else None, text, reply.matched)
             await self.speak(reply.say, m, t0)
@@ -430,10 +476,13 @@ class Session:
                 await self.send({"type": "state", "state": "LISTENING"})
                 return
             self.cancel()
-            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home"))
-        elif kind == "text":
-            self.cancel()
-            self.task = asyncio.create_task(self.handle(str(d.get("text", ""))[:500], d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home"))
+            self.task = asyncio.create_task(self.handle(data, d.get("selected"), topics.get(d.get("topic")), d.get("topic") == "home", _build(d)))
+
+
+def _build(d):
+    """Ids of the CPU build steps already placed (sent by the browser while Build mode is open), or None."""
+    b = d.get("build")
+    return [x for x in b if isinstance(x, str)][:20] if isinstance(b, list) else None
 
 
 async def handler(ws):

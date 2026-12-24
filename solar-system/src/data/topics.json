@@ -1,0 +1,69 @@
+{
+  "topics": [
+    {
+      "id": "solar-system",
+      "name": "Solar System",
+      "label": "Solar System",
+      "available": true,
+      "aliases": [
+        "solar"
+      ],
+      "bodyIds": [
+        "sun",
+        "mercury",
+        "venus",
+        "earth",
+        "mars",
+        "jupiter",
+        "saturn",
+        "uranus",
+        "neptune"
+      ],
+      "navNames": [
+        "solar system",
+        "planets"
+      ],
+      "intro": "Opening the Solar System. Let's go and see the planets.",
+      "description": "the Sun, the planets and the Moon, their orbits, size and moons"
+    },
+    {
+      "id": "cpu",
+      "name": "CPU",
+      "label": "CPU",
+      "available": true,
+      "aliases": [
+        "processor"
+      ],
+      "bodyIds": [],
+      "navNames": [
+        "cpu",
+        "processor",
+        "computer chip"
+      ],
+      "intro": "Opening the CPU. Let's look inside a computer.",
+      "description": "the processor chip: cores, cache, buses, and how an instruction runs"
+    }
+  ],
+  "bridges": [
+    {
+      "from": "solar-system",
+      "to": "cpu",
+      "say": "An orbit's speed is a lot like the CPU clock: both set the rhythm everything else follows. Let's see it in the CPU."
+    },
+    {
+      "from": "cpu",
+      "to": "solar-system",
+      "say": "The CPU clock keeps time like an orbit does: a steady cycle that everything else follows. Let's see the planets."
+    },
+    {
+      "from": "home",
+      "to": "cpu",
+      "say": "Let's look at the CPU."
+    },
+    {
+      "from": "home",
+      "to": "solar-system",
+      "say": "Let's look at the Solar System."
+    }
+  ]
+}

@@ -1,10 +1,9 @@
 // Landing page helpers with no Three.js or DOM dependency, so they can be unit-tested.
 
-// What the landing offers. `available: false` topics show a disabled "coming soon" button and are never opened.
-export const LANDING_TOPICS = [
-  { id: 'solar-system', label: 'Solar System', available: true },
-  { id: 'cpu', label: 'CPU', available: true },
-];
+// What the landing offers (from the shared manifest data/topics.json). `available: false` topics show a disabled "coming soon" button and are never opened.
+import manifest from './data/topics.json' with { type: 'json' };
+
+export const LANDING_TOPICS = manifest.topics.map(({ id, label, available }) => ({ id, label, available }));
 
 // True only for a listed, available topic that the app can actually build.
 export function canOpen(id, builderIds) {

@@ -3,6 +3,8 @@
 //   server events/audio -> orb states, actions on the 3D scene, spoken playback, captions.
 // The server only ever sends whitelisted actions; this file maps them to window.solar functions.
 
+import { runAction as runSolarAction } from './actions.js';
+
 // Over https (phone / AR) the page reaches the voice server through the dev server's /voice proxy (wss on the same host);
 // on plain http://localhost it connects directly.
 const WS_URL = location.protocol === 'https:'
@@ -27,7 +29,7 @@ class Down extends AudioWorkletProcessor {
 }
 registerProcessor('down', Down);`;
 
-export function createVoice({ orb, getSelected, getTopic, ui }) {
+export function createVoice({ orb, getSelected, getTopic, getBuild = () => null, ui }) {
   let ws = null, retry = 0, sttAvailable = false, connected = false;
   let ctx = null, analyser = null, level = 0;
   let micOn = false, micStream = null, micNode = null, micSrc = null, workletLoaded = false;
@@ -91,20 +93,7 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
   }
 
   // ----- actions: server request -> existing scene API (whitelist) -----
-  function runAction(name, args) {
-    const s = window.solar; if (!s) return;
-    if (name === 'topic') { if (typeof args?.id === 'string') s.setTopic(args.id); return; }
-    if (s.topic() === 'home') return;          // on the landing there is no scene to act on
-    if (name === 'select' && args?.id) s.select(args.id);
-    else if (name === 'speed') s.speedBy(args?.direction === 'up' ? 1 : -1);
-    else if (name === 'pause') s.pause(true);
-    else if (name === 'play') s.pause(false);
-    else if (name === 'reset') s.reset();
-    else if (name === 'layer' && args?.id) s.layer(args.id, !!args.visible);
-    else if (name === 'isolate' && args?.id) s.isolate(args.id);
-    else if (name === 'animate') s.animate(args?.id, !!args.on);
-    else if (name === 'tempo') s.tempo(args?.direction);
-  }
+  const runAction = (name, args) => runSolarAction(window.solar, name, args);
 
   // ----- socket -----
   function connect() {
@@ -173,7 +162,7 @@ export function createVoice({ orb, getSelected, getTopic, ui }) {
       quiet = isLoud ? 0 : quiet + 1;
       if (quiet >= 800 / FRAME_MS || sent > 16000 * 15) {                 // 800 ms of silence or 15 s max
         inSpeech = false; loud = 0; orb.setLevel(0);
-        send({ type: 'utterance.end', selected: getSelected(), topic: getTopic() });
+        send({ type: 'utterance.end', selected: getSelected(), topic: getTopic(), build: getBuild() });
       }
     }
   }

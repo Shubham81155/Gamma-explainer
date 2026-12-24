@@ -4,6 +4,20 @@ An interactive 3D teaching app with a local voice guide called **Gamma**. You op
 by voice or with a button. The topics are the **Solar System** and the **CPU**.
 Everything runs on your own machine: speech recognition, the language model and the voice all stay local.
 
+![The CPU topic running an instruction, with the die exposed and every part labelled](docs/screenshots/cpu-instruction.webp)
+
+**Contents:** [Screenshots](#screenshots) · [What it does](#what-it-does) · [Repository layout](#repository-layout) ·
+[Quick start](#quick-start) · [Try saying](#try-saying) · [Tests](#tests) · [How it is built](#how-it-is-built) ·
+[Status](#status-and-roadmap) · [Credits](#credits)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Landing screen with the Gamma orb and two topic buttons](docs/screenshots/landing.webp)<br>**Landing.** Ask Gamma for a topic, or press a button. | ![The Solar System with labelled planets on their orbits](docs/screenshots/solar-system.webp)<br>**Solar System.** Planets on their orbits, with speed and label controls. |
+| ![Saturn close up with a panel of facts](docs/screenshots/planet-info.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. | ![The motherboard and processor with labelled parts](docs/screenshots/cpu.webp)<br>**CPU.** A processor on its motherboard, in layers you can switch on and off. |
+| ![The processor's layers lifted apart](docs/screenshots/cpu-explode.webp)<br>**Explode.** Lift the lid, die and substrate apart. | ![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-mode.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step. |
+
 ## What it does
 
 - **Landing screen.** The app opens with Gamma (an animated orb) in the centre. Say "open the solar system" or "open the CPU", or press a button.
@@ -16,8 +30,13 @@ Everything runs on your own machine: speech recognition, the language model and 
   a part to outline it; tapping a bus lights the bus and the parts it joins. Zoom in and the lid fades to show the die, or drag the **Explode** slider
   to lift the layers apart. The **Cooling** layer (off at first) fits a heatsink and fan. Ask "what does the ALU do", "show the cache",
   "show the cooling", or watch "run an instruction", "show a cache miss", "show the clock", "show multicore". Animations only run when you ask.
-  Everything, including the board and metal surfaces, is generated in code: no downloaded models or textures.
-- **Voice.** Talk to Gamma by microphone. She answers from the lesson data first (fast), then from a local knowledge base built
+  This view, including the board and metal surfaces, is generated in code. Only Build mode uses a downloaded model.
+- **Transitions.** Changing topic (by button or voice) fades the scene out and in while the orb turns pink and travels; Gamma says a short line
+  for the topic she opens. "Show me the same idea in the CPU" bridges two topics; "what should I see next" suggests one you have not opened.
+- **Build a PC.** In the CPU topic, **Build a PC** empties the board. Place the CPU, thermal paste, cooler, two RAM sticks and the two power
+  cables in order; sockets glow, wrong spots are refused with a reason, and Power on runs an instruction through your build. Also by voice:
+  "start building", "place the cooler", "what goes next", "undo". The board here is a real 3D model (CC0); if it cannot load, the generated board is used. The mode itself (`src/topics/shared/build-mode.js`) is topic-neutral.
+- **Voice.** Talk to Gamma by microphone. She compares parts across topics ("how is cache different from RAM"), varies repeated lessons and re-explains simply ("explain that simpler"). She answers from the lesson data first (fast), then from a local knowledge base built
   from NASA and Wikipedia text (with sources shown), and only then from a small local language model.
 - **Memory.** Gamma remembers what you covered so "tell me more" continues across visits. "What do you remember?" and
   "forget everything" work by voice.
@@ -31,6 +50,7 @@ Everything runs on your own machine: speech recognition, the language model and 
 | `solar-system/` | The web app (Three.js + Vite): landing page, topics, 3D scenes, AR, the orb and the voice client. |
 | `voice-server/` | The local voice backend (Python): speech to text, scripted lesson rules, knowledge base, local LLM, text to speech, memory. |
 | `docs/superpowers/` | Design documents and implementation plans for the topic system, the landing page and earlier topics (history). |
+| `docs/screenshots/` | The images in this README. |
 | `CREDITS.md` | Licences and credits for textures, text and models. |
 
 Each of the first two folders has its own README with details: [`solar-system/README.md`](solar-system/README.md) and
@@ -50,6 +70,12 @@ still use the buttons, the 3D scene and click-to-select).
 **2. The voice server (optional, in a second terminal)**
 
     cd voice-server
+    python setup.py             # one step: venv, packages, models (about 170 MB), the language model, the knowledge base
+    python setup.py --check     # only report what is missing
+    .venv\Scripts\python.exe server.py
+
+Or by hand:
+
     python -m venv .venv
     .venv\Scripts\python.exe -m pip install -r requirements.txt
     .venv\Scripts\python.exe download_models.py        # speech + voice models, roughly 170 MB
@@ -73,6 +99,8 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
 - "How many moons does Jupiter have?", "how long is a year on Neptune?"
 - "Which planet is the biggest?", "why does Venus spin backwards?"
 - "Faster", "slower", "pause", "reset"
+- "Open the CPU", "what does the ALU do", "run an instruction", "show the cooling"
+- "Start building", "place the cooler", "what goes next"
 - "Tell me more", "what do you remember about me?", "forget everything"
 
 ## Tests
@@ -83,10 +111,16 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
     .venv\Scripts\python.exe -I tests/test_topics.py
     .venv\Scripts\python.exe -I tests/test_topic_routing.py
     .venv\Scripts\python.exe -I tests/test_memory.py
+    .venv\Scripts\python.exe -I tests/test_cpu.py
+    .venv\Scripts\python.exe -I tests/test_build.py
+    .venv\Scripts\python.exe -I tests/test_actions.py
+    .venv\Scripts\python.exe -I tests/test_explain.py
+    .venv\Scripts\python.exe -I tests/test_transitions.py
 
     cd solar-system
     npm test             # front-end logic tests
     npm run build        # production build
+    npm run smoke        # drives the real page in headless Chrome: CPU build mode and the topic transition
 
 The voice tests above need no models. The `tests/e2e*.py` scripts need a running server and the local language model.
 
@@ -99,7 +133,7 @@ open. See the READMEs in each folder for how to add a topic.
 
 ## Status and roadmap
 
-- Done: topic-agnostic app, Solar System topic, CPU topic (layers and four animations), landing page with voice and button navigation, local voice, knowledge base, memory, AR.
+- Done: topic-agnostic app, Solar System topic, CPU topic (layers and four animations), Build a PC mode, orb transitions, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
 - Not yet tried on real hardware: a microphone, or AR placement, on a phone or headset.
 
 ## Credits

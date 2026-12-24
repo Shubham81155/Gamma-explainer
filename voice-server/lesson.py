@@ -4,15 +4,21 @@ Rules handle: commands (select / speed / pause / play / reset), attribute questi
 distance, size, tilt), "tell me about <body>", and fact lookup. Anything else returns need_llm=True.
 All spoken facts come from the lesson JSON, so a small model never improvises teaching content.
 """
+import json
 import re
+from pathlib import Path
 from dataclasses import dataclass, field
 
 import topics
+from topics import cpu_build
+import explain as xp
 from topics.base import has as _has
 
 # Actions the server may send to the browser. The time actions only exist for topics with time controls.
-ACTIONS = {"select", "speed", "pause", "play", "reset", "topic"}
-TIME_ACTIONS = {"speed", "pause", "play"}
+# The full list, with arguments, is solar-system/src/data/actions.json (tests keep it, this whitelist and the browser handlers in step).
+_ACTION_DATA = json.loads((Path(__file__).resolve().parent.parent / "solar-system" / "src" / "data" / "actions.json").read_text(encoding="utf-8"))["actions"]
+ACTIONS = {a["name"] for a in _ACTION_DATA if a["scope"] == "shared"}
+TIME_ACTIONS = {a["name"] for a in _ACTION_DATA if a.get("timeControls")}
 
 
 def _topic(topic):
@@ -47,6 +53,7 @@ class Reply:
     matched: str = ""                         # which rule matched (for logs)
     more: bool = False                        # "tell me more": server picks passages not yet spoken
     body: str = ""                            # body the request is about (may be empty)
+    compare: tuple = ()                       # (body id, body id) for a comparison: the server adds a grounded contrast sentence
     weak: bool = False                        # canned answer: prefer knowledge-base retrieval if it is confident
 
 
@@ -136,9 +143,10 @@ def _topic_names():
     return " or the ".join(n for n in names if n)
 
 
-def interpret(text, selected=None, topic=None, home=False):
-    """Turn a transcript into actions + speech. `home` is true while the browser shows the landing (no topic open)."""
-    reply = _interpret(text, selected, topic, home)
+def interpret(text, selected=None, topic=None, home=False, visited=(), build=None):
+    """Turn a transcript into actions + speech. `home` is true while the browser shows the landing (no topic open).
+    `visited` are the topic ids already opened (for "what next")."""
+    reply = _interpret(text, selected, topic, home, visited, build)
     return _for_landing(reply, _topic(topic)) if home else reply
 
 
@@ -155,7 +163,7 @@ def _for_landing(reply, topic):
     return reply
 
 
-def _interpret(text, selected, topic, home):
+def _interpret(text, selected, topic, home, visited=(), build=None):
     topic = _topic(topic)
     bodies = topic.bodies
     t = _norm(text)
@@ -174,9 +182,42 @@ def _interpret(text, selected, topic, home):
     nav = _nav_target(t)
     if nav and (home or "whole" not in t.split()):
         if nav in topics.registered_ids():
-            return Reply([act("topic", {"id": nav})], [f"Opening the {topics.display_name(nav)}."], matched="open-topic")
+            return Reply([act("topic", {"id": nav})], [topics.intro(nav)], matched="open-topic")
         built = " and the ".join(topics.display_name(i) for i in topics.registered_ids() if topics.display_name(i))
         return Reply(say=[f"The {topics.display_name(nav)} isn't ready yet. I can open the {built}."], matched="coming-soon")
+
+    # --- comparing two parts, in any topic ("how is cache different from RAM") ---
+    if xp.is_compare(t):
+        two = xp.find_two(t)
+        if two:
+            (a, _), (b, _) = two
+            return Reply(say=xp.compare_lines(a, b), compare=(a, b), matched="compare")
+    # --- re-explaining: "explain that simpler", "say that again" (the server holds the last answer) ---
+    if xp.is_repeat(t):
+        return Reply(matched="repeat", body=mentioned or "")
+    if xp.is_simpler(t):
+        return Reply(matched="simplify", body=mentioned or "")
+
+    # --- CPU build mode ("start building", "place the cooler", "what goes next") ---
+    if topic.id == "cpu" and not home:
+        res = cpu_build.interpret(t, build)
+        if res:
+            actions, say, matched = res
+            return Reply([a for a in (act(n, args) for n, args in actions) if a], say, matched=matched)
+
+    # --- "the same idea in the CPU" and "what should I see next" ---
+    if _has(t, "same idea", "same thing", "like this", "like that", "equivalent", "counterpart"):
+        dst = next((tid for tid, names in topics.NAV.items() if any(_has(t, n) for n in names)), None)
+        src = "home" if home else topic.id
+        if dst and dst != src and dst in topics.registered_ids():
+            line = topics.bridge(src, dst) or topics.intro(dst)
+            return Reply([act("topic", {"id": dst})], [line], matched="bridge")
+    if _has(t, "what next", "what now", "what else can i see", "what should i see", "what should i look at", "what should we look at",
+            "what should i explore", "what should we do next", "suggest something", "surprise me"):
+        nxt = topics.suggest(set(visited), None if home else topic.id)
+        if nxt:
+            return Reply(say=[f"You haven't seen the {topics.display_name(nxt)} yet. Say open the {topics.display_name(nxt)} and I'll take you there."], matched="suggest")
+        return Reply(say=["You've seen everything I have. Pick any part, or ask me a question."], matched="suggest")
 
     # --- the topic's own commands (topic-specific actions) ---
     if topic.rules:
@@ -252,7 +293,7 @@ def _interpret(text, selected, topic, home):
     if target and explain and not rem:
         b = bodies[target]
         acts = [act("select", {"id": target})] if mentioned else []
-        return Reply(acts, _split_sentences(b["summary"]) + b["facts"], matched="explain")
+        return Reply(acts, _split_sentences(b["summary"]) + b["facts"], matched="explain", body=target)
 
     if mentioned and not rem:  # just a body name
         b = bodies[mentioned]
@@ -274,8 +315,11 @@ def intent_system_prompt(topic):
     if topic.time_controls:
         parts += ['{"action":"speed","direction":"up|down"}', '{"action":"pause"}', '{"action":"play"}']
     parts += list(topic.intent_hints)
-    parts += ['{"action":"reset"}', '{"action":"none"}']
+    ids = ["home"] + topics.registered_ids()
+    desc = "; ".join(f"{i} = {topics.DESCRIPTIONS.get(i, topics.display_name(i))}" for i in ids[1:])
+    parts += [f'{{"action":"topic","id":"<{"|".join(ids)}>"}}', '{"action":"reset"}', '{"action":"none"}']
     return ("Convert the user request into JSON only. Allowed: " + "; ".join(parts) +
+            f". Topic ids: home = the start screen; {desc}. Use topic when the user wants to see, learn or move to a different subject than the open one"
             ". Use none if the request is a question or chat.")
 
 

@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { createCpuTopic } from '../src/topics/cpu/index.js';
+
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const data = read('../src/data/cpu.json'), buildData = read('../src/data/cpu-build.json');
+
+// A tiny DOM: enough for the layer panel and the build panel.
+class El {
+  constructor(tag) { this.tag = tag; this.children = []; this.className = ''; this.dataset = {}; this.listeners = {}; this.attrs = {}; this.textContent = ''; this.style = ''; this.classList = { add: (c) => { this.className += ` ${c}`; }, remove() {}, toggle() {}, contains: () => false }; }
+  append(...c) { this.children.push(...c); } replaceChildren(...c) { this.children = c; }
+  addEventListener(t, fn) { this.listeners[t] = fn; } setAttribute(k, v) { this.attrs[k] = v; }
+  click() { this.listeners.click?.(); }
+  querySelector(sel) { return this.find((e) => e.className.split(' ').includes(sel.slice(1))); }
+  find(fn) { if (fn(this)) return this; for (const c of this.children) { const r = c.find?.(fn); if (r) return r; } return null; }
+}
+const doc = { createElement: (t) => new El(t) };
+
+function open() {
+  const world = new THREE.Group(), scene = new THREE.Scene(); scene.add(world);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500); camera.position.set(0, 40, 0);
+  const panel = new El('div'); panel.ownerDocument = doc;
+  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { panel, showCaption() {}, layersChanged() {} } }, data, buildData);
+  return { topic, panel };
+}
+const visible = (t, id) => t.isItemVisible(id);
+
+test('explore view is unchanged until Build starts, and offers a Build button', () => {
+  const { topic, panel } = open();
+  assert.ok(panel.find((e) => e.className === 'tp-buildbtn'));
+  assert.equal(topic.build.active(), false);
+  assert.equal(visible(topic, 'alu'), true);
+  topic.dispose();
+});
+
+test('Build starts with a bare board: no CPU, cooler or RAM, but socket and slots', () => {
+  const { topic } = open();
+  topic.build.start();
+  for (const id of ['socket', 'ram-slot-1', 'motherboard', 'atx-24pin']) assert.equal(visible(topic, id), true, id);
+  for (const id of ['lid', 'die', 'heatsink', 'ram', 'alu']) assert.equal(visible(topic, id), false, id);
+  topic.dispose();
+});
+
+test('placing in order reveals parts; a wrong placement reveals nothing', () => {
+  const { topic } = open();
+  topic.build.start();
+  assert.equal(topic.build.place('cooler').ok, false);
+  assert.equal(visible(topic, 'heatsink'), false);
+  assert.equal(topic.build.place('cpu').ok, true);
+  assert.equal(visible(topic, 'lid'), true);
+  assert.equal(topic.build.place('ram-a', 'ram-slot-4').ok, false);
+  assert.equal(visible(topic, 'ram'), false);
+  topic.build.place('paste'); topic.build.place('cooler');
+  assert.equal(visible(topic, 'heatsink') && visible(topic, 'fan'), true);
+  topic.dispose();
+});
+
+test('clicking a board part places the held part; undo removes it', () => {
+  const { topic } = open();
+  topic.build.start();
+  assert.equal(topic.onSelect('socket'), true);          // nothing held: socket is the next target, so the CPU goes in
+  assert.equal(visible(topic, 'lid'), true);
+  assert.equal(topic.build.undo(), true);
+  assert.equal(visible(topic, 'lid'), false);
+  topic.dispose();
+});
+
+test('exit restores the explore view; power on exits and starts the animation', () => {
+  const { topic } = open();
+  topic.build.start();
+  for (const s of buildData.steps) topic.build.place(s.id);
+  assert.equal(topic.build.complete(), true);
+  assert.equal(topic.build.powerOn(), true);
+  assert.equal(topic.build.active(), false);
+  assert.equal(topic.isRunning('fetch-execute'), true);
+  assert.equal(visible(topic, 'alu'), true);
+  topic.stopAnimations();
+  topic.build.start();
+  topic.build.exit();
+  assert.equal(visible(topic, 'alu'), true);
+  assert.equal(topic.onSelect('socket'), false);          // build mode is off: clicks behave normally
+  topic.dispose();
+});
+
+test('power on is refused until the build is complete', () => {
+  const { topic } = open();
+  topic.build.start();
+  assert.equal(topic.build.powerOn(), false);
+  assert.equal(topic.build.active(), true);
+  topic.dispose();
+});

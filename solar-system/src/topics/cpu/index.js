@@ -6,6 +6,8 @@ import { createAnimator } from '../shared/animator.js';
 import { createShapes } from './shapes.js';
 import { partBounds } from './validate.js';
 import { createHighlight } from './highlight.js';
+import { createBuildMode } from '../shared/build-mode.js';
+import { createBoard } from './board.js';
 import { createTextures } from './textures.js';
 import { createEnvironment as makeEnvironment } from './environment.js';
 import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
@@ -36,7 +38,7 @@ const radiusOf = (item, paths) => {
   return Math.min(6, Math.max(...max.map((v, i) => v - min[i])) / 2);
 };
 
-export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, createEnvironment = makeEnvironment }, data) {
+export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, loadGltf = null, createEnvironment = makeEnvironment }, data, buildData = null) {
   const textures = createTextures(THREE);
   const shapes = createShapes(THREE, data, { textures });
   const root = new THREE.Group();
@@ -119,7 +121,9 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
   // ---- outlines: hover, selection and bus routes ----
   let lidNow = 1;
   const covered = (id) => underLid.has(id) && lidNow > 0.5 && explodeNow < 0.15;   // under a closed lid, not yet lifted clear
-  const shown = (id) => layers.isItemVisible(id) && !covered(id);
+  // Build mode shows its own set of parts (the bare board plus what has been placed); `null` means the layers decide, as in explore.
+  const itemVisible = (id) => { const v = buildMode?.view(); return v ? v.has(id) : layers.isItemVisible(id); };
+  const shown = (id) => itemVisible(id) && !covered(id);
   const highlight = createHighlight({ THREE, anchors, isShown: shown });
 
   // ---- the lid ----
@@ -214,7 +218,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     changed();
   }
   reset();
-  if (ui?.panel) {
+  function showLayerPanel() {
+    if (!ui?.panel) return;
     panel = buildPanel(ui.panel.ownerDocument, ui.panel, data.systems, {
       onToggle: setLayer, onIsolate: isolate, onAll: showAll,
       animations: CPU_ANIMATIONS, onAnimate: animate,
@@ -223,11 +228,27 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     });
     panel.sync(layers.isOn);
     panel.syncAnimations(animator.isRunning, animator.tempo());
+    buildMode?.addEntryButton();   // the entry to Build mode sits under the layer list
   }
+
+  // ---- build mode: the shared module owns the state, panel and drop-in; the topic supplies its parts and hooks ----
+  // The real motherboard model is optional: without a glTF loader (tests) or if it fails to load, build mode uses the generated board.
+  const board = buildData?.board && loadGltf ? createBoard({ THREE, root, anchors, items: data.bodies, paths: data.paths, boardData: buildData.board, loadGltf, partBounds }) : null;
+  const buildMode = buildData ? createBuildMode({
+    items: data.bodies, anchors, homeY, highlight, layers, ui, buildData, reducedMotion, board,
+    hooks: {
+      onStart: () => { stopAnimations(); setExplode(0); lidForced = false; },
+      onExit: () => { showLayerPanel(); reset(); },
+      onPower: (animationId) => animate(animationId, true),
+    },
+  }) : null;
+  const visibleIds = () => (buildMode?.view() ? buildMode.visibleIds() : layers.visibleIds());
+
+  showLayerPanel();
 
   function pick(raycaster) {
     root.updateMatrixWorld(true);
-    const targets = layers.visibleIds().map((id) => anchors.get(id));
+    const targets = visibleIds().map((id) => anchors.get(id));
     let paste = null;
     for (const hit of raycaster.intersectObjects(targets, true)) {
       const id = hit.object.userData.partId;
@@ -241,7 +262,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
   // The fan only turns while the clock animation runs.
   let rotor = null;
   function spinFan(dt) {
-    if (!animator.isRunning('clock') || !layers.isItemVisible('fan')) return false;
+    if (!animator.isRunning('clock') || !itemVisible('fan')) return false;
     rotor ??= (() => { let r = null; anchors.get('fan').traverse((o) => { if (o.userData.spin) r = o; }); return r; })();
     if (!rotor) return false;
     rotor.rotation.y += dt * 12 * animator.tempo();
@@ -254,6 +275,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     const v = lidTarget();
     if (Math.abs(v - lidNow) >= 1e-3) { applyLid(v); redraw = true; }
     if (animator.update(dt)) redraw = true;
+    if (buildMode?.update(dt)) redraw = true;
     return redraw;
   }
 
@@ -269,6 +291,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     shapes.dispose();
     textures.dispose();
     panel?.destroy();
+    board?.dispose();
     if (scene.background === background) scene.background = null;
   }
 
@@ -285,7 +308,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     // Every visible part is labelled: the big ones always, the small ones only when the camera is close (in the chip's own units).
     labelInfo: (body, _camera, distance) => {
       const item = body.def;
-      if (!layers.isItemVisible(item.id)) return null;
+      if (!itemVisible(item.id)) return null;
       if (covered(item.id)) return null;
       if (item.id === 'lid' && lidNow < 0.5) return null;      // a faded lid has nothing to label
       if (highlight.highlighted().hover === item.id) return { show: true, priority: 500 };
@@ -309,8 +332,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
     reset, setLayer, isolate, showAll,
     isOn: layers.isOn,
     isLayerOn: layers.isOn,
-    isItemVisible: layers.isItemVisible,
-    visibleIds: layers.visibleIds,
+    isItemVisible: itemVisible,
+    visibleIds,
     materialOf: shapes.materialOf,
     openLid,
     animate, tempo, stopAnimations, isRunning: animator.isRunning, isAnimating: animator.isRunning,
@@ -321,6 +344,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, crea
       onEnter() { scene.background = null; },
       onExit() { scene.background = background; },
     },
+    onSelect: (id) => buildMode?.onSelect(id) ?? false,
+    build: buildMode?.api ?? null,
     dispose,
   };
 }
