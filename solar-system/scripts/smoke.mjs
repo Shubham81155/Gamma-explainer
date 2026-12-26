@@ -35,10 +35,11 @@ let tabs;
 for (let i = 0; i < 50; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${DEBUG}/json`)).json(); break; } catch { await sleep(200); } }
 const ws = new WebSocket(tabs.find((t) => t.type === 'page').webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
-let id = 0; const pending = new Map(); const errors = [];
+let id = 0; const pending = new Map(); const errors = []; let loads = 0;
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  else if (m.method === 'Page.loadEventFired') loads++;
   else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
 };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
@@ -63,8 +64,11 @@ try {
   await ev(`window.solar.select('socket')`);
   await sleep(900); await shot('1c-cpu-placed');
   check('picking the CPU then clicking the socket places it', (await ev(`window.solar.buildState().join()`)) === 'cpu');
-  for (const p of ['paste', 'cooler', 'ram-a', 'ram-b', 'atx', 'eps']) { await ev(`window.solar.build('place', { part: '${p}' })`); await sleep(150); }
+  const clipped = [];   // lessons that do not fit the build panel without scrolling
+  for (const p of ['paste', 'cooler', 'ram-a', 'ram-b', 'atx', 'eps']) { await ev(`window.solar.build('place', { part: '${p}' })`); await sleep(150); if (await ev(`(() => { const e = document.getElementById('topic-panel'); return e.scrollHeight > e.clientHeight; })()`)) clipped.push(p); }
   await sleep(700); await shot('2-built');
+  check('every lesson fits the build panel without scrolling', clipped.length === 0, clipped.join(', '));
+  check('the build panel stays clear of the Talk button', await ev(`(() => { const a = document.getElementById('topic-panel').getBoundingClientRect(), b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Talk').getBoundingClientRect(); return a.bottom <= b.top; })()`));
   check('all seven steps placed and Power on enabled', (await ev(`window.solar.buildState().length`)) === 7 && (await ev(`document.querySelector('.tp-power').disabled`)) === false);
   await ev(`document.querySelector('.tp-power').click()`);
   check('Power on leaves build mode and shows the caption', (await ev(`window.solar.buildState()`)) === null && /Powered on|Fetch|Decode|Execute|Write/i.test((await ev(`document.getElementById('anim-caption').textContent`)) ?? ''));
@@ -77,6 +81,17 @@ try {
   check('the scene faded out and the orb travelled', (await ev(`window.__sawOut`)) && (await ev(`window.__states.includes('TRAVELLING')`)));
   check('the orb settles back', await waitFor(`window.orb.getState() !== 'TRAVELLING'`, 3000));
   await sleep(1200); await shot('3-solar');
+  // ---- refresh ----
+  // Switch by the same call the voice layer and buttons use, then reload: the open topic must survive, and so must the landing.
+  // (Nothing is evaluated until the new page has loaded: Chrome can drop the reply to a call made during a navigation.)
+  const reload = async () => { const n = loads; await send('Page.reload'); for (let i = 0; i < 100 && loads === n; i++) await sleep(100); await waitFor(`!!window.solar`); };
+  await reload();
+  check('refreshing the page keeps the open topic', await waitFor(`window.solar.topic() === 'solar-system'`, 4000), await ev(`window.solar.topic()`));
+  await ev(`window.solar.setTopic('home')`);
+  await waitFor(`window.solar.topic() === 'home'`);
+  await reload(); await sleep(800);
+  check('refreshing the landing stays on the landing', (await ev(`window.solar.topic()`)) === 'home');
+
   check('no uncaught page errors', errors.length === 0, errors.join(' | '));
 } catch (e) {
   check('smoke test ran to the end', false, String(e));

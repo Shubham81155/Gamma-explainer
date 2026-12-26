@@ -45,6 +45,17 @@ def validate_action(name, args, topic=None):
     return {"name": name, "args": {}}
 
 
+def model_action(intent, topic, home=False):
+    """The action a language-model reply asks for, or None. It may not reopen the topic that is already open: that only resets the view."""
+    if not isinstance(intent, dict):
+        return None
+    name = intent.get("action")
+    act = validate_action(name, {k: v for k, v in intent.items() if k != "action"}, topic) if isinstance(name, str) else None
+    if act and act["name"] == "topic" and act["args"]["id"] == topic.id and not home:
+        return None
+    return act
+
+
 @dataclass
 class Reply:
     actions: list = field(default_factory=list)

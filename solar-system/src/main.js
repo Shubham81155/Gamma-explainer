@@ -178,6 +178,12 @@ function resetView() {
 }
 document.getElementById('reset').onclick = () => { stopTour(); resetView(); };
 
+// Keep the open topic in the address (/#cpu), so refreshing the page comes back to it. A deep link to one of its parts is left alone.
+function rememberTopic(id) {
+  if ((resolveHash(location.hash)?.topicId ?? null) === id) return;
+  history.replaceState(history.state, '', location.pathname + location.search + (id ? `#${id}` : ''));
+}
+
 // Switch the scene to another topic. Safe to call while something is selected or a tour is running.
 // Back to the landing: no topic is open, only Gamma and the topic buttons.
 function goHome() {
@@ -195,6 +201,7 @@ function goHome() {
   byId = {};
   labelsEl.replaceChildren();
   document.body.classList.add('landing');
+  rememberTopic(null);
   loadingEl.classList.add('done');   // also at startup: nothing is loading on the landing
   // The canvas keeps its last picture while it fades out (CSS); wipe it once it is invisible.
   setTimeout(() => { if (!activeTopic) renderer.clear(); }, 900);
@@ -241,6 +248,7 @@ function setTopic(id, { animate = true } = {}) {
   camera.position.copy(activeTopic.home.pos);
   controls.target.copy(activeTopic.home.target);
   document.body.classList.remove('landing');
+  rememberTopic(id);
   intro = null;
   if (animate) {
     const p = introPosition(activeTopic.home.pos, activeTopic.home.target, 0);

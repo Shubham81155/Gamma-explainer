@@ -17,7 +17,7 @@ export function buildBuildPanel(doc, panel, { title, intro, onPick, onUndo, onRe
   actions.append(undo, reset, power, exit);
   list.append(tray, actions, msg);   // the buttons stay in reach while a long lesson scrolls below them
   panel.replaceChildren(head, list);
-  panel.classList.add('open');
+  panel.classList.add('open', 'tp-building');
   return {
     setTray(items) {
       tray.replaceChildren();
@@ -42,6 +42,6 @@ export function buildBuildPanel(doc, panel, { title, intro, onPick, onUndo, onRe
       power.disabled = !complete;
     },
     message(text, kind = 'info') { msg.textContent = text; msg.dataset.kind = kind; },
-    destroy: () => { panel.classList.remove('open'); panel.replaceChildren(); },
+    destroy: () => { panel.classList.remove('open', 'tp-building'); panel.replaceChildren(); },
   };
 }

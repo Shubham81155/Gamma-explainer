@@ -133,7 +133,8 @@ body.tx-out #orb{filter:drop-shadow(0 0 18px #f472b6)}
 #orb{transition:width .8s ease,height .8s ease,filter .4s ease}
 @media(prefers-reduced-motion:reduce){#scene,#labels,#topic-panel{transition-duration:.2s}}
 
-/* CPU build mode panel */
+/* CPU build mode panel: wider, and as tall as the space above the Talk button allows, so a whole lesson fits without scrolling */
+@media(min-width:701px) and (min-height:521px){#topic-panel.tp-building{width:320px;max-height:max(160px,calc(100vh - 334px))}}
 #topic-panel .tp-build-msg{margin:8px 0 0;color:#dbe6ff;font:13px/1.4 system-ui}
 #topic-panel .tp-build-msg[data-kind=error]{color:#ffb4a8}
 #topic-panel .tp-build-msg[data-kind=ok]{color:#9ff0c0}

@@ -100,6 +100,7 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
 - "Which planet is the biggest?", "why does Venus spin backwards?"
 - "Faster", "slower", "pause", "reset"
 - "Open the CPU", "what does the ALU do", "run an instruction", "show the cooling"
+- "How does a CPU work?", "why does it get hot?", "what is overclocking?"
 - "Start building", "place the cooler", "what goes next"
 - "Tell me more", "what do you remember about me?", "forget everything"
 
@@ -112,6 +113,7 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
     .venv\Scripts\python.exe -I tests/test_topic_routing.py
     .venv\Scripts\python.exe -I tests/test_memory.py
     .venv\Scripts\python.exe -I tests/test_cpu.py
+    .venv\Scripts\python.exe -I tests/test_cpu_faq.py
     .venv\Scripts\python.exe -I tests/test_build.py
     .venv\Scripts\python.exe -I tests/test_actions.py
     .venv\Scripts\python.exe -I tests/test_explain.py
@@ -122,7 +124,8 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
     npm run build        # production build
     npm run smoke        # drives the real page in headless Chrome: CPU build mode and the topic transition
 
-The voice tests above need no models. The `tests/e2e*.py` scripts need a running server and the local language model.
+The voice tests above need no models. `tests/test_cpu_faq_match.py` needs only the downloaded search model.
+General CPU answers are written in `solar-system/src/data/cpu-faq.json`; add an entry there to teach Gamma another one. The `tests/e2e*.py` scripts need a running server and the local language model.
 
 ## How it is built
 

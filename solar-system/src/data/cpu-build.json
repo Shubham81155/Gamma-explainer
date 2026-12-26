@@ -140,6 +140,7 @@
     },
     {
       "id": "atx",
+      "cable": true,
       "part": "24-pin power",
       "title": "Plug in the 24-pin power",
       "reveal": [],
@@ -155,6 +156,7 @@
     },
     {
       "id": "eps",
+      "cable": true,
       "part": "8-pin CPU power",
       "title": "Plug in the 8-pin CPU power",
       "reveal": [

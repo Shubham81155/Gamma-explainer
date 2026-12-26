@@ -91,3 +91,30 @@ test('power on is refused until the build is complete', () => {
   assert.equal(topic.build.active(), true);
   topic.dispose();
 });
+
+test('outlines of finished steps are hidden by the parts on top; the guides for the next step show through', () => {
+  const { topic } = open();
+  const outlines = () => topic.bodies.flatMap((b) => b.mesh.children.filter((o) => o.userData.highlight)
+    .map((o) => ({ id: b.def.id, kind: o.userData.highlight, depthTest: o.material.depthTest })));
+  topic.build.start();
+  topic.build.place('cpu');
+  assert.deepEqual(outlines().filter((o) => o.id === 'socket'), [{ id: 'socket', kind: 'done', depthTest: true }]);
+  assert.deepEqual(outlines().filter((o) => o.kind === 'ghost'), [{ id: 'lid', kind: 'ghost', depthTest: false }]);
+  topic.build.undo();
+  assert.equal(outlines().some((o) => o.kind === 'done'), false);
+  topic.build.place('atx'); topic.build.place('eps');     // no part is drawn for a cable, so its outline is the only sign it is in
+  assert.deepEqual(outlines().filter((o) => o.kind === 'done').map((o) => [o.id, o.depthTest]).sort(), [['atx-24pin', false], ['cpu-power-8pin', false]]);
+  topic.build.exit();
+  assert.deepEqual(outlines(), []);
+  topic.setSelected('memory-bus');                        // bus routes in explore still show through what covers them
+  assert.ok(outlines().filter((o) => o.kind === 'route').every((o) => o.depthTest === false));
+  topic.dispose();
+});
+
+test('starting a build clears a bus route left lit in explore', () => {
+  const { topic } = open();
+  topic.setSelected('memory-bus');
+  topic.build.start();
+  assert.deepEqual(topic.highlighted().route, []);
+  topic.dispose();
+});

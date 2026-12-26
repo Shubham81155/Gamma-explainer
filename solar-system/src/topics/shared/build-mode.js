@@ -41,7 +41,7 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
       if (!v) { drops.delete(item.id); a.position.y = baseY(item.id); }
     }
     highlight.ghost(build.ghosts());
-    highlight.route(build.doneTargets());
+    highlight.done(build.doneTargets(), build.cableTargets());
     highlight.refresh();
     panelUi?.sync({ tray: build.tray(), holding: build.holding(), complete: build.complete() });
     if (message) panelUi?.message(message, kind);
@@ -53,7 +53,7 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
     hooks.onStart?.();
     buildData.layers.forEach((id) => layers.ensureBuilt(id));
     build.start();
-    highlight.select(null);
+    highlight.select(null); highlight.route([]);
     panelUi = buildBuildPanel(ui.panel.ownerDocument, ui.panel, {
       title: buildData.title, intro: buildData.intro,
       onPick: (id) => { if (build.hold(id)) sync(`Now click where the ${build.stepById(id).part} goes.`, 'info'); },
@@ -70,7 +70,7 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
     build.exit();
     view = null;
     drops.clear();
-    highlight.ghost([]); highlight.route([]);
+    highlight.ghost([]); highlight.done([]);
     panelUi?.destroy(); panelUi = null;
     hooks.onExit?.();                      // the topic restores its explore panel and layers
     board?.setShown(false);
