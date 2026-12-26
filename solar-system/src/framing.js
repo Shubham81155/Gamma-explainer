@@ -41,3 +41,12 @@ export function createFraming({ THREE, camera, controls }) {
     },
   };
 }
+
+// How far (in world units, to the right) to aim past a point so it appears in the middle of the space left of a panel on the right.
+// null when there is no such space: the panel spans most of the screen (a phone), or is not there.
+export function shiftBesidePanel({ width, panelLeft, fov, aspect, distance }) {
+  const covered = 1 - panelLeft / width;
+  if (covered <= 0 || covered > 0.45) return null;
+  const visible = 2 * distance * Math.tan((fov * Math.PI) / 360) * aspect;
+  return (visible * covered) / 2;
+}

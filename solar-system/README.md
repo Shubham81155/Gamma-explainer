@@ -47,12 +47,12 @@ spoken names, intro line, description, bridges); (2) add a loader to `TOPIC_LOAD
 (3) add the Python topic module under `../voice-server/topics/`. Voice actions are listed in `src/data/actions.json`; tests keep that list, the server
 whitelist and the browser handlers (`src/actions.js`) in step.
 
-## Real 3D model in Build mode
-Build mode loads `public/models/motherboard.glb` (CC0, see `../CREDITS.md`) as the board and places the generated CPU, cooler and RAM on its real
-socket and slots. Where each part goes is data: `board.layout` in `src/data/cpu-build.json` (positions in millimetres on the model, read off a
-top-down grid render), turned into transforms by `src/topics/cpu/board-layout.js`. The socket, slots and connectors the model already draws stay as
-invisible, clickable proxies. If the file is missing or fails to load, Build mode falls back to the generated board. To use another board model,
-replace the file and re-measure the `at` / `target` numbers.
+## The CPU model
+The processor and its board are one Blender-made file, `public/models/cpu.glb`, with a node for every part id in `src/data/cpu.json`. Explore and
+Build mode both use it. `scripts/blender/build_cpu.py` generates it (`npm run model`, needs Blender 5.3 as `blender` on the PATH). If the file is
+missing or fails to load, simple shapes are generated from the lesson data instead (`src/topics/cpu/shapes.js`).
+
+A topic is not drawn until its shaders are built in the background (`prepareTopic` in `src/main.js`), so opening one does not freeze the page.
 
 ## Hooks for the AI orb and voice actions
 `window.solar.select('earth')`, `.setSpeed(0..100)`, `.pause(true)`, `.reset()`, `.topic()` (active topic id, or `'home'` on the

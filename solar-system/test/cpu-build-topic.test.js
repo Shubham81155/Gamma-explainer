@@ -18,11 +18,11 @@ class El {
 }
 const doc = { createElement: (t) => new El(t) };
 
-function open() {
+function open(extraUi = {}) {
   const world = new THREE.Group(), scene = new THREE.Scene(); scene.add(world);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500); camera.position.set(0, 40, 0);
   const panel = new El('div'); panel.ownerDocument = doc;
-  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { panel, showCaption() {}, layersChanged() {} } }, data, buildData);
+  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { panel, showCaption() {}, layersChanged() {}, ...extraUi } }, data, buildData);
   return { topic, panel };
 }
 const visible = (t, id) => t.isItemVisible(id);
@@ -116,5 +116,17 @@ test('starting a build clears a bus route left lit in explore', () => {
   topic.setSelected('memory-bus');
   topic.build.start();
   assert.deepEqual(topic.highlighted().route, []);
+  topic.dispose();
+});
+
+test('Build mode uses the explore board itself, framed beside its panel, and gives the view back on exit', () => {
+  const calls = [];
+  const { topic } = open({ frameView: (_t, _d, _s, o) => calls.push(o?.beside ? 'beside' : 'frame'), releaseView: () => calls.push('release') });
+  assert.equal(buildData.board, undefined, 'no second board to load');
+  calls.length = 0;
+  topic.build.start();
+  assert.deepEqual(calls.at(-1), 'beside');
+  topic.build.exit();
+  assert.equal(calls.at(-1), 'release');
   topic.dispose();
 });

@@ -1,8 +1,8 @@
 // Topic transition controller. Pure logic with injected effects, so the sequence can be tested without a browser.
-//   orb -> TRAVELLING, scene fades out, the topic is swapped once, scene fades in, orb goes back.
+//   orb -> TRAVELLING, scene fades out, the topic is swapped, `ready()` is awaited (still hidden), scene fades in, orb goes back.
 // A request made mid-transition replaces the target (no queue). `mode()` is 'instant' (XR), 'fade' (reduced motion) or 'full'.
 
-export function createTransition({ swap, setPhase, orb, sleep, mode = () => 'full', outMs = 400, inMs = 500 }) {
+export function createTransition({ swap, setPhase, orb, sleep, mode = () => 'full', ready = null, outMs = 400, inMs = 500 }) {
   let running = false;
   let target = null;
 
@@ -18,7 +18,12 @@ export function createTransition({ swap, setPhase, orb, sleep, mode = () => 'ful
     try {
       setPhase('out');
       await sleep(outMs * scale);
-      ok = swap(target) !== false;
+      let opened;
+      do {                                            // again if another topic was asked for while this one got ready
+        opened = target;
+        ok = swap(opened) !== false;
+        if (ready) await ready();
+      } while (target !== opened);
       setPhase('in');
       await sleep(inMs * scale);
     } catch (e) {

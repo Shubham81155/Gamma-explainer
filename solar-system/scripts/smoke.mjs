@@ -57,7 +57,7 @@ try {
   check('Build button is offered', await waitFor(`!!document.querySelector('.tp-buildbtn')`));
   await ev(`document.querySelector('.tp-buildbtn').click()`);
   check('build starts empty', (await ev(`JSON.stringify(window.solar.buildState())`)) === '[]');
-  await sleep(2500); await shot('1b-empty-board');   // the real board model loads in the background
+  await sleep(2500); await shot('1b-empty-board');
   await ev(`window.solar.build('place', { part: 'cooler' })`);
   check('out-of-order part is refused with a reason', /paste/i.test(await ev(`document.querySelector('.tp-build-msg').textContent`) ?? ''));
   await ev(`document.querySelector('[data-step=cpu]').click()`);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createFraming } from '../src/framing.js';
+import { createFraming, shiftBesidePanel } from '../src/framing.js';
 
 const setup = () => {
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000); camera.position.set(0, 11, 33);
@@ -67,4 +67,15 @@ test('framing: a cancel with no run in progress does not block the next run, and
   const b = setup(); b.f.frameTo({ target: new THREE.Vector3(0, 13, 0), distance: 9 }); b.f.cancel(); b.f.reset();
   b.f.frameTo({ target: new THREE.Vector3(0, 12, 0), distance: 17 }); b.f.update(1.1);
   near(b.camera.position.distanceTo(new THREE.Vector3(0, 12, 0)), 17);
+});
+
+test('a view beside a panel is shifted by half the panel, so the scene is centred in what is left', () => {
+  // 1000 px wide, the panel covers the right 300: the free part is centred 150 px left of the middle.
+  const visible = 2 * 60 * Math.tan((25 * Math.PI) / 180) * 2;      // world units across the screen at that distance
+  const s = shiftBesidePanel({ width: 1000, panelLeft: 700, fov: 50, aspect: 2, distance: 60 });
+  assert.ok(Math.abs(s - visible * 0.15) < 1e-9);
+});
+test('a panel that spans the screen (a phone), or none, leaves the view alone', () => {
+  assert.equal(shiftBesidePanel({ width: 400, panelLeft: 10, fov: 50, aspect: 0.5, distance: 60 }), null);
+  assert.equal(shiftBesidePanel({ width: 1000, panelLeft: 1000, fov: 50, aspect: 2, distance: 60 }), null);
 });

@@ -11,7 +11,7 @@ import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { pickBody, labelState } from './topic-hooks.js';
 import { placeLabels } from './labels.js';
-import { createFraming } from './framing.js';
+import { createFraming, shiftBesidePanel } from './framing.js';
 import { createEffects, createQuality, isSoftwareRenderer } from './effects.js';
 
 // Topics are loaded on demand, so the landing page does not pay for the scenes (the CPU's code, data and textures are the heaviest).
@@ -22,11 +22,11 @@ const TOPIC_LOADERS = {
     const [{ createCpuTopic }, data, build, model] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json'),
       loadGltf('/models/cpu.glb').then((g) => g.scene).catch((e) => { console.warn('[cpu] model failed to load, using the generated parts', e); return null; }),
       startEffects()]);
-    return (env) => createCpuTopic({ ...env, model, loadGltf, glowing: () => !!effects && quality.level() > 0 }, data.default, build.default);
+    return (env) => createCpuTopic({ ...env, model, glowing: () => !!effects && quality.level() > 0 }, data.default, build.default);
   },
 };
 const TOPIC_BUILDERS = {};
-// Loads a glTF/GLB file (the CPU topic's real motherboard model). The loader code is fetched only when a model is first needed.
+// Loads a glTF/GLB file (the CPU topic's model). The loader code is fetched only when a model is first needed.
 async function loadGltf(url) {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
@@ -45,7 +45,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const MAX_DPR = 2;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // used only while a topic turns shadows on (the CPU does)
+renderer.shadowMap.type = THREE.PCFShadowMap;   // used only while a topic turns shadows on (the CPU does)
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
@@ -70,6 +70,26 @@ let effects = null;
 async function startEffects() {
   try { effects ??= await createEffects({ THREE, renderer, scene, camera, quality }); } catch (e) { console.warn('[effects] off', e); }
 }
+// A topic that has just opened is not drawn until its shaders are built; until then the page (and the orb) keeps moving.
+let preparing = null;                    // { done: promise } while that is going on
+function prepareTopic() {
+  const job = {}, topic = activeTopic, limit = new Promise((r) => setTimeout(r, 8000));   // never keep the scene hidden for good
+  const shaders = topic.effects && effects ? effects.prepare() : renderer.compileAsync(scene, camera);
+  job.done = Promise.race([shaders, limit]).catch((e) => console.warn('[prepare]', e)).then(() => {
+    if (preparing !== job) return;       // another topic was opened meanwhile
+    preparing = null;
+    if (renderer.xr.isPresenting) return;
+    draw();                              // the first picture also uploads shapes and textures: do that before the scene is shown
+    quality.settle();
+  });
+  preparing = job;
+}
+function draw() {
+  if (activeTopic.effects && effects) {
+    const near = camera.position.distanceTo(controls.target);
+    effects.render(following && near < 24 ? near : null);     // focus on the selected part when close to it
+  } else renderer.render(scene, camera);
+}
 let drewLast = false;                    // whether the previous frame was drawn too: only then is the gap between them a frame time
 
 // ---------- loading ----------
@@ -93,7 +113,19 @@ const captionBar = document.getElementById('anim-caption');
 const framing = createFraming({ THREE, camera, controls });
 controls.addEventListener('start', () => framing.cancel());
 const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: {
-  frameView: (t, distance, seconds) => { if (renderer.xr.isPresenting || following) return; intro = null; framing.frameTo({ target: new THREE.Vector3(t.x, t.y, t.z), distance, seconds }); dirty = true; },
+  // `beside`: centre it in the space next to the topic's panel (left alone where the panel covers most of the screen).
+  frameView: (t, distance, seconds, { beside = false } = {}) => {
+    if (renderer.xr.isPresenting || following) return;
+    const target = new THREE.Vector3(t.x, t.y, t.z);
+    if (beside) {
+      const shift = shiftBesidePanel({ width: innerWidth, panelLeft: panelEl.getBoundingClientRect().left, fov: camera.fov, aspect: camera.aspect, distance });
+      if (shift === null) return;
+      target.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), shift);
+    }
+    intro = null;
+    framing.frameTo({ target, distance, seconds });
+    dirty = true;
+  },
   releaseView: (seconds) => { framing.release(seconds); dirty = true; },
   showCaption: (text) => { captionBar.textContent = text ?? ''; captionBar.hidden = !text; },
   panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
@@ -211,6 +243,7 @@ function goHome() {
   intro = null;
   if (activeTopic) activeTopic.dispose();
   activeTopic = null;
+  preparing = null;
   panelEl.replaceChildren(); panelEl.hidden = true;
   bodies = [];
   byId = {};
@@ -272,8 +305,9 @@ function setTopic(id, { animate = true } = {}) {
     intro = { t: 0 };
   }
   // A topic that loads no textures never triggers manager.onLoad, so hide the overlay when nothing is pending.
-  if (manager.itemsLoaded === manager.itemsTotal) loadingEl.classList.add('done');
   dirty = true;
+  prepareTopic();
+  preparing.done.then(() => { if (manager.itemsLoaded === manager.itemsTotal) loadingEl.classList.add('done'); });
   return true;
 }
 
@@ -334,6 +368,7 @@ function frame(_time, xrFrame) {
   const inXR = renderer.xr.isPresenting;
   const gap = clock.getDelta(), dt = Math.min(gap, 0.1);
   if (!activeTopic) return;   // landing: nothing to draw
+  if (preparing && !inXR) return;
 
   if (intro && !inXR) {
     intro.t += dt / INTRO_SECONDS;
@@ -369,11 +404,8 @@ function frame(_time, xrFrame) {
 
   if (!dirty) drewLast = false;
   if (dirty) {
-    if (activeTopic.effects && effects) {
-      if (drewLast) quality.sample(gap * 1000);
-      const near = camera.position.distanceTo(controls.target);
-      effects.render(following && near < 24 ? near : null);     // focus on the selected part when close to it
-    } else renderer.render(scene, camera);
+    if (drewLast && activeTopic.effects) quality.sample(gap * 1000);
+    draw();
     drewLast = true;
     dirty = false;
     // labels: project each body, ask the topic which to show, then place them so none overlap
@@ -482,6 +514,7 @@ const transition = createTransition({
   setPhase: (p) => document.body.classList.toggle('tx-out', p === 'out'),
   orb,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  ready: () => preparing?.done,
   mode: () => (renderer.xr.isPresenting ? 'instant' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : 'full'),
 });
 async function transitionTo(id) {

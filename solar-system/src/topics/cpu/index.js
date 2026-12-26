@@ -7,7 +7,6 @@ import { createShapes } from './shapes.js';
 import { partBounds } from './validate.js';
 import { createHighlight } from './highlight.js';
 import { createBuildMode } from '../shared/build-mode.js';
-import { createBoard } from './board.js';
 import { createTextures } from './textures.js';
 import { createEnvironment as makeEnvironment } from './environment.js';
 import { ANIMATION_PARTS, CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
@@ -39,7 +38,7 @@ const radiusOf = (item, paths) => {
   return Math.min(6, Math.max(...max.map((v, i) => v - min[i])) / 2);
 };
 
-export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, model = null, glowing = () => false, loadGltf = null, createEnvironment = makeEnvironment }, data, buildData = null) {
+export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, model = null, glowing = () => false, createEnvironment = makeEnvironment }, data, buildData = null) {
   // Parts come from the Blender model; any it lacks (all of them if it failed to load) are generated from the lesson data.
   const parts = model ? createModelParts(THREE, model, {
     own: [...ANIMATION_PARTS, 'lid', 'thermal-paste'],
@@ -246,13 +245,12 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, mode
   }
 
   // ---- build mode: the shared module owns the state, panel and drop-in; the topic supplies its parts and hooks ----
-  // The real motherboard model is optional: without a glTF loader (tests) or if it fails to load, build mode uses the generated board.
-  const board = buildData?.board && loadGltf ? createBoard({ THREE, root, anchors, items: data.bodies, paths: data.paths, boardData: buildData.board, loadGltf, partBounds }) : null;
   const buildMode = buildData ? createBuildMode({
-    items: data.bodies, anchors, homeY, highlight, layers, ui, buildData, reducedMotion, board,
+    items: data.bodies, anchors, homeY, highlight, layers, ui, buildData, reducedMotion,
     hooks: {
-      onStart: () => { stopAnimations(); setExplode(0); lidForced = false; },
-      onExit: () => { showLayerPanel(); reset(); },
+      onStart: () => { ui?.clearSelection?.(); stopAnimations(); setExplode(0); lidForced = false; },
+      onStarted: () => ui?.frameView?.({ x: 0, y: 1, z: 0 }, 72, reducedMotion ? 0 : 0.8, { beside: true }),
+      onExit: () => { showLayerPanel(); reset(); ui?.releaseView?.(reducedMotion ? 0 : 0.8); },
       onPower: (animationId) => animate(animationId, true),
     },
   }) : null;
@@ -306,7 +304,6 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, mode
     shapes.dispose();
     textures?.dispose();
     panel?.destroy();
-    board?.dispose();
     if (scene.background === background) scene.background = null;
   }
 

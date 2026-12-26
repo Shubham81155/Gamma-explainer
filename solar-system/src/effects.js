@@ -44,8 +44,30 @@ export async function createEffects({ THREE, renderer, scene, camera, quality })
 
   function setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
   setSize(size.x, size.y);
+
+  // Starts building every shader the next picture needs, without waiting for the graphics driver; resolves when they are all ready.
+  // Drawing before that makes the page stand still until the driver is done (close to a second on a laptop).
+  async function prepare() {
+    if (quality.level() === 0) { await renderer.compileAsync(scene, camera); return; }
+    // Shaders differ between drawing to the screen and to a texture, so ask while the texture the passes draw to is in place.
+    const jobs = [], before = renderer.getRenderTarget();
+    const part = new THREE.PlaneGeometry(), screen = part.clone().deleteAttribute('normal'), forPasses = new THREE.Scene(), forParts = new THREE.Scene();
+    for (const pass of composer.passes) {
+      for (const m of Object.values(pass).flat()) {
+        if (!m?.isMaterial) continue;
+        const onParts = m.isMeshNormalMaterial || m.isMeshDepthMaterial;      // drawn on the parts; the others on a plain shape that fills the screen
+        (onParts ? forParts : forPasses).add(new THREE.Mesh(onParts ? part : screen, m));
+      }
+    }
+    try {
+      renderer.setRenderTarget(composer.readBuffer);
+      jobs.push(renderer.compileAsync(scene, camera), renderer.compileAsync(forPasses, camera), renderer.compileAsync(forParts, camera, scene));
+    } finally { renderer.setRenderTarget(before); }
+    await Promise.all(jobs);
+    screen.dispose(); part.dispose();
+  }
   return {
-    setSize,
+    setSize, prepare,
     // `focus`: distance to the part in focus, or null for no blur.
     render(focus = null) {
       const level = quality.level();

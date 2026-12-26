@@ -30,12 +30,12 @@ Everything runs on your own machine: speech recognition, the language model and 
   a part to outline it; tapping a bus lights the bus and the parts it joins. Zoom in and the lid fades to show the die, or drag the **Explode** slider
   to lift the layers apart. The **Cooling** layer (off at first) fits a heatsink and fan. Ask "what does the ALU do", "show the cache",
   "show the cooling", or watch "run an instruction", "show a cache miss", "show the clock", "show multicore". Animations only run when you ask.
-  This view, including the board and metal surfaces, is generated in code. Only Build mode uses a downloaded model.
+  The processor and board are a model made in Blender by a script in this repository.
 - **Transitions.** Changing topic (by button or voice) fades the scene out and in while the orb turns pink and travels; Gamma says a short line
   for the topic she opens. "Show me the same idea in the CPU" bridges two topics; "what should I see next" suggests one you have not opened.
 - **Build a PC.** In the CPU topic, **Build a PC** empties the board. Place the CPU, thermal paste, cooler, two RAM sticks and the two power
   cables in order; sockets glow, wrong spots are refused with a reason, and Power on runs an instruction through your build. Also by voice:
-  "start building", "place the cooler", "what goes next", "undo". The board here is a real 3D model (CC0); if it cannot load, the generated board is used. The mode itself (`src/topics/shared/build-mode.js`) is topic-neutral.
+  "start building", "place the cooler", "what goes next", "undo". The mode itself (`src/topics/shared/build-mode.js`) is topic-neutral.
 - **Voice.** Talk to Gamma by microphone. She compares parts across topics ("how is cache different from RAM"), varies repeated lessons and re-explains simply ("explain that simpler"). She answers from the lesson data first (fast), then from a local knowledge base built
   from NASA and Wikipedia text (with sources shown), and only then from a small local language model.
 - **Memory.** Gamma remembers what you covered so "tell me more" continues across visits. "What do you remember?" and
