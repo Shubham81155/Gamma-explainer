@@ -1,5 +1,5 @@
 // CPU topic: a schematic processor on a motherboard, generated in code, as five toggleable layers.
-// `data` is cpu.json (passed in so this module has no JSON import and can run under node tests). See docs/superpowers/specs/*cpu*.
+// `data` is cpu.json (passed in so this module has no JSON import and can run under node tests).
 import { createLayerManager } from '../shared/layers.js';
 import { buildPanel } from '../shared/panel.js';
 import { createAnimator } from '../shared/animator.js';
