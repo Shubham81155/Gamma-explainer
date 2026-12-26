@@ -20,7 +20,8 @@ Everything runs on your own machine: speech recognition, the language model and 
 |---|---|
 | ![The Solar System with labelled planets, the asteroid belt and the Milky Way](docs/screenshots/solar-system.webp)<br>**Overview.** Planets on their orbits, the asteroid belt, and the real night sky behind them. | ![The Sun close up, with a churning surface and a soft glow](docs/screenshots/sun.webp)<br>**Sun.** A moving surface that darkens towards the edge. |
 | ![Earth between day and night, with clouds, city lights and a blue atmosphere](docs/screenshots/earth.webp)<br>**Earth.** Real clouds, city lights on the night side, and the Moon behind. | ![Mars with its canyon and craters in relief, asteroids and Saturn in the distance](docs/screenshots/mars.webp)<br>**Mars.** Relief from measured heights: the canyon Valles Marineris is on the right. |
-| ![Saturn casting a shadow on its rings, with a panel of facts](docs/screenshots/planet-info.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. Saturn shades its rings. |  |
+
+![Saturn casting a shadow on its rings, with a panel of facts](docs/screenshots/planet-info.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. Saturn shades its rings.
 
 ### CPU
 
@@ -28,7 +29,8 @@ Everything runs on your own machine: speech recognition, the language model and 
 |---|---|
 | ![The motherboard and processor with labelled parts](docs/screenshots/cpu.webp)<br>**CPU.** A processor on its motherboard, in layers you can switch on and off. | ![The open processor with the L3 cache selected and a panel of facts](docs/screenshots/cpu-die.webp)<br>**Inside the chip.** Move close and the lid fades. Select a part to read about it. |
 | ![The processor's layers lifted apart](docs/screenshots/cpu-explode.webp)<br>**Explode.** Lift the lid, die and substrate apart. | ![The board with the heatsink and fan fitted](docs/screenshots/cpu-cooler.webp)<br>**Cooling.** Fit the heatsink and fan with one layer switch. |
-| ![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-mode.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step. |  |
+
+![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-mode.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step.
 
 ## What it does
 
@@ -44,7 +46,8 @@ Everything runs on your own machine: speech recognition, the language model and 
   a part to outline it; tapping a bus lights the bus and the parts it joins. Zoom in and the lid fades to show the die, or drag the **Explode** slider
   to lift the layers apart. The **Cooling** layer (off at first) fits a heatsink and fan. Ask "what does the ALU do", "show the cache",
   "show the cooling", or watch "run an instruction", "show a cache miss", "show the clock", "show multicore". Animations only run when you ask.
-  The processor and board are a model made in Blender by a script in this repository.
+  The processor and board are a model made in Blender by a script in this repository, lit like a studio photo with reflections, soft shadows,
+  focus blur and glow. General questions work too: "how does a CPU work?", "why does it get hot?".
 - **Transitions.** Changing topic (by button or voice) fades the scene out and in while the orb turns pink and travels; Gamma says a short line
   for the topic she opens. "Show me the same idea in the CPU" bridges two topics; "what should I see next" suggests one you have not opened.
 - **Build a PC.** In the CPU topic, **Build a PC** empties the board. Place the CPU, thermal paste, cooler, two RAM sticks and the two power
@@ -56,6 +59,10 @@ Everything runs on your own machine: speech recognition, the language model and 
   "forget everything" work by voice.
 - **AR / mixed reality.** On an Android phone with Chrome, place the solar system on a table and tap the planets.
 - **Phones and desktops.** The layout adapts, including a phone held sideways.
+
+- **Smooth on modest machines.** A topic is prepared in the background before it appears, so opening one does not freeze the page. Effects step
+  down on slower devices, and if a model or map does not load, the topic still opens with simpler shapes or without that detail.
+- **Picks up where you were.** Refreshing the page keeps the open topic.
 
 ## Repository layout
 
@@ -138,7 +145,7 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
     npm run build        # production build
     npm run model        # rebuilds the CPU model with Blender 5.3 (needs `blender` on the PATH); only after changing it
     npm run space        # rebuilds the Solar System's maps with Blender; run `npm run space:fetch` first to download the sources
-    npm run smoke        # drives the real page in headless Chrome: CPU build mode and the topic transition
+    npm run smoke        # drives the real page in headless Chrome
 
 The voice tests above need no models. `tests/test_cpu_faq_match.py` needs only the downloaded search model.
 General CPU answers are written in `solar-system/src/data/cpu-faq.json`; add an entry there to teach Gamma another one. The `tests/e2e*.py` scripts need a running server and the local language model.
@@ -152,11 +159,11 @@ open. See the READMEs in each folder for how to add a topic.
 
 ## Status and roadmap
 
-- Done: topic-agnostic app, Solar System topic, CPU topic (layers and four animations), Build a PC mode, orb transitions, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
-- Not yet tried on real hardware: a microphone, or AR placement, on a phone or headset.
+- Done: topic-agnostic app, Solar System topic, CPU topic (layers and four animations), realistic models and effects for both topics, Build a PC mode, orb transitions, landing page with voice and button navigation, local voice, knowledge base, memory, AR.
+- Not yet tried on real hardware: the new models and effects, a microphone, or AR placement, on a phone or headset.
 
 ## Credits
 
-Planet textures, NASA and Wikipedia text, and the speech and language models are used under their own licences. See
+Planet textures, NASA and USGS space maps, NASA and Wikipedia text, and the speech and language models are used under their own licences. See
 [`CREDITS.md`](CREDITS.md). Wikipedia text is CC BY-SA 4.0, so the knowledge-base data is regenerated on each machine and is not
 stored in this repository.
