@@ -12,21 +12,24 @@ import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { pickBody, labelState } from './topic-hooks.js';
 import { placeLabels } from './labels.js';
 import { createFraming } from './framing.js';
+import { createEffects, createQuality, isSoftwareRenderer } from './effects.js';
 
 // Topics are loaded on demand, so the landing page does not pay for the scenes (the CPU's code, data and textures are the heaviest).
 // TOPIC_LOADERS: id -> async () => builder; a builder is (env) => topic. loadTopic() fills TOPIC_BUILDERS before a topic is opened.
 const TOPIC_LOADERS = {
   'solar-system': async () => (await import('./topics/solar-system.js')).createSolarSystemTopic,
   'cpu': async () => {
-    const [{ createCpuTopic }, data, build] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json')]);
-    return (env) => createCpuTopic({ ...env, loadGltf }, data.default, build.default);
+    const [{ createCpuTopic }, data, build, model] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json'),
+      loadGltf('/models/cpu.glb').then((g) => g.scene).catch((e) => { console.warn('[cpu] model failed to load, using the generated parts', e); return null; }),
+      startEffects()]);
+    return (env) => createCpuTopic({ ...env, model, loadGltf, glowing: () => !!effects && quality.level() > 0 }, data.default, build.default);
   },
 };
 const TOPIC_BUILDERS = {};
 // Loads a glTF/GLB file (the CPU topic's real motherboard model). The loader code is fetched only when a model is first needed.
 async function loadGltf(url) {
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  return new GLTFLoader().loadAsync(url);
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
 }
 const BUILDER_IDS = Object.keys(TOPIC_LOADERS);
 async function loadTopic(id) {
@@ -56,6 +59,18 @@ controls.maxDistance = 400;
 // Everything that belongs to the active topic lives in `world`, so AR can scale and place it as one object.
 const world = new THREE.Group();
 scene.add(world);
+
+// ---------- effects ----------
+// Used by topics that set `effects` (the CPU). /?quality=0, 1 or 2 fixes the step; otherwise phones start lower and a slow device steps down.
+const askedQuality = new URLSearchParams(location.search).get('quality');
+const gpuInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+const gpuName = gpuInfo ? renderer.getContext().getParameter(gpuInfo.UNMASKED_RENDERER_WEBGL) : '';
+const quality = createQuality(/^[012]$/.test(askedQuality ?? '') ? { start: Number(askedQuality), fixed: true } : { start: isSoftwareRenderer(gpuName) ? 0 : matchMedia('(pointer: coarse)').matches ? 1 : 2 });
+let effects = null;
+async function startEffects() {
+  try { effects ??= await createEffects({ THREE, renderer, scene, camera, quality }); } catch (e) { console.warn('[effects] off', e); }
+}
+let drewLast = false;                    // whether the previous frame was drawn too: only then is the gap between them a frame time
 
 // ---------- loading ----------
 const manager = new THREE.LoadingManager();
@@ -226,6 +241,7 @@ function setTopic(id, { animate = true } = {}) {
   panelEl.replaceChildren(); panelEl.hidden = true;
   labelsEl.replaceChildren();
   activeTopic = build(topicEnv);
+  quality.settle();
   panelEl.hidden = panelEl.childElementCount === 0;
   bodies = activeTopic.bodies;
   byId = Object.fromEntries(bodies.map((b) => [b.def.id, b]));
@@ -302,6 +318,7 @@ function resize() {
   if (renderer.xr.isPresenting) return;
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
+  effects?.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   dirty = true;
@@ -315,7 +332,7 @@ const vp = new THREE.Vector3();
 
 function frame(_time, xrFrame) {
   const inXR = renderer.xr.isPresenting;
-  const dt = Math.min(clock.getDelta(), 0.1);
+  const gap = clock.getDelta(), dt = Math.min(gap, 0.1);
   if (!activeTopic) return;   // landing: nothing to draw
 
   if (intro && !inXR) {
@@ -350,8 +367,14 @@ function frame(_time, xrFrame) {
   if (inXR) { ar.update(xrFrame); renderer.render(scene, camera); return; }
   controls.update();
 
+  if (!dirty) drewLast = false;
   if (dirty) {
-    renderer.render(scene, camera);
+    if (activeTopic.effects && effects) {
+      if (drewLast) quality.sample(gap * 1000);
+      const near = camera.position.distanceTo(controls.target);
+      effects.render(following && near < 24 ? near : null);     // focus on the selected part when close to it
+    } else renderer.render(scene, camera);
+    drewLast = true;
     dirty = false;
     // labels: project each body, ask the topic which to show, then place them so none overlap
     if (labelsEl.style.display !== 'none') {
@@ -438,6 +461,7 @@ window.solar = {
   selected: () => (selected ? selected.def.id : null),
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
+  quality: () => quality.level(),   // read-only: the current effects step
   setTopic: (id) => transitionTo(id),   // the voice layer and buttons get the transition; deep links call setTopic directly
   // Topic-specific voice commands: a topic without layers or animations simply ignores them.
   layer: (id, visible) => activeTopic?.setLayer?.(id, visible),

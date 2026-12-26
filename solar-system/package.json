@@ -10,6 +10,7 @@
     "optimize": "node scripts/optimize-textures.mjs",
     "dev:ar": "node -e \"process.env.AR=1;require('child_process').spawn('npx',['vite'],{stdio:'inherit',shell:true,env:process.env})\"",
     "test": "node --test test/",
+    "model": "blender -b --python-exit-code 1 -P scripts/blender/build_cpu.py",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

@@ -122,6 +122,7 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
     cd solar-system
     npm test             # front-end logic tests
     npm run build        # production build
+    npm run model        # rebuilds the CPU model with Blender 5.3 (needs `blender` on the PATH); only after changing it
     npm run smoke        # drives the real page in headless Chrome: CPU build mode and the topic transition
 
 The voice tests above need no models. `tests/test_cpu_faq_match.py` needs only the downloaded search model.

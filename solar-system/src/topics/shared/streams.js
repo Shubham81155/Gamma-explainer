@@ -2,8 +2,9 @@
 // spec: { id, points: [[x,y,z]...], reverse?, count, speed (units/s), gap? (units of empty path between groups), size, colour,
 //         offset? (0..1, shifts the cycle), trail? (extra fading copies behind each particle, default 0), pulse? (() => size multiplier),
 //         isVisible: () => boolean }
+// `brightness` above 1 makes the particles bright enough to glow when the page draws with effects.
 // Layout of the one InstancedMesh: every particle's head first (indices 0..count-1), then trail layer j at count*j + headIndex.
-export function createStreams(THREE, parent, specs, { name = 'streams' } = {}) {
+export function createStreams(THREE, parent, specs, { name = 'streams', brightness = 1 } = {}) {
   const prepared = specs.map((s) => {
     const curve = new THREE.CatmullRomCurve3(s.points.map((p) => new THREE.Vector3(...p)));
     const length = curve.getLength();
@@ -23,7 +24,7 @@ export function createStreams(THREE, parent, specs, { name = 'streams' } = {}) {
   for (const s of prepared) for (let i = 0; i < s.count; i++) heads.push(s);
   for (let j = 0; j < layers; j++) {
     heads.forEach((s, n) => {
-      const fade = j > s.trail ? 0 : (1 - j / (s.trail + 1)) * (j === 0 ? 1.4 : 1);   // additive: darker is dimmer
+      const fade = j > s.trail ? 0 : (1 - j / (s.trail + 1)) * (j === 0 ? 1.4 : 1) * brightness;   // additive: darker is dimmer
       mesh.setColorAt(total * j + n, color.set(s.colour).multiplyScalar(fade));
     });
   }

@@ -37,7 +37,7 @@ export const cacheProgress = (t) => ({
   miss: Math.min(1, (t % MISS.period) / MISS.seconds),
 });
 
-export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf, pathPoints, openLid, nameOf = (id) => id, caption = () => {} }) {
+export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf, pathPoints, openLid, nameOf = (id) => id, caption = () => {}, boost = () => ({ part: 1, pulse: 1 }) }) {
   const at = (id, lift = 0.25) => { const p = anchors.get(id).position; return [p.x, p.y + lift, p.z]; };
   const length = (points) => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))).getLength();
 
@@ -48,7 +48,7 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
     if (!m) return;
     if (!saved.has(id)) saved.set(id, { colour: m.emissive.getHex(), intensity: m.emissiveIntensity });
     const s = saved.get(id);
-    if (on) { m.emissive.setHex(GLOW_COLOUR); m.emissiveIntensity = s.intensity + (typeof on === 'number' ? on : 1) * GLOW; }
+    if (on) { m.emissive.setHex(GLOW_COLOUR); m.emissiveIntensity = s.intensity + (typeof on === 'number' ? on : 1) * GLOW * boost().part; }
     else { m.emissive.setHex(s.colour); m.emissiveIntensity = s.intensity; }
   }
   const unglowAll = () => { for (const id of saved.keys()) glow(id, false); saved.clear(); };
@@ -76,7 +76,7 @@ export function createCpuAnimations({ THREE, root, anchors, setLayer, materialOf
     const say = sayFor(id);
     return {
       id,
-      start() { clock = 0; streams = createStreams(THREE, root, specsFor(() => clock), { name: id }); },
+      start() { clock = 0; streams = createStreams(THREE, root, specsFor(() => clock), { name: id, brightness: boost().pulse }); },
       stop() { streams?.dispose(); streams = null; unglowAll(); say(null); onStop(); },
       update(dt, _t, tempo) { clock += dt * tempo; onFrame(clock, say); streams?.update(clock); },
     };
