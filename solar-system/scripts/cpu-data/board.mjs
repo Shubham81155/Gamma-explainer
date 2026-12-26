@@ -1,4 +1,4 @@
-// Motherboard and package parts. Units: board 60 by 40, y = 0 is the board surface. See docs/superpowers/plans/2026-12-21-cpu-realistic.md.
+// Motherboard and package parts. Units: board 60 by 40, y = 0 is the board surface.
 const part = (id, name, systems, gen, summary, facts, sizeMm, aliases = [], extra = {}) =>
   ({ id, name, type: 'component', systems, aliases, summary, facts, stats: {}, sizeMm, gen, ...extra });
 const box = (pos, size, role) => ({ shape: 'box', pos, size, ...(role ? { role } : {}) });

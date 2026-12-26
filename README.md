@@ -4,7 +4,7 @@ An interactive 3D teaching app with a local voice guide called **Gamma**. You op
 by voice or with a button. The topics are the **Solar System** and the **CPU**.
 Everything runs on your own machine: speech recognition, the language model and the voice all stay local.
 
-![The CPU topic running an instruction, with the die exposed and every part labelled](docs/screenshots/cpu-instruction.webp)
+![The CPU topic running an instruction, with the die exposed and every part labelled](docs/screenshots/cpu-running-instruction.webp)
 
 **Contents:** [Screenshots](#screenshots) · [What it does](#what-it-does) · [Repository layout](#repository-layout) ·
 [Quick start](#quick-start) · [Try saying](#try-saying) · [Tests](#tests) · [How it is built](#how-it-is-built) ·
@@ -12,25 +12,25 @@ Everything runs on your own machine: speech recognition, the language model and 
 
 ## Screenshots
 
-![Landing screen with the Gamma orb and two topic buttons](docs/screenshots/landing.webp)<br>**Landing.** Ask Gamma for a topic, or press a button.
+![Landing screen with the Gamma orb and two topic buttons](docs/screenshots/gamma-landing.webp)<br>**Landing.** Ask Gamma for a topic, or press a button.
 
 ### Solar System
 
 | | |
 |---|---|
-| ![The Solar System with labelled planets, the asteroid belt and the Milky Way](docs/screenshots/solar-system.webp)<br>**Overview.** Planets on their orbits, the asteroid belt, and the real night sky behind them. | ![The Sun close up, with a churning surface and a soft glow](docs/screenshots/sun.webp)<br>**Sun.** A moving surface that darkens towards the edge. |
+| ![The Solar System with labelled planets, the asteroid belt and the Milky Way](docs/screenshots/solar-system-overview.webp)<br>**Overview.** Planets on their orbits, the asteroid belt, and the real night sky behind them. | ![The Sun close up, with a churning surface and a soft glow](docs/screenshots/sun.webp)<br>**Sun.** A moving surface that darkens towards the edge. |
 | ![Earth between day and night, with clouds, city lights and a blue atmosphere](docs/screenshots/earth.webp)<br>**Earth.** Real clouds, city lights on the night side, and the Moon behind. | ![Mars with its canyon and craters in relief, asteroids and Saturn in the distance](docs/screenshots/mars.webp)<br>**Mars.** Relief from measured heights: the canyon Valles Marineris is on the right. |
 
-![Saturn casting a shadow on its rings, with a panel of facts](docs/screenshots/planet-info.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. Saturn shades its rings.
+![Saturn casting a shadow on its rings, with a panel of facts](docs/screenshots/saturn.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. Saturn shades its rings.
 
 ### CPU
 
 | | |
 |---|---|
-| ![The motherboard and processor with labelled parts](docs/screenshots/cpu.webp)<br>**CPU.** A processor on its motherboard, in layers you can switch on and off. | ![The open processor with the L3 cache selected and a panel of facts](docs/screenshots/cpu-die.webp)<br>**Inside the chip.** Move close and the lid fades. Select a part to read about it. |
-| ![The processor's layers lifted apart](docs/screenshots/cpu-explode.webp)<br>**Explode.** Lift the lid, die and substrate apart. | ![The board with the heatsink and fan fitted](docs/screenshots/cpu-cooler.webp)<br>**Cooling.** Fit the heatsink and fan with one layer switch. |
+| ![The motherboard and processor with labelled parts](docs/screenshots/cpu-board.webp)<br>**CPU.** A processor on its motherboard, in layers you can switch on and off. | ![The open processor with the L3 cache selected and a panel of facts](docs/screenshots/cpu-die.webp)<br>**Inside the chip.** Move close and the lid fades. Select a part to read about it. |
+| ![The processor's layers lifted apart](docs/screenshots/cpu-layers-apart.webp)<br>**Explode.** Lift the lid, die and substrate apart. | ![The board with the heatsink and fan fitted](docs/screenshots/cpu-cooler.webp)<br>**Cooling.** Fit the heatsink and fan with one layer switch. |
 
-![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-mode.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step.
+![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-a-pc.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step.
 
 ## What it does
 
@@ -70,8 +70,8 @@ Everything runs on your own machine: speech recognition, the language model and 
 |---|---|
 | `solar-system/` | The web app (Three.js + Vite): landing page, topics, 3D scenes, AR, the orb and the voice client. |
 | `voice-server/` | The local voice backend (Python): speech to text, scripted lesson rules, knowledge base, local LLM, text to speech, memory. |
-| `docs/superpowers/` | Design documents and implementation plans for the topic system, the landing page and earlier topics (history). |
 | `docs/screenshots/` | The images in this README. |
+| `docs/phone-test-checklist.md` | Steps for trying the microphone and AR on a phone. |
 | `CREDITS.md` | Licences and credits for textures, space maps, text and models. |
 
 Each of the first two folders has its own README with details: [`solar-system/README.md`](solar-system/README.md) and
