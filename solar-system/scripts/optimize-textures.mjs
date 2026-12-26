@@ -7,7 +7,7 @@ import path from 'node:path';
 const SRC = 'textures-original', OUT = 'public/textures';
 const BUDGET_KB = 1800; // total texture budget
 // max width in px (height = width/2 for equirectangular maps)
-const MAX = { '2k_earth_daymap': 2048, '2k_jupiter': 2048, '2k_sun': 1024, '2k_stars_milky_way': 2048, '2k_saturn': 1024, '2k_moon': 1024 };
+const MAX = { '2k_earth_daymap': 2048, '2k_jupiter': 2048, '2k_sun': 1024, '2k_saturn': 1024, '2k_moon': 1024 };
 const DEFAULT_MAX = 1024;
 const QUALITY = 78;
 
@@ -15,6 +15,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 let total = 0;
 for (const f of readdirSync(SRC)) {
+  if (f.startsWith('2k_stars')) continue; // the sky now comes from public/space (scripts/blender/build_space.py)
   const { name, ext } = path.parse(f);
   if (ext === '.png') { // ring strip: keep as PNG, already tiny
     await sharp(path.join(SRC, f)).png({ compressionLevel: 9 }).toFile(path.join(OUT, f));

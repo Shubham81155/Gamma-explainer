@@ -54,10 +54,18 @@ missing or fails to load, simple shapes are generated from the lesson data inste
 
 A topic is not drawn until its shaders are built in the background (`prepareTopic` in `src/main.js`), so opening one does not freeze the page.
 
+## The Solar System's files
+`public/textures` holds the planets' photos (`npm run optimize`). `public/space` holds what NASA data adds: Earth's clouds and city lights, relief for
+Mercury, Mars and the Moon, the Milky Way, the real stars, and the asteroids. `npm run space:fetch` downloads the sources to `space-original/` (about
+60 MB, not in git) and `npm run space` turns them into those files (needs Blender 5.3 as `blender` on the PATH). What each body gets is listed in
+`src/topics/space/looks.js`; the shaders are in `src/topics/space/materials.js`. If a file does not load, the scene opens without that detail.
+
+A topic picks its post-processing with `effects`: `true` for all of it, or `{ occlusion, blur, glow: [strength, spread, brightness] }`.
+
 ## Hooks for the AI orb and voice actions
 `window.solar.select('earth')`, `.setSpeed(0..100)`, `.pause(true)`, `.reset()`, `.topic()` (active topic id, or `'home'` on the
 landing) and `.setTopic(id)` (`'home'` returns to the landing; asking for the open topic resets its view). A `planet:selected` event fires on `window` when a body is chosen.
 
 ## Texture credits
-Planet, Moon, Sun and star-field textures from Solar System Scope (solarsystemscope.com/textures),
+Planet, Moon and Sun textures from Solar System Scope (solarsystemscope.com/textures),
 published under CC BY 4.0 (verify on their site). Attribution required if you publish.

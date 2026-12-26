@@ -39,6 +39,5 @@
       "summary": "The farthest planet, with the fastest winds in the Solar System.",
       "facts": ["Winds can exceed 2,000 km/h.", "One orbit takes about 165 Earth years.", "It was found by mathematical prediction before it was seen through a telescope."] }
   ],
-  "moon": { "id": "moon", "name": "Moon", "texture": "2k_moon.webp", "parent": "earth", "radiusKm": 1737, "distanceKm": 384400, "orbitDays": 27.32 },
-  "stars": "2k_stars_milky_way.webp"
+  "moon": { "id": "moon", "name": "Moon", "texture": "2k_moon.webp", "parent": "earth", "radiusKm": 1737, "distanceKm": 384400, "orbitDays": 27.32 }
 }

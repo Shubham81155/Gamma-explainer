@@ -17,7 +17,14 @@ import { createEffects, createQuality, isSoftwareRenderer } from './effects.js';
 // Topics are loaded on demand, so the landing page does not pay for the scenes (the CPU's code, data and textures are the heaviest).
 // TOPIC_LOADERS: id -> async () => builder; a builder is (env) => topic. loadTopic() fills TOPIC_BUILDERS before a topic is opened.
 const TOPIC_LOADERS = {
-  'solar-system': async () => (await import('./topics/solar-system.js')).createSolarSystemTopic,
+  'solar-system': async () => {
+    const lost = (what) => (e) => { console.warn(`[solar-system] ${what} failed to load, leaving them out`, e); return null; };
+    const [{ createSolarSystemTopic }, data, stars, rocks] = await Promise.all([import('./topics/solar-system.js'), import('./data/solar-system.json'),
+      fetch('/space/stars.bin').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).catch(lost('stars')),
+      loadGltf('/space/asteroids.glb').then((g) => { const all = []; g.scene.traverse((o) => { if (o.isMesh) all.push(o.geometry); }); return all; }).catch(lost('asteroids')),
+      startEffects()]);
+    return (env) => createSolarSystemTopic({ ...env, stars, rocks }, data.default);
+  },
   'cpu': async () => {
     const [{ createCpuTopic }, data, build, model] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json'),
       loadGltf('/models/cpu.glb').then((g) => g.scene).catch((e) => { console.warn('[cpu] model failed to load, using the generated parts', e); return null; }),
@@ -74,8 +81,18 @@ async function startEffects() {
 let preparing = null;                    // { done: promise } while that is going on
 function prepareTopic() {
   const job = {}, topic = activeTopic, limit = new Promise((r) => setTimeout(r, 8000));   // never keep the scene hidden for good
+  if (topic.effects) effects?.use(topic.effects);
   const shaders = topic.effects && effects ? effects.prepare() : renderer.compileAsync(scene, camera);
-  job.done = Promise.race([shaders, limit]).catch((e) => console.warn('[prepare]', e)).then(() => {
+  // Pictures go to the graphics card one per frame, so that a dozen of them do not add up to a pause.
+  const uploads = (async () => {
+    for (const [t, wait] of pictures) {
+      const ok = await wait;
+      pictures.delete(t);
+      if (activeTopic !== topic) return;
+      if (ok) { renderer.initTexture(t); await new Promise((r) => requestAnimationFrame(r)); }
+    }
+  })();
+  job.done = Promise.race([Promise.all([shaders, uploads]), limit]).catch((e) => console.warn('[prepare]', e)).then(() => {
     if (preparing !== job) return;       // another topic was opened meanwhile
     preparing = null;
     if (renderer.xr.isPresenting) return;
@@ -100,8 +117,13 @@ manager.onProgress = (_u, done, total) => { bar.style.width = `${(done / total) 
 manager.onLoad = () => loadingEl.classList.add('done');
 const loader = new THREE.TextureLoader(manager);
 const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-function tex(file, srgb = true) {
-  const t = loader.load(`/textures/${file}`);
+const pictures = new Map();              // texture -> promise, for those still loading or not yet on the graphics card
+// `file`: a name in /textures, or a path from the site's root. `onError`: called if it does not load.
+function tex(file, srgb = true, onError = null) {
+  let loaded;
+  const wait = new Promise((r) => { loaded = r; });
+  const t = loader.load(file.startsWith('/') ? file : `/textures/${file}`, () => loaded(true), undefined, () => { onError?.(); loaded(false); });
+  pictures.set(t, wait);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;
   return t;
@@ -273,6 +295,7 @@ function setTopic(id, { animate = true } = {}) {
   if (activeTopic) activeTopic.dispose();
   panelEl.replaceChildren(); panelEl.hidden = true;
   labelsEl.replaceChildren();
+  pictures.clear();
   activeTopic = build(topicEnv);
   quality.settle();
   panelEl.hidden = panelEl.childElementCount === 0;

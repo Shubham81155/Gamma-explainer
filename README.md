@@ -12,17 +12,31 @@ Everything runs on your own machine: speech recognition, the language model and 
 
 ## Screenshots
 
+![Landing screen with the Gamma orb and two topic buttons](docs/screenshots/landing.webp)<br>**Landing.** Ask Gamma for a topic, or press a button.
+
+### Solar System
+
 | | |
 |---|---|
-| ![Landing screen with the Gamma orb and two topic buttons](docs/screenshots/landing.webp)<br>**Landing.** Ask Gamma for a topic, or press a button. | ![The Solar System with labelled planets on their orbits](docs/screenshots/solar-system.webp)<br>**Solar System.** Planets on their orbits, with speed and label controls. |
-| ![Saturn close up with a panel of facts](docs/screenshots/planet-info.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. | ![The motherboard and processor with labelled parts](docs/screenshots/cpu.webp)<br>**CPU.** A processor on its motherboard, in layers you can switch on and off. |
-| ![The processor's layers lifted apart](docs/screenshots/cpu-explode.webp)<br>**Explode.** Lift the lid, die and substrate apart. | ![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-mode.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step. |
+| ![The Solar System with labelled planets, the asteroid belt and the Milky Way](docs/screenshots/solar-system.webp)<br>**Overview.** Planets on their orbits, the asteroid belt, and the real night sky behind them. | ![The Sun close up, with a churning surface and a soft glow](docs/screenshots/sun.webp)<br>**Sun.** A moving surface that darkens towards the edge. |
+| ![Earth between day and night, with clouds, city lights and a blue atmosphere](docs/screenshots/earth.webp)<br>**Earth.** Real clouds, city lights on the night side, and the Moon behind. | ![Mars with its canyon and craters in relief, asteroids and Saturn in the distance](docs/screenshots/mars.webp)<br>**Mars.** Relief from measured heights: the canyon Valles Marineris is on the right. |
+| ![Saturn casting a shadow on its rings, with a panel of facts](docs/screenshots/planet-info.webp)<br>**Planet facts.** Select a planet to fly to it and read about it. Saturn shades its rings. |  |
+
+### CPU
+
+| | |
+|---|---|
+| ![The motherboard and processor with labelled parts](docs/screenshots/cpu.webp)<br>**CPU.** A processor on its motherboard, in layers you can switch on and off. | ![The open processor with the L3 cache selected and a panel of facts](docs/screenshots/cpu-die.webp)<br>**Inside the chip.** Move close and the lid fades. Select a part to read about it. |
+| ![The processor's layers lifted apart](docs/screenshots/cpu-explode.webp)<br>**Explode.** Lift the lid, die and substrate apart. | ![The board with the heatsink and fan fitted](docs/screenshots/cpu-cooler.webp)<br>**Cooling.** Fit the heatsink and fan with one layer switch. |
+| ![Build mode with the CPU, cooler and one RAM stick in place](docs/screenshots/build-mode.webp)<br>**Build a PC.** Place the parts in order, with a hint at each step. |  |
 
 ## What it does
 
 - **Landing screen.** The app opens with Gamma (an animated orb) in the centre. Say "open the solar system" or "open the CPU", or press a button.
   "Main menu" or the **Home** button brings you back. The buttons also work with no microphone or voice server.
 - **Solar System.** Eight planets, the Sun and the Moon on orbits, with a speed slider, orbit lines, labels and a guided tour.
+  Earth has real clouds, city lights and an atmosphere; Mercury, Mars and the Moon have measured relief; Saturn and its rings shade each other;
+  an asteroid belt circles between Mars and Jupiter; the stars are the real night sky. The maps come from NASA and USGS (see [`CREDITS.md`](CREDITS.md)).
   Click a planet for its facts, or ask Gamma: "how many moons does Jupiter have?", "which planet has the shortest day?",
   "tell me more about Mars".
 - **CPU.** A schematic processor on a full motherboard: 74 tappable parts in eight layers (package, cores, core internals, cache, memory and buses,
@@ -51,7 +65,7 @@ Everything runs on your own machine: speech recognition, the language model and 
 | `voice-server/` | The local voice backend (Python): speech to text, scripted lesson rules, knowledge base, local LLM, text to speech, memory. |
 | `docs/superpowers/` | Design documents and implementation plans for the topic system, the landing page and earlier topics (history). |
 | `docs/screenshots/` | The images in this README. |
-| `CREDITS.md` | Licences and credits for textures, text and models. |
+| `CREDITS.md` | Licences and credits for textures, space maps, text and models. |
 
 Each of the first two folders has its own README with details: [`solar-system/README.md`](solar-system/README.md) and
 [`voice-server/README.md`](voice-server/README.md).
@@ -123,6 +137,7 @@ not hear herself. The commands above use Windows paths; on macOS or Linux use `.
     npm test             # front-end logic tests
     npm run build        # production build
     npm run model        # rebuilds the CPU model with Blender 5.3 (needs `blender` on the PATH); only after changing it
+    npm run space        # rebuilds the Solar System's maps with Blender; run `npm run space:fetch` first to download the sources
     npm run smoke        # drives the real page in headless Chrome: CPU build mode and the topic transition
 
 The voice tests above need no models. `tests/test_cpu_faq_match.py` needs only the downloaded search model.

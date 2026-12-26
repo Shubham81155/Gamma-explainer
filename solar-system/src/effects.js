@@ -36,11 +36,19 @@ export async function createEffects({ THREE, renderer, scene, camera, quality })
   const occlusion = new GTAOPass(scene, camera, 1, 1);
   occlusion.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
   composer.addPass(occlusion);
-  const glow = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.5, 2);   // only what is far brighter than white paper glows: pulses and lit parts
+  const GLOW = [0.4, 0.5, 2];                    // strength, spread, and how bright a thing must be to glow (1 = white paper)
+  const glow = new UnrealBloomPass(new THREE.Vector2(1, 1), ...GLOW);
   composer.addPass(glow);
   const blur = new BokehPass(scene, camera, { focus: 10, aperture: 0.0006, maxblur: 0.006 });
   composer.addPass(blur);
   composer.addPass(new OutputPass());
+
+  // What the open topic wants of the effects: `true` for all, or { occlusion, blur, glow: [strength, spread, brightness] }.
+  let wants = { occlusion: true, blur: true };
+  function use(options) {
+    wants = { occlusion: true, blur: true, glow: GLOW, ...(options === true ? {} : options) };
+    [glow.strength, glow.radius, glow.threshold] = wants.glow;
+  }
 
   function setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
   setSize(size.x, size.y);
@@ -53,6 +61,7 @@ export async function createEffects({ THREE, renderer, scene, camera, quality })
     const jobs = [], before = renderer.getRenderTarget();
     const part = new THREE.PlaneGeometry(), screen = part.clone().deleteAttribute('normal'), forPasses = new THREE.Scene(), forParts = new THREE.Scene();
     for (const pass of composer.passes) {
+      if ((pass === occlusion && !wants.occlusion) || (pass === blur && !wants.blur)) continue;
       for (const m of Object.values(pass).flat()) {
         if (!m?.isMaterial) continue;
         const onParts = m.isMeshNormalMaterial || m.isMeshDepthMaterial;      // drawn on the parts; the others on a plain shape that fills the screen
@@ -67,13 +76,13 @@ export async function createEffects({ THREE, renderer, scene, camera, quality })
     screen.dispose(); part.dispose();
   }
   return {
-    setSize, prepare,
+    setSize, use, prepare,
     // `focus`: distance to the part in focus, or null for no blur.
     render(focus = null) {
       const level = quality.level();
       if (level === 0) { renderer.render(scene, camera); return; }
-      occlusion.enabled = level === 2;
-      blur.enabled = level === 2 && focus !== null;
+      occlusion.enabled = level === 2 && wants.occlusion;
+      blur.enabled = level === 2 && wants.blur && focus !== null;
       if (blur.enabled) blur.uniforms.focus.value = focus;
       composer.render();
     },

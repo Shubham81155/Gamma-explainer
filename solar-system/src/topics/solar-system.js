@@ -1,30 +1,57 @@
-// Solar-system topic: planets on orbits, the Moon, the Sun as the only light, and the star background.
-// Everything it adds to `scene` / `world` is removed again by dispose().
-import data from '../data/solar-system.json';
+// Solar-system topic: planets on orbits, the Moon, the asteroid belt, the Sun as the only light, and the real night sky.
+// Everything it adds to `scene` / `world` is removed again by dispose(). The materials are in space/materials.js, what each body has in space/looks.js.
+import { EARTH_TILT, LOOKS, RING, SKY } from './space/looks.js';
+import { airMaterial, coronaMaterial, ringMaterial, sunMaterial, surfaceMaterial } from './space/materials.js';
+import { createStars } from './space/stars.js';
+import { createBelt } from './space/belt.js';
 
 // ---------- scale mapping (compressed for visibility, NOT to scale) ----------
 const radiusOf = (km) => 0.8 * Math.sqrt(km / 6371);
-const distanceOf = (au) => (au === 0 ? 0 : 10 + 9 * Math.pow(au, 0.6));
+export const distanceOf = (au) => (au === 0 ? 0 : 10 + 9 * Math.pow(au, 0.6));
 const SUN_R = 5;
+const CORONA_REACH = 3.4;   // half-width of the Sun's glow, in Sun radii
 const AR_BOOST = 2.5;   // planets are drawn bigger in AR so they are tappable at table scale
 
-export function createSolarSystemTopic({ THREE, world, scene, tex }) {
+// env.stars: the star file (ArrayBuffer) and env.rocks: the asteroid shapes; either may be null if it did not load, and is then left out.
+export function createSolarSystemTopic({ THREE, world, scene, tex: loadTexture, renderer = null, stars: starFile = null, rocks = null }, data) {
+  const textures = [];
+  const tex = (...args) => { const t = loadTexture(...args); textures.push(t); return t; };
+  const sunAt = new THREE.Vector3();      // the Sun's place in the world: moves only in AR
+  const time = { value: 0 };              // seconds of animation, for the Sun's surface
+  const toneBefore = renderer?.toneMapping;
+  if (renderer) renderer.toneMapping = THREE.NeutralToneMapping;     // keeps the Sun and sunlit clouds from burning out
   const added = [];   // [parent, object] pairs, so dispose() can remove exactly what was added
   const add = (parent, obj) => { parent.add(obj); added.push([parent, obj]); return obj; };
 
   // Light: the Sun is the only real light source; a faint ambient keeps night sides readable.
-  add(scene, new THREE.AmbientLight(0xffffff, 0.12));
+  add(scene, new THREE.AmbientLight(0xffffff, 0.13));
   add(world, new THREE.PointLight(0xffffff, 3.2, 0, 0));
 
-  // Star background
-  const stars = tex(data.stars);
-  stars.mapping = THREE.EquirectangularReflectionMapping;
-  scene.background = stars;
-  scene.backgroundIntensity = 0.5;
+  // The sky: the Milky Way behind the real stars, both turned so that Earth's orbit is level.
+  const sky = tex(SKY);
+  sky.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = sky;
+  scene.backgroundIntensity = 0.2;
+  scene.backgroundRotation.x = -EARTH_TILT;
+  const stars = starFile ? add(scene, createStars(THREE, starFile, renderer?.getPixelRatio?.() ?? 1)) : null;
 
   // ---------- build bodies ----------
   const bodies = []; // { def, mesh, radius, orbitGroup, tilt, orbitLine, orbitR, angle, spin }
-  const sphereGeo = new THREE.SphereGeometry(1, 48, 32); // shared geometry for all bodies
+  const sphereGeo = new THREE.SphereGeometry(1, 96, 64); // shared geometry for all bodies
+
+  const cloudTurn = { value: 0 };
+  let clouds = null;
+
+  // A lit ball with everything its look asks for. A relief map that does not load is dropped: without its picture it would break the shading.
+  function surface(id, texture, ring = null) {
+    const look = LOOKS[id] ?? {};
+    const maps = { clouds: look.clouds && tex(look.clouds, false), night: look.night && tex(look.night) };
+    if (maps.clouds) maps.clouds.wrapS = THREE.RepeatWrapping;
+    let material = null;
+    const relief = look.relief && tex(look.relief, false, () => { if (material) { material.normalMap = null; material.needsUpdate = true; } });
+    material = surfaceMaterial(THREE, { map: tex(texture), relief, air: look.air, ...maps, ring, cloudTurn, sunAt });
+    return { material, look, maps };
+  }
 
   function makeBody(def) {
     const isSun = def.id === 'sun';
@@ -36,25 +63,42 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
     tilt.rotation.z = THREE.MathUtils.degToRad(def.tiltDeg);
     orbitGroup.add(tilt);
 
-    const material = isSun
-      ? new THREE.MeshBasicMaterial({ map: tex(def.texture) })
-      : new THREE.MeshStandardMaterial({ map: tex(def.texture), roughness: 1, metalness: 0 });
+    const ringMap = def.ring ? tex(def.ring) : null;
+    const { material, look, maps } = isSun ? { material: sunMaterial(THREE, { map: tex(def.texture), time }) } : surface(def.id, def.texture, ringMap);
     const mesh = new THREE.Mesh(sphereGeo, material);
     mesh.scale.setScalar(radius);
     mesh.userData.id = def.id;
     tilt.add(mesh);
 
-    if (def.ring) {
-      const inner = radius * 1.25, outer = radius * 2.3;
-      const g = new THREE.RingGeometry(inner, outer, 96, 1);
+    if (isSun) {
+      const corona = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), coronaMaterial(THREE, { time, reach: CORONA_REACH }));
+      corona.name = 'corona';
+      corona.scale.setScalar(radius);
+      corona.frustumCulled = false;
+      tilt.add(corona);
+    }
+    if (look?.air) {
+      const air = new THREE.Mesh(sphereGeo, airMaterial(THREE, { ...look.air, sunAt }));
+      air.name = 'air';
+      air.scale.setScalar(radius * (1 + look.air.height));
+      tilt.add(air);
+    }
+    if (maps?.clouds) {
+      clouds = new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({ alphaMap: maps.clouds, transparent: true, depthWrite: false, roughness: 1, metalness: 0 }));
+      clouds.name = 'clouds';
+      clouds.scale.setScalar(radius * 1.012);
+      tilt.add(clouds);
+    }
+    if (ringMap) {
+      const inner = radius * RING.inner, outer = radius * RING.outer;
+      const g = new THREE.RingGeometry(inner, outer, 160, 1);
       const pos = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i);
         uv.setXY(i, (v.length() - inner) / (outer - inner), 0.5);
       }
-      const ring = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-        map: tex(def.ring), transparent: true, side: THREE.DoubleSide, depthWrite: false,
-      }));
+      const ring = new THREE.Mesh(g, ringMaterial(THREE, { map: ringMap, radius, sunAt }));
+      ring.name = 'ring';
       ring.rotation.x = Math.PI / 2;
       tilt.add(ring);
     }
@@ -89,7 +133,7 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
   // Moon (Earth)
   const earth = byId.earth;
   const moonDef = data.moon;
-  const moonMesh = new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({ map: tex(moonDef.texture), roughness: 1 }));
+  const moonMesh = new THREE.Mesh(sphereGeo, surface('moon', moonDef.texture).material);
   const moonR = 0.22;
   moonMesh.scale.setScalar(moonR);
   const moonOrbitR = earth.radius + 1.6;
@@ -98,6 +142,11 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
   moonMesh.position.x = moonOrbitR;
   earth.orbitGroup.add(moonPivot);
   let moonAngle = 0;
+
+  const belt = rocks?.length ? createBelt(THREE, rocks, distanceOf) : null;
+  if (belt) add(world, belt.object);
+
+  const extras = [stars, belt?.object, byId.sun.tilt.getObjectByName('corona')].filter(Boolean);      // scenery that would only clutter a table-top model
 
   function infoRows(d) {
     return [
@@ -112,13 +161,20 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
 
   // Advance the simulation. Returns true when the picture changed and needs a redraw.
   function update(dt, { paused, daysPerSec }) {
+    world.getWorldPosition(sunAt);
     if (paused) return false;
+    time.value = (time.value + dt) % 10000;
     const days = daysPerSec * dt;
     for (const b of bodies) {
       if (b.def.orbitDays > 0) b.angle += (days / b.def.orbitDays) * Math.PI * 2;
       b.orbitGroup.position.set(Math.cos(b.angle) * b.orbitR, 0, Math.sin(b.angle) * b.orbitR);
       b.mesh.rotation.y += b.spin * dt;
     }
+    if (clouds) {
+      clouds.rotation.y += byId.earth.spin * 1.08 * dt;       // the weather drifts a little ahead of the ground
+      cloudTurn.value = (byId.earth.mesh.rotation.y - clouds.rotation.y) / (Math.PI * 2);
+    }
+    belt?.update(dt, days);
     moonAngle += (days / moonDef.orbitDays) * Math.PI * 2;
     moonPivot.rotation.y = -moonAngle;
     return true;
@@ -129,15 +185,17 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
       parent.remove(obj);
       obj.traverse((o) => {
         o.geometry?.dispose();
-        for (const m of [].concat(o.material ?? [])) { m.map?.dispose(); m.dispose(); }
+        for (const m of [].concat(o.material ?? [])) m.dispose();
+        if (o.isInstancedMesh) o.dispose();
       });
     }
     added.length = 0;
     sphereGeo.dispose();
-    moonMesh.material.map?.dispose(); moonMesh.material.dispose();
-    stars.dispose();
+    textures.forEach((t) => t.dispose());
     scene.background = null;
     scene.backgroundIntensity = 1;
+    scene.backgroundRotation.set(0, 0, 0);
+    if (renderer) renderer.toneMapping = toneBefore;
   }
 
   return {
@@ -148,6 +206,8 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
     bodies,
     home: { pos: new THREE.Vector3(0, 70, 120), target: new THREE.Vector3(0, 0, 0) },
     timeControls: true,
+    effects: { occlusion: false, blur: false, glow: [0.22, 0.2, 0.95] },     // only what is brighter than white glows: the Sun and the brightest stars
+    sunAt,
     infoRows,
     focusDistance: (b) => b.radius * 4 + 3,
     update,
@@ -158,11 +218,13 @@ export function createSolarSystemTopic({ THREE, world, scene, tex }) {
       label: 'the solar system',
       onEnter() {
         scene.background = null;
+        extras.forEach((o) => { o.visible = false; });
         bodies.forEach((b) => { if (b.def.id !== 'sun') b.tilt.scale.setScalar(AR_BOOST); });
         moonMesh.parent.position.set(0, 0, 0); moonMesh.position.x = earth.radius * AR_BOOST + 1.6;
       },
       onExit() {
-        scene.background = stars;
+        scene.background = sky;
+        extras.forEach((o) => { o.visible = true; });
         bodies.forEach((b) => b.tilt.scale.setScalar(1));
         moonMesh.position.x = moonOrbitR;
       },
