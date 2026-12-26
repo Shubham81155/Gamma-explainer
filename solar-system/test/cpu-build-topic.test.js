@@ -18,11 +18,11 @@ class El {
 }
 const doc = { createElement: (t) => new El(t) };
 
-function open() {
+function open(extraUi = {}) {
   const world = new THREE.Group(), scene = new THREE.Scene(); scene.add(world);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500); camera.position.set(0, 40, 0);
   const panel = new El('div'); panel.ownerDocument = doc;
-  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { panel, showCaption() {}, layersChanged() {} } }, data, buildData);
+  const topic = createCpuTopic({ THREE, world, scene, camera, ui: { panel, showCaption() {}, layersChanged() {}, ...extraUi } }, data, buildData);
   return { topic, panel };
 }
 const visible = (t, id) => t.isItemVisible(id);
@@ -89,5 +89,44 @@ test('power on is refused until the build is complete', () => {
   topic.build.start();
   assert.equal(topic.build.powerOn(), false);
   assert.equal(topic.build.active(), true);
+  topic.dispose();
+});
+
+test('outlines of finished steps are hidden by the parts on top; the guides for the next step show through', () => {
+  const { topic } = open();
+  const outlines = () => topic.bodies.flatMap((b) => b.mesh.children.filter((o) => o.userData.highlight)
+    .map((o) => ({ id: b.def.id, kind: o.userData.highlight, depthTest: o.material.depthTest })));
+  topic.build.start();
+  topic.build.place('cpu');
+  assert.deepEqual(outlines().filter((o) => o.id === 'socket'), [{ id: 'socket', kind: 'done', depthTest: true }]);
+  assert.deepEqual(outlines().filter((o) => o.kind === 'ghost'), [{ id: 'lid', kind: 'ghost', depthTest: false }]);
+  topic.build.undo();
+  assert.equal(outlines().some((o) => o.kind === 'done'), false);
+  topic.build.place('atx'); topic.build.place('eps');     // no part is drawn for a cable, so its outline is the only sign it is in
+  assert.deepEqual(outlines().filter((o) => o.kind === 'done').map((o) => [o.id, o.depthTest]).sort(), [['atx-24pin', false], ['cpu-power-8pin', false]]);
+  topic.build.exit();
+  assert.deepEqual(outlines(), []);
+  topic.setSelected('memory-bus');                        // bus routes in explore still show through what covers them
+  assert.ok(outlines().filter((o) => o.kind === 'route').every((o) => o.depthTest === false));
+  topic.dispose();
+});
+
+test('starting a build clears a bus route left lit in explore', () => {
+  const { topic } = open();
+  topic.setSelected('memory-bus');
+  topic.build.start();
+  assert.deepEqual(topic.highlighted().route, []);
+  topic.dispose();
+});
+
+test('Build mode uses the explore board itself, framed beside its panel, and gives the view back on exit', () => {
+  const calls = [];
+  const { topic } = open({ frameView: (_t, _d, _s, o) => calls.push(o?.beside ? 'beside' : 'frame'), releaseView: () => calls.push('release') });
+  assert.equal(buildData.board, undefined, 'no second board to load');
+  calls.length = 0;
+  topic.build.start();
+  assert.deepEqual(calls.at(-1), 'beside');
+  topic.build.exit();
+  assert.equal(calls.at(-1), 'release');
   topic.dispose();
 });

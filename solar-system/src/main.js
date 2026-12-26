@@ -11,22 +11,32 @@ import { createTimeControl } from './time-control.js';
 import { LANDING_TOPICS, canOpen, introPosition } from './landing.js';
 import { pickBody, labelState } from './topic-hooks.js';
 import { placeLabels } from './labels.js';
-import { createFraming } from './framing.js';
+import { createFraming, shiftBesidePanel } from './framing.js';
+import { createEffects, createQuality, isSoftwareRenderer } from './effects.js';
 
 // Topics are loaded on demand, so the landing page does not pay for the scenes (the CPU's code, data and textures are the heaviest).
 // TOPIC_LOADERS: id -> async () => builder; a builder is (env) => topic. loadTopic() fills TOPIC_BUILDERS before a topic is opened.
 const TOPIC_LOADERS = {
-  'solar-system': async () => (await import('./topics/solar-system.js')).createSolarSystemTopic,
+  'solar-system': async () => {
+    const lost = (what) => (e) => { console.warn(`[solar-system] ${what} failed to load, leaving them out`, e); return null; };
+    const [{ createSolarSystemTopic }, data, stars, rocks] = await Promise.all([import('./topics/solar-system.js'), import('./data/solar-system.json'),
+      fetch('/space/stars.bin').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).catch(lost('stars')),
+      loadGltf('/space/asteroids.glb').then((g) => { const all = []; g.scene.traverse((o) => { if (o.isMesh) all.push(o.geometry); }); return all; }).catch(lost('asteroids')),
+      startEffects()]);
+    return (env) => createSolarSystemTopic({ ...env, stars, rocks }, data.default);
+  },
   'cpu': async () => {
-    const [{ createCpuTopic }, data, build] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json')]);
-    return (env) => createCpuTopic({ ...env, loadGltf }, data.default, build.default);
+    const [{ createCpuTopic }, data, build, model] = await Promise.all([import('./topics/cpu/index.js'), import('./data/cpu.json'), import('./data/cpu-build.json'),
+      loadGltf('/models/cpu.glb').then((g) => g.scene).catch((e) => { console.warn('[cpu] model failed to load, using the generated parts', e); return null; }),
+      startEffects()]);
+    return (env) => createCpuTopic({ ...env, model, glowing: () => !!effects && quality.level() > 0 }, data.default, build.default);
   },
 };
 const TOPIC_BUILDERS = {};
-// Loads a glTF/GLB file (the CPU topic's real motherboard model). The loader code is fetched only when a model is first needed.
+// Loads a glTF/GLB file (the CPU topic's model). The loader code is fetched only when a model is first needed.
 async function loadGltf(url) {
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  return new GLTFLoader().loadAsync(url);
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
 }
 const BUILDER_IDS = Object.keys(TOPIC_LOADERS);
 async function loadTopic(id) {
@@ -42,7 +52,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const MAX_DPR = 2;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // used only while a topic turns shadows on (the CPU does)
+renderer.shadowMap.type = THREE.PCFShadowMap;   // used only while a topic turns shadows on (the CPU does)
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
@@ -57,6 +67,48 @@ controls.maxDistance = 400;
 const world = new THREE.Group();
 scene.add(world);
 
+// ---------- effects ----------
+// Used by topics that set `effects` (the CPU). /?quality=0, 1 or 2 fixes the step; otherwise phones start lower and a slow device steps down.
+const askedQuality = new URLSearchParams(location.search).get('quality');
+const gpuInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+const gpuName = gpuInfo ? renderer.getContext().getParameter(gpuInfo.UNMASKED_RENDERER_WEBGL) : '';
+const quality = createQuality(/^[012]$/.test(askedQuality ?? '') ? { start: Number(askedQuality), fixed: true } : { start: isSoftwareRenderer(gpuName) ? 0 : matchMedia('(pointer: coarse)').matches ? 1 : 2 });
+let effects = null;
+async function startEffects() {
+  try { effects ??= await createEffects({ THREE, renderer, scene, camera, quality }); } catch (e) { console.warn('[effects] off', e); }
+}
+// A topic that has just opened is not drawn until its shaders are built; until then the page (and the orb) keeps moving.
+let preparing = null;                    // { done: promise } while that is going on
+function prepareTopic() {
+  const job = {}, topic = activeTopic, limit = new Promise((r) => setTimeout(r, 8000));   // never keep the scene hidden for good
+  if (topic.effects) effects?.use(topic.effects);
+  const shaders = topic.effects && effects ? effects.prepare() : renderer.compileAsync(scene, camera);
+  // Pictures go to the graphics card one per frame, so that a dozen of them do not add up to a pause.
+  const uploads = (async () => {
+    for (const [t, wait] of pictures) {
+      const ok = await wait;
+      pictures.delete(t);
+      if (activeTopic !== topic) return;
+      if (ok) { renderer.initTexture(t); await new Promise((r) => requestAnimationFrame(r)); }
+    }
+  })();
+  job.done = Promise.race([Promise.all([shaders, uploads]), limit]).catch((e) => console.warn('[prepare]', e)).then(() => {
+    if (preparing !== job) return;       // another topic was opened meanwhile
+    preparing = null;
+    if (renderer.xr.isPresenting) return;
+    draw();                              // the first picture also uploads shapes and textures: do that before the scene is shown
+    quality.settle();
+  });
+  preparing = job;
+}
+function draw() {
+  if (activeTopic.effects && effects) {
+    const near = camera.position.distanceTo(controls.target);
+    effects.render(following && near < 24 ? near : null);     // focus on the selected part when close to it
+  } else renderer.render(scene, camera);
+}
+let drewLast = false;                    // whether the previous frame was drawn too: only then is the gap between them a frame time
+
 // ---------- loading ----------
 const manager = new THREE.LoadingManager();
 const bar = document.querySelector('#bar i');
@@ -65,8 +117,13 @@ manager.onProgress = (_u, done, total) => { bar.style.width = `${(done / total) 
 manager.onLoad = () => loadingEl.classList.add('done');
 const loader = new THREE.TextureLoader(manager);
 const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-function tex(file, srgb = true) {
-  const t = loader.load(`/textures/${file}`);
+const pictures = new Map();              // texture -> promise, for those still loading or not yet on the graphics card
+// `file`: a name in /textures, or a path from the site's root. `onError`: called if it does not load.
+function tex(file, srgb = true, onError = null) {
+  let loaded;
+  const wait = new Promise((r) => { loaded = r; });
+  const t = loader.load(file.startsWith('/') ? file : `/textures/${file}`, () => loaded(true), undefined, () => { onError?.(); loaded(false); });
+  pictures.set(t, wait);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;
   return t;
@@ -78,7 +135,19 @@ const captionBar = document.getElementById('anim-caption');
 const framing = createFraming({ THREE, camera, controls });
 controls.addEventListener('start', () => framing.cancel());
 const topicEnv = { THREE, world, scene, camera, renderer, tex, ui: {
-  frameView: (t, distance, seconds) => { if (renderer.xr.isPresenting || following) return; intro = null; framing.frameTo({ target: new THREE.Vector3(t.x, t.y, t.z), distance, seconds }); dirty = true; },
+  // `beside`: centre it in the space next to the topic's panel (left alone where the panel covers most of the screen).
+  frameView: (t, distance, seconds, { beside = false } = {}) => {
+    if (renderer.xr.isPresenting || following) return;
+    const target = new THREE.Vector3(t.x, t.y, t.z);
+    if (beside) {
+      const shift = shiftBesidePanel({ width: innerWidth, panelLeft: panelEl.getBoundingClientRect().left, fov: camera.fov, aspect: camera.aspect, distance });
+      if (shift === null) return;
+      target.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), shift);
+    }
+    intro = null;
+    framing.frameTo({ target, distance, seconds });
+    dirty = true;
+  },
   releaseView: (seconds) => { framing.release(seconds); dirty = true; },
   showCaption: (text) => { captionBar.textContent = text ?? ''; captionBar.hidden = !text; },
   panel: panelEl, showInfo: (def) => { fillInfo(def); infoEl.hidden = false; }, hideInfo: () => { infoEl.hidden = true; }, clearSelection: () => clearSelection(),
@@ -178,6 +247,12 @@ function resetView() {
 }
 document.getElementById('reset').onclick = () => { stopTour(); resetView(); };
 
+// Keep the open topic in the address (/#cpu), so refreshing the page comes back to it. A deep link to one of its parts is left alone.
+function rememberTopic(id) {
+  if ((resolveHash(location.hash)?.topicId ?? null) === id) return;
+  history.replaceState(history.state, '', location.pathname + location.search + (id ? `#${id}` : ''));
+}
+
 // Switch the scene to another topic. Safe to call while something is selected or a tour is running.
 // Back to the landing: no topic is open, only Gamma and the topic buttons.
 function goHome() {
@@ -190,11 +265,13 @@ function goHome() {
   intro = null;
   if (activeTopic) activeTopic.dispose();
   activeTopic = null;
+  preparing = null;
   panelEl.replaceChildren(); panelEl.hidden = true;
   bodies = [];
   byId = {};
   labelsEl.replaceChildren();
   document.body.classList.add('landing');
+  rememberTopic(null);
   loadingEl.classList.add('done');   // also at startup: nothing is loading on the landing
   // The canvas keeps its last picture while it fades out (CSS); wipe it once it is invisible.
   setTimeout(() => { if (!activeTopic) renderer.clear(); }, 900);
@@ -218,7 +295,9 @@ function setTopic(id, { animate = true } = {}) {
   if (activeTopic) activeTopic.dispose();
   panelEl.replaceChildren(); panelEl.hidden = true;
   labelsEl.replaceChildren();
+  pictures.clear();
   activeTopic = build(topicEnv);
+  quality.settle();
   panelEl.hidden = panelEl.childElementCount === 0;
   bodies = activeTopic.bodies;
   byId = Object.fromEntries(bodies.map((b) => [b.def.id, b]));
@@ -241,6 +320,7 @@ function setTopic(id, { animate = true } = {}) {
   camera.position.copy(activeTopic.home.pos);
   controls.target.copy(activeTopic.home.target);
   document.body.classList.remove('landing');
+  rememberTopic(id);
   intro = null;
   if (animate) {
     const p = introPosition(activeTopic.home.pos, activeTopic.home.target, 0);
@@ -248,8 +328,9 @@ function setTopic(id, { animate = true } = {}) {
     intro = { t: 0 };
   }
   // A topic that loads no textures never triggers manager.onLoad, so hide the overlay when nothing is pending.
-  if (manager.itemsLoaded === manager.itemsTotal) loadingEl.classList.add('done');
   dirty = true;
+  prepareTopic();
+  preparing.done.then(() => { if (manager.itemsLoaded === manager.itemsTotal) loadingEl.classList.add('done'); });
   return true;
 }
 
@@ -294,6 +375,7 @@ function resize() {
   if (renderer.xr.isPresenting) return;
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
+  effects?.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   dirty = true;
@@ -307,8 +389,9 @@ const vp = new THREE.Vector3();
 
 function frame(_time, xrFrame) {
   const inXR = renderer.xr.isPresenting;
-  const dt = Math.min(clock.getDelta(), 0.1);
+  const gap = clock.getDelta(), dt = Math.min(gap, 0.1);
   if (!activeTopic) return;   // landing: nothing to draw
+  if (preparing && !inXR) return;
 
   if (intro && !inXR) {
     intro.t += dt / INTRO_SECONDS;
@@ -342,8 +425,11 @@ function frame(_time, xrFrame) {
   if (inXR) { ar.update(xrFrame); renderer.render(scene, camera); return; }
   controls.update();
 
+  if (!dirty) drewLast = false;
   if (dirty) {
-    renderer.render(scene, camera);
+    if (drewLast && activeTopic.effects) quality.sample(gap * 1000);
+    draw();
+    drewLast = true;
     dirty = false;
     // labels: project each body, ask the topic which to show, then place them so none overlap
     if (labelsEl.style.display !== 'none') {
@@ -430,6 +516,7 @@ window.solar = {
   selected: () => (selected ? selected.def.id : null),
   speedBy: (dir) => { if (time.canChangeSpeed()) { speedEl.value = Math.max(0, Math.min(100, Number(speedEl.value) + dir * 15)); updateSpeed(); } },
   topic: () => (activeTopic ? activeTopic.id : 'home'),
+  quality: () => quality.level(),   // read-only: the current effects step
   setTopic: (id) => transitionTo(id),   // the voice layer and buttons get the transition; deep links call setTopic directly
   // Topic-specific voice commands: a topic without layers or animations simply ignores them.
   layer: (id, visible) => activeTopic?.setLayer?.(id, visible),
@@ -450,6 +537,7 @@ const transition = createTransition({
   setPhase: (p) => document.body.classList.toggle('tx-out', p === 'out'),
   orb,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  ready: () => preparing?.done,
   mode: () => (renderer.xr.isPresenting ? 'instant' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : 'full'),
 });
 async function transitionTo(id) {

@@ -6,7 +6,7 @@
 import { createBuild } from './build.js';
 import { buildBuildPanel } from './build-panel.js';
 
-export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, buildData, reducedMotion = false, hooks, board = null }) {
+export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, buildData, reducedMotion = false, hooks }) {
   const build = createBuild(buildData);
   const startHidden = new Set(buildData.hidden ?? []);
   const drops = new Map();                // part id -> 0..1 progress of its drop onto the board
@@ -16,32 +16,20 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
 
   const visibleIds = () => (view ? [...view].filter((id) => items.find((i) => i.id === id)?.pickable !== false) : null);
 
-  // With a board model loaded, parts sit on its real features and their heights come from the board's layout.
-  const onBoard = () => !!board?.ready();
-  const baseY = (id) => (onBoard() && board.has(id) ? board.homeY(id) : homeY.get(id));
-
   function sync(message, kind) {
     const before = view ?? new Set();
-    let now;
-    if (onBoard()) {
-      now = new Set(board.proxyIds());                       // the model draws the bare board; the proxies stay clickable
-      build.revealed().filter((id) => !board.isTrace(id)).forEach((id) => now.add(id));
-    } else {
-      now = new Set(items.filter((i) => i.systems.some((x) => buildData.layers.includes(x)) && !startHidden.has(i.id)).map((i) => i.id));
-      build.revealed().forEach((id) => now.add(id));
-    }
+    const now = new Set(items.filter((i) => i.systems.some((x) => buildData.layers.includes(x)) && !startHidden.has(i.id)).map((i) => i.id));
+    build.revealed().forEach((id) => now.add(id));
     view = now;
-    board?.setShown(onBoard());
     for (const item of items) {
       const a = anchors.get(item.id);
       const v = now.has(item.id);
       a.visible = v;
-      if (onBoard()) { if (v) board.place(item.id); else board.restore(item.id); }
       if (v && !before.has(item.id) && before.size && !reducedMotion) drops.set(item.id, 0);
-      if (!v) { drops.delete(item.id); a.position.y = baseY(item.id); }
+      if (!v) { drops.delete(item.id); a.position.y = homeY.get(item.id); }
     }
     highlight.ghost(build.ghosts());
-    highlight.route(build.doneTargets());
+    highlight.done(build.doneTargets(), build.cableTargets());
     highlight.refresh();
     panelUi?.sync({ tray: build.tray(), holding: build.holding(), complete: build.complete() });
     if (message) panelUi?.message(message, kind);
@@ -53,7 +41,7 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
     hooks.onStart?.();
     buildData.layers.forEach((id) => layers.ensureBuilt(id));
     build.start();
-    highlight.select(null);
+    highlight.select(null); highlight.route([]);
     panelUi = buildBuildPanel(ui.panel.ownerDocument, ui.panel, {
       title: buildData.title, intro: buildData.intro,
       onPick: (id) => { if (build.hold(id)) sync(`Now click where the ${build.stepById(id).part} goes.`, 'info'); },
@@ -61,8 +49,7 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
     });
     panelUi.setTray(build.tray());
     sync();
-    // The real board model loads in the background; when it arrives the scene switches over (nothing is dropped, so there is no jump).
-    board?.load().then((ok) => { if (ok && build.isActive()) { view = null; sync(); } });
+    hooks.onStarted?.();                   // the panel is on the page now, so the topic can frame the scene beside it
     return true;
   }
   function exit() {
@@ -70,11 +57,10 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
     build.exit();
     view = null;
     drops.clear();
-    highlight.ghost([]); highlight.route([]);
+    highlight.ghost([]); highlight.done([]);
     panelUi?.destroy(); panelUi = null;
     hooks.onExit?.();                      // the topic restores its explore panel and layers
-    board?.setShown(false);
-    for (const item of items) { board?.restore(item.id); const a = anchors.get(item.id); a.visible = layers.isItemVisible(item.id); a.position.y = homeY.get(item.id); }
+    for (const item of items) { const a = anchors.get(item.id); a.visible = layers.isItemVisible(item.id); a.position.y = homeY.get(item.id); }
     highlight.refresh();
     ui?.layersChanged?.();
     return true;
@@ -117,8 +103,8 @@ export function createBuildMode({ items, anchors, homeY, highlight, layers, ui, 
     for (const [id, t] of drops) {
       const next = t + dt / DROP_SECONDS;
       const a = anchors.get(id);
-      if (next >= 1) { drops.delete(id); a.position.y = baseY(id); }
-      else { drops.set(id, next); a.position.y = baseY(id) + DROP_HEIGHT * (1 - next) * (1 - next); }
+      if (next >= 1) { drops.delete(id); a.position.y = homeY.get(id); }
+      else { drops.set(id, next); a.position.y = homeY.get(id) + DROP_HEIGHT * (1 - next) * (1 - next); }
       moved = true;
     }
     return moved;

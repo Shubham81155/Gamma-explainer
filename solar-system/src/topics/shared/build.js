@@ -30,6 +30,8 @@ export function createBuild(data) {
     revealed: () => placed.flatMap((id) => byId.get(id).reveal),
     // Body ids that were placed as targets (outlined green as "done").
     doneTargets: () => placed.flatMap((id) => byId.get(id).targets.slice(0, 1)),
+    // Of those, the plugged-in cables: no part is drawn for them, so their outline must stay visible.
+    cableTargets: () => placed.filter((id) => byId.get(id).cable).flatMap((id) => byId.get(id).targets.slice(0, 1)),
     // Where the held part (or, with nothing held, the next step's part) can go: ids to glow.
     ghosts() {
       const s = holding ? byId.get(holding) : nextStep();

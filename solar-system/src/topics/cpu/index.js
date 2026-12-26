@@ -7,10 +7,10 @@ import { createShapes } from './shapes.js';
 import { partBounds } from './validate.js';
 import { createHighlight } from './highlight.js';
 import { createBuildMode } from '../shared/build-mode.js';
-import { createBoard } from './board.js';
 import { createTextures } from './textures.js';
 import { createEnvironment as makeEnvironment } from './environment.js';
-import { CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
+import { ANIMATION_PARTS, CPU_ANIMATIONS, createCpuAnimations } from './anim.js';
+import { createModelParts } from './model.js';
 
 // Selecting a bus or trace lights it together with the parts it joins.
 export const ROUTES = {
@@ -22,7 +22,7 @@ export const ROUTES = {
 };
 // The cooler is off at first: it hides the chip. Turn on the Cooling layer to fit it.
 export const DEFAULT_LAYERS = ['package', 'cores', 'core-internals', 'cache', 'memory', 'io', 'power-clock'];
-const BG = 0x0a1224;
+const BG = 0x0a1224, BG_TONED = 0x111a2e;     // the second looks like the first after tone mapping
 const CHIP = [0, 1, 0];                 // centre of the chip, which the lid fade measures the camera's distance from
 const FAR = 22, NEAR = 12;              // lid fully closed beyond FAR units, fully open inside NEAR units
 
@@ -38,18 +38,26 @@ const radiusOf = (item, paths) => {
   return Math.min(6, Math.max(...max.map((v, i) => v - min[i])) / 2);
 };
 
-export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, loadGltf = null, createEnvironment = makeEnvironment }, data, buildData = null) {
-  const textures = createTextures(THREE);
+export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, model = null, glowing = () => false, createEnvironment = makeEnvironment }, data, buildData = null) {
+  // Parts come from the Blender model; any it lacks (all of them if it failed to load) are generated from the lesson data.
+  const parts = model ? createModelParts(THREE, model, {
+    own: [...ANIMATION_PARTS, 'lid', 'thermal-paste'],
+    tint: new Map(data.bodies.filter((i) => i.gen.shape === 'trace').map((i) => [i.id, new THREE.Color(data.systems.find((s) => s.id === i.systems[0]).colour)])),
+  }) : null;
+  const textures = parts ? null : createTextures(THREE);
   const shapes = createShapes(THREE, data, { textures });
+  const materialOf = (id) => parts?.materialOf(id) ?? shapes.materialOf(id);
   const root = new THREE.Group();
   world.add(root);
-  const lights = [new THREE.HemisphereLight(0xffffff, 0x223355, 1.2), new THREE.DirectionalLight(0xffffff, 1.6)];
-  lights[1].position.set(10, 30, 20);
+  const lights = [new THREE.HemisphereLight(0xffffff, 0x223355, parts ? 0.35 : 1.2), new THREE.DirectionalLight(0xfff4e6, parts ? 1.8 : 1.6)];
+  lights[1].position.set(...(parts ? [-18, 34, 12] : [10, 30, 20]));
   lights.forEach((l) => scene.add(l));
   // Realism needs a renderer: shadows from the key light and an environment map for reflections on metal.
   const shadowsBefore = renderer?.shadowMap?.enabled;
+  const toneBefore = renderer?.toneMapping;
   let environment = null;
   if (renderer) {
+    if (parts) renderer.toneMapping = THREE.NeutralToneMapping;     // keeps highlights on metal from burning out
     renderer.shadowMap.enabled = true;
     const key = lights[1];
     key.castShadow = true;
@@ -58,7 +66,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
     key.shadow.bias = -0.0005; key.shadow.normalBias = 0.05;
     environment = createEnvironment(THREE, renderer, scene);
   }
-  const background = new THREE.Color(BG);
+  const background = new THREE.Color(parts ? BG_TONED : BG);
   scene.background = background;
 
   const centreOf = (g) => { const { min, max } = partBounds(g, data.paths); return min.map((v, i) => (v + max[i]) / 2); };
@@ -91,8 +99,13 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
 
   function buildItem(item) {
     const holder = new THREE.Group();     // parts are generated in board space, so the holder is offset back from the anchor
-    holder.add(shapes.build(item));
-    if (item.decor === 'core-internals') {
+    holder.add(parts?.has(item.id) ? parts.build(item.id) : shapes.build(item));
+    if (item.id === 'lid' || item.id === 'thermal-paste') materialOf(item.id).transparent = true;     // they fade as the camera comes close
+    const inside = item.decor === 'core-internals' ? parts?.decor(item.id) : null;
+    if (inside) {
+      decorations.set(item.id, inside);
+      holder.add(inside);
+    } else if (item.decor === 'core-internals') {
       const offset = item.gen.pos.map((v, i) => v - core0.gen.pos[i]);
       const d = shapes.decorate(item.id, core0Internals, offset);
       decorations.set(item.id, d);
@@ -142,7 +155,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
     lidNow = v;
     highlight.refresh();
     for (const id of ['lid', 'thermal-paste']) {
-      const m = shapes.materialOf(id);
+      const m = materialOf(id);
       if (!m) continue;
       m.opacity = v;
       m.depthWrite = v >= 0.99;
@@ -158,7 +171,7 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
 
   // ---- animations: opt-in, nothing runs until asked ----
   const { modules, prerequisites } = createCpuAnimations({
-    THREE, root, anchors, materialOf: shapes.materialOf, pathPoints: shapes.pathPoints, openLid,
+    THREE, root, anchors, materialOf, boost: () => (glowing() ? { part: 1.25, pulse: 2.4 } : { part: 1, pulse: 1 }), pathPoints: shapes.pathPoints, openLid,
     nameOf: (id) => bodies.find((b) => b.def.id === id)?.def.name ?? id, caption: (t) => ui?.showCaption?.(t),
     setLayer: (id, v) => layers.setLayer(id, v),
   });
@@ -232,13 +245,12 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
   }
 
   // ---- build mode: the shared module owns the state, panel and drop-in; the topic supplies its parts and hooks ----
-  // The real motherboard model is optional: without a glTF loader (tests) or if it fails to load, build mode uses the generated board.
-  const board = buildData?.board && loadGltf ? createBoard({ THREE, root, anchors, items: data.bodies, paths: data.paths, boardData: buildData.board, loadGltf, partBounds }) : null;
   const buildMode = buildData ? createBuildMode({
-    items: data.bodies, anchors, homeY, highlight, layers, ui, buildData, reducedMotion, board,
+    items: data.bodies, anchors, homeY, highlight, layers, ui, buildData, reducedMotion,
     hooks: {
-      onStart: () => { stopAnimations(); setExplode(0); lidForced = false; },
-      onExit: () => { showLayerPanel(); reset(); },
+      onStart: () => { ui?.clearSelection?.(); stopAnimations(); setExplode(0); lidForced = false; },
+      onStarted: () => ui?.frameView?.({ x: 0, y: 1, z: 0 }, 72, reducedMotion ? 0 : 0.8, { beside: true }),
+      onExit: () => { showLayerPanel(); reset(); ui?.releaseView?.(reducedMotion ? 0 : 0.8); },
       onPower: (animationId) => animate(animationId, true),
     },
   }) : null;
@@ -287,11 +299,11 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
     lights.forEach((l) => { scene.remove(l); l.dispose?.(); });
     highlight.dispose();
     environment?.dispose();
-    if (renderer) renderer.shadowMap.enabled = shadowsBefore;
+    if (renderer) { renderer.shadowMap.enabled = shadowsBefore; if (parts) renderer.toneMapping = toneBefore; }
+    parts?.dispose();
     shapes.dispose();
-    textures.dispose();
+    textures?.dispose();
     panel?.destroy();
-    board?.dispose();
     if (scene.background === background) scene.background = null;
   }
 
@@ -334,7 +346,8 @@ export function createCpuTopic({ THREE, world, scene, camera, ui, renderer, load
     isLayerOn: layers.isOn,
     isItemVisible: itemVisible,
     visibleIds,
-    materialOf: shapes.materialOf,
+    materialOf,
+    effects: !!parts,
     openLid,
     animate, tempo, stopAnimations, isRunning: animator.isRunning, isAnimating: animator.isRunning,
     ar: {

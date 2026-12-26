@@ -10,5 +10,15 @@
   (Apache 2.0), Qwen2.5 1.5B via Ollama (check the model licence). Verify each licence before redistributing.
 
 ## 3D models
-- `solar-system/public/models/motherboard.glb`: ATX motherboard, from the "Cozy PC Parts Kit" by grab3d.com, licensed CC0 1.0 (public domain;
-  no credit required, given here anyway). Used as the real board in the CPU topic's Build mode (see `src/topics/cpu/board.js`).
+- `solar-system/public/models/cpu.glb`: the CPU and its board, made for this project by `solar-system/scripts/blender/build_cpu.py`. Nothing in it
+  comes from elsewhere, and it copies no real product.
+
+## Space maps (`solar-system/public/space`)
+Made by `solar-system/scripts/blender/build_space.py` from public NASA and USGS data (credit asked for, no endorsement implied):
+- Earth's clouds: NOAA-20 VIIRS true-colour picture of 22 September 2024; city lights: Black Marble 2016. Both from NASA GIBS / ESDIS.
+- Moon relief: LRO LOLA heights, CGI Moon Kit, NASA's Scientific Visualization Studio.
+- Mars relief: MGS MOLA heights (MEGDR), NASA PDS Geosciences Node.
+- Mercury relief: MESSENGER global height model, NASA / USGS Astrogeology Science Center.
+- Milky Way: Deep Star Maps 2020, NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC.
+- Stars: Bright Star Catalogue, 5th edition (Hoffleit and Warren 1991), from NASA HEASARC.
+- Asteroids: sculpted for this project; not real asteroids.

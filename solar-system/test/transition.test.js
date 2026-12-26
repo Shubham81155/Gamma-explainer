@@ -60,3 +60,25 @@ test('a failing swap still ends the transition cleanly', async () => {
   assert.equal(t.isRunning(), false);
   assert.ok(log.includes('phase:null'));
 });
+
+test('the scene stays hidden, and the orb keeps travelling, until the new topic is ready to draw', async () => {
+  let done;
+  const { t, log } = rig({ sleep: async () => {}, ready: () => new Promise((r) => { done = r; }) });
+  const going = t.go('cpu');
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(log, ['orb:TRAVELLING', 'phase:out', 'swap:cpu']);
+  done();
+  await going;
+  assert.deepEqual(log.slice(3), ['phase:in', 'phase:null', 'orb:IDLE']);
+});
+
+test('a topic asked for while another is getting ready is opened too, not lost', async () => {
+  let release;
+  const { t, log } = rig({ sleep: async () => {}, ready: () => (release ? undefined : new Promise((r) => { release = r; })) });
+  const going = t.go('cpu');
+  await new Promise((r) => setTimeout(r, 5));
+  t.go('home');
+  release();
+  await going;
+  assert.deepEqual(log.filter((l) => l.startsWith('swap')), ['swap:cpu', 'swap:home']);
+});

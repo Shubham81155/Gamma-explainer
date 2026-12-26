@@ -23,3 +23,4 @@ voice-server/pip.*
 
 # knowledge corpus (Wikipedia text is CC BY-SA: regenerate, do not redistribute) and its index
 voice-server/data/
+solar-system/space-original/

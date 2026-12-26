@@ -39,6 +39,7 @@ from websockets.asyncio.server import serve
 import lesson
 import explain as xp
 import topics
+from topics import cpu_faq
 sys.path.insert(0, str(Path(__file__).resolve().parent / "knowledge"))
 
 HERE = Path(__file__).resolve().parent
@@ -93,6 +94,7 @@ try:
     log.info("knowledge base loaded: %d passages", len(KB.passages))
 except Exception as e:
     log.warning("knowledge base unavailable (%s). Run knowledge/fetch_corpus.py and knowledge/build_index.py", e)
+FAQ = cpu_faq.Faq(KB.embedder if KB else None)   # written answers to general CPU questions
 NOT_SURE = topics.get(None).not_sure          # knowledge-base answers are solar-system only
 
 
@@ -213,7 +215,7 @@ def more_blocking(body, heard, topic):
     return lesson._split_sentences(reply), sources, ids
 
 
-def llm_blocking(text: str, selected, topic, recent=()):
+def llm_blocking(text: str, selected, topic, recent=(), home=False):
     """Fallback for requests the scripted rules did not handle. Returns (actions, sentences, sources)."""
     body = lesson.body_in(lesson._norm(text), topic) or (selected if selected in topic.bodies else None)
     results = []
@@ -228,11 +230,9 @@ def llm_blocking(text: str, selected, topic, recent=()):
         except Exception as e:
             log.warning("intent call failed: %s", e)
             intent = {"action": "none"}
-        name = intent.get("action")
-        if name and name != "none":
-            act = lesson.validate_action(name, {k: v for k, v in intent.items() if k != "action"}, topic)
-            if act:                                      # only whitelisted, validated actions reach the browser
-                return [act], [topics.intro(act["args"]["id"]) if act["name"] == "topic" and act["args"]["id"] != "home" else "Okay."], []
+        act = lesson.model_action(intent, topic, home)
+        if act:                                          # only whitelisted, validated actions reach the browser
+            return [act], [topics.intro(act["args"]["id"]) if act["name"] == "topic" and act["args"]["id"] != "home" else "Okay."], []
     if not results:
         return [], [topic.not_sure], []
     sentences, sources = kb_answer(text, selected, results, recent)
@@ -380,9 +380,14 @@ class Session:
                 hits = KB.search(text, body=body, k=1, min_score=KB_CONFIDENT)
                 if hits:
                     reply.need_llm = True
+            if cpu_faq.applies(text, reply, selected, topic):
+                hit = await self.run(FAQ.find, text)
+                if hit:
+                    reply = lesson.Reply(say=list(hit["say"]), matched=f"faq:{hit['id']}")
+                    m["route"] = reply.matched
             t1 = time.perf_counter()
             if reply.need_llm:
-                actions, say, sources = await self.run(llm_blocking, text, selected, topic, tuple(self.recent))
+                actions, say, sources = await self.run(llm_blocking, text, selected, topic, tuple(self.recent), home)
                 reply = lesson.Reply([a for a in (reply.actions + actions) if a], say, matched="llm+kb" if sources else "llm")
                 if sources:
                     await self.send({"type": "sources", "items": sources})
